@@ -116,7 +116,7 @@
                     <Product>SchemaCrawler</Product>
                     <Version>${project.version}</Version>
                     <Author>Sualeh Fatehi sualeh@hotmail.com</Author>
-                    <Copyright>Copyright (c) 2000-2026, Sualeh Fatehi</Copyright>
+                    <Copyright>Copyright (c) 2000-2027, Sualeh Fatehi</Copyright>
                     <Website>https://www.SchemaCrawler.com</Website>
                   </manifestEntries>
                 </transformer>
