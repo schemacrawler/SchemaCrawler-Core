@@ -1,0 +1,21 @@
+# Singular words ending in "a" whose classical plural ends in "ae", as in alga and algae.
+# Source: categories of plural from Damian Conway, "An Algorithmic Approach to English Pluralization" (The Perl Conference, 1998), Appendix A, Table(s) A.10, A.11.
+# The words are singular. Blank lines and lines starting with "#" are ignored.
+
+abscissa
+alga
+alumna
+amoeba
+antenna
+aurora
+formula
+hydra
+hyperbola
+lacuna
+larva
+medusa
+nebula
+nova
+parabola
+pupa
+vertebra

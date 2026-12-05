@@ -1,0 +1,23 @@
+# Singular words that end in "men", which are not plurals of words ending in "man". One word on each line.
+# Entries are lowercase. Blank lines and lines starting with "#" are ignored.
+
+specimen
+regimen
+abdomen
+omen
+semen
+acumen
+bitumen
+albumen
+cyclamen
+amen
+lumen
+stamen
+foramen
+hymen
+nomen
+dolmen
+flamen
+examen
+gravamen
+tegmen

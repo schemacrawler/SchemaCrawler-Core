@@ -1,0 +1,6 @@
+# Singular words ending in "is" whose classical plural ends in "ides", as in iris and irides. The anglicized plural ends in "ises".
+# Source: categories of plural from Damian Conway, "An Algorithmic Approach to English Pluralization" (The Perl Conference, 1998), Appendix A, Table(s) A.16.
+# The words are singular. Blank lines and lines starting with "#" are ignored.
+
+clitoris
+iris

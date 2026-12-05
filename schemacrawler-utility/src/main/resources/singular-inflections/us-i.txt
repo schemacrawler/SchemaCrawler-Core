@@ -1,0 +1,22 @@
+# Singular words ending in "us" whose classical plural ends in "i", as in stimulus and stimuli. The anglicized plural ends in "uses".
+# Source: categories of plural from Damian Conway, "An Algorithmic Approach to English Pluralization" (The Perl Conference, 1998), Appendix A, Table(s) A.22.
+# The words are singular. Blank lines and lines starting with "#" are ignored.
+
+alumnus
+bacillus
+cactus
+focus
+fungus
+genius
+incubus
+locus
+nimbus
+nucleolus
+nucleus
+radius
+stimulus
+stylus
+succubus
+torus
+umbilicus
+uterus

@@ -1,0 +1,28 @@
+# Singular words ending in "f" or "fe" whose plurals end in "ves". One word on each line.
+# Entries are lowercase. Blank lines and lines starting with "#" are ignored.
+
+wolf
+calf
+half
+shelf
+self
+elf
+leaf
+loaf
+sheaf
+thief
+scarf
+dwarf
+wharf
+hoof
+knife
+life
+wife
+bookshelf
+werewolf
+midwife
+housewife
+wildlife
+afterlife
+penknife
+pocketknife

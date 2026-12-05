@@ -1,0 +1,15 @@
+# Singular words ending in "ex" whose classical plural ends in "ices", as in codex and codices.
+# Source: categories of plural from Damian Conway, "An Algorithmic Approach to English Pluralization" (The Perl Conference, 1998), Appendix A, Table(s) A.14, A.15.
+# The words are singular. Blank lines and lines starting with "#" are ignored.
+
+apex
+codex
+cortex
+index
+latex
+murex
+pontifex
+silex
+simplex
+vertex
+vortex

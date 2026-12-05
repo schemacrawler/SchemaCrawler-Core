@@ -16,6 +16,7 @@ module us.fatehi.schemacrawler.schemacrawler {
   requires static tools.jackson.databind;
 
   // Export public API packages from schemacrawler-utility
+  exports us.fatehi.inflection;
   exports us.fatehi.registry;
   exports us.fatehi.utility;
   exports us.fatehi.utility.database;

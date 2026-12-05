@@ -1,0 +1,6 @@
+# Singular words ending in "en" whose classical plural ends in "ina", as in foramen and foramina. The word "stamen" is not listed, because "stamina" is a singular word in ordinary use.
+# Source: categories of plural from Damian Conway, "An Algorithmic Approach to English Pluralization" (The Perl Conference, 1998), Appendix A, Table(s) A.13.
+# The words are singular. Blank lines and lines starting with "#" are ignored.
+
+foramen
+lumen
