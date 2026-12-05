@@ -1,0 +1,27 @@
+# Singular words ending in "a" whose classical plural ends in "ata", as in dogma and dogmata.
+# Source: categories of plural from Damian Conway, "An Algorithmic Approach to English Pluralization" (The Perl Conference, 1998), Appendix A, Table(s) A.12.
+# The words are singular. Blank lines and lines starting with "#" are ignored.
+
+anathema
+bema
+carcinoma
+charisma
+diploma
+dogma
+drama
+edema
+enema
+enigma
+gumma
+lemma
+lymphoma
+magma
+melisma
+miasma
+oedema
+sarcoma
+schema
+soma
+stigma
+stoma
+trauma

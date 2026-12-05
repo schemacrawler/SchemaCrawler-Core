@@ -1,0 +1,91 @@
+# Singular and plural pairs of common English nouns, for the regression test of Singularizer.
+# Entries are separated by white space. An entry "word" has the plural "words", and an entry
+# "singular=plural" gives the plural. The test checks that singularizing the plural gives the singular.
+
+# Regular plurals formed by adding s
+order customer invoice product account user role permission group session token event log
+message notification item cart payment shipment supplier employee department contract project
+task ticket comment review rating profile setting preference book author publisher chapter page
+section article paper journal report document file folder image picture video audio song album
+artist track playlist movie actor director genre studio episode season street building room
+floor office store shop warehouse branch location site area zone route trip flight airport
+station ship port vehicle car truck bike driver passenger student teacher course lesson exam
+grade school university library patient doctor nurse hospital clinic disease symptom treatment
+medication prescription appointment visit bank loan credit debit balance transaction deposit
+withdrawal transfer statement budget expense income fee price discount coupon offer deal sale
+refund receipt day key boy toy monkey play way array holiday journey delay display relay essay
+gateway attorney valley wave valve curve drive archive move glove native fixture structure
+feature measure procedure figure shoe toe canoe hoe foe tree bee fee knee employee guarantee
+referee committee degree house spouse horse course source resource purpose response sense
+license expense defense phase case base database release increase decrease promise exercise
+enterprise premise surprise idea area arena camera era agenda panda formula map list table
+column row cell schema view trigger function sequence synonym constraint catalog server client
+host node edge graph cluster partition shard replica backup snapshot version build module
+package plugin driver connector adapter handler listener filter parser reader writer builder
+factory service repository controller model name title label description note tag keyword
+topic subject summary content text string word sentence paragraph line character letter digit
+number date time year month week hour minute second color size shape weight height width length
+depth volume speed rate level score point rank step stage phase cycle period term animal bird
+dog cat cow pig goat chicken duck bear lion tiger elephant snake food fruit apple orange banana
+grape cherry berry vegetable carrot onion pepper bean pea nut seed tool machine engine device
+sensor phone computer laptop screen keyboard printer router cable battery home apartment garden
+field farm forest mountain river lake sea ocean beach island bridge road path team player game
+league tournament coach club member fan tweet post blog forum thread reply like share follow
+friend contact invite airline hotel booking reservation guest tourist
+radio studio ratio portfolio scenario piano solo auto zero kilo limo disco photo video logo memo
+demo repo info typo emoji kiwi taxi alibi safari wiki yeti rabbi bikini chili tsunami
+cookie zombie rookie selfie hoodie brownie smoothie calorie genie pie tie lie die
+glove cave stove drive hive archive curve nerve reserve serve observe
+menu cpu gpu guru emu tutu haiku bayou ecu
+alga=algae vertebra=vertebrae larva=larvae antenna=antennae nebula=nebulae formula=formulae
+
+# Plurals formed by adding es
+bus=buses status=statuses class=classes process=processes address=addresses business=businesses
+alias=aliases atlas=atlases bonus=bonuses campus=campuses virus=viruses census=censuses
+bias=biases gas=gases lens=lenses plus=pluses focus=focuses genus=genuses corpus=corpuses
+radius=radiuses syllabus=syllabuses nucleus=nucleuses locus=loci nexus=nexuses
+apparatus=apparatuses canvas=canvases pancreas=pancreases box=boxes tax=taxes fix=fixes
+mix=mixes index=indexes fax=faxes hex=hexes annex=annexes complex=complexes suffix=suffixes
+prefix=prefixes church=churches bench=benches branch=branches match=matches batch=batches
+patch=patches watch=watches witch=witches bush=bushes dish=dishes wish=wishes brush=brushes
+crash=crashes flash=flashes hash=hashes wash=washes ash=ashes quiz=quizzes buzz=buzzes
+pass=passes press=presses access=accesses loss=losses boss=bosses glass=glasses mass=masses
+hero=heroes potato=potatoes tomato=tomatoes echo=echoes veto=vetoes torpedo=torpedoes
+tornado=tornadoes volcano=volcanoes mosquito=mosquitoes domino=dominoes buffalo=buffaloes
+cargo=cargoes embargo=embargoes
+
+# Plurals ending in ies
+city=cities category=categories country=countries query=queries entry=entries history=histories
+policy=policies currency=currencies salary=salaries story=stories study=studies party=parties
+family=families county=counties company=companies factory=factories battery=batteries
+delivery=deliveries inquiry=inquiries survey=surveys boundary=boundaries agency=agencies
+authority=authorities priority=priorities quantity=quantities capacity=capacities
+facility=facilities utility=utilities activity=activities security=securities identity=identities
+entity=entities property=properties ability=abilities library=libraries library=libraries
+directory=directories category=categories copy=copies strategy=strategies discovery=discoveries
+summary=summaries inventory=inventories territory=territories warranty=warranties
+repository=repositories dictionary=dictionaries primary=primaries secondary=secondaries
+reply=replies
+
+# Plurals ending in ves
+wolf=wolves knife=knives life=lives wife=wives leaf=leaves shelf=shelves thief=thieves
+half=halves calf=calves scarf=scarves dwarf=dwarves wharf=wharves loaf=loaves self=selves
+elf=elves hoof=hooves sheaf=sheaves midwife=midwives bookshelf=bookshelves werewolf=werewolves
+
+# Plurals ending in ches
+cache=caches headache=headaches niche=niches avalanche=avalanches quiche=quiches psyche=psyches
+
+# Irregular English plurals
+person=people man=men woman=women child=children foot=feet tooth=teeth goose=geese mouse=mice
+louse=lice ox=oxen fireman=firemen salesman=salesmen chairman=chairmen businessman=businessmen
+
+# Latin and Greek plurals
+bacterium=bacteria criterion=criteria phenomenon=phenomena stratum=strata
+curriculum=curricula memorandum=memoranda spectrum=spectra millennium=millennia
+symposium=symposia
+analysis=analyses crisis=crises axis=axes thesis=theses diagnosis=diagnoses
+hypothesis=hypotheses synopsis=synopses emphasis=emphases oasis=oases neurosis=neuroses
+parenthesis=parentheses synthesis=syntheses
+matrix=matrices vertex=vertices appendix=appendices codex=codices helix=helices apex=apices
+cortex=cortices vortex=vortices simplex=simplices
+alumnus=alumni stimulus=stimuli cactus=cacti fungus=fungi bacillus=bacilli bronchus=bronchi

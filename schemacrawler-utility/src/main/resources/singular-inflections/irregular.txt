@@ -1,0 +1,130 @@
+# Irregular plurals, one "plural=singular" pair on each line. A word on the left is replaced by the word on the right.
+# Entries are lowercase. Blank lines and lines starting with "#" are ignored.
+# Includes the irregular nouns of Damian Conway, "An Algorithmic Approach to English Pluralization" (The Perl Conference, 1998), Appendix A, Table A.1.
+
+# English
+people=person
+men=man
+women=woman
+children=child
+feet=foot
+teeth=tooth
+geese=goose
+mice=mouse
+lice=louse
+oxen=ox
+quizzes=quiz
+# Plurals of words ending in "u", which would otherwise look like singular words ending in "us"
+menus=menu
+cpus=cpu
+gpus=gpu
+gurus=guru
+emus=emu
+tutus=tutu
+haikus=haiku
+bayous=bayou
+ecus=ecu
+# Latin and Greek, ending in "i"
+nuclei=nucleus
+alumni=alumnus
+alveoli=alveolus
+bacilli=bacillus
+bronchi=bronchus
+loci=locus
+stimuli=stimulus
+menisci=meniscus
+thesauri=thesaurus
+cacti=cactus
+fungi=fungus
+radii=radius
+syllabi=syllabus
+octopi=octopus
+foci=focus
+termini=terminus
+# Latin and Greek, ending in "a"
+genera=genus
+corpora=corpus
+criteria=criterion
+phenomena=phenomenon
+perihelia=perihelion
+aphelia=aphelion
+prolegomena=prolegomenon
+noumena=noumenon
+organa=organon
+asyndeta=asyndeton
+hyperbata=hyperbaton
+ganglia=ganglion
+automata=automaton
+polyhedra=polyhedron
+bacteria=bacterium
+desiderata=desideratum
+errata=erratum
+strata=stratum
+ova=ovum
+extrema=extremum
+candelabra=candelabrum
+curricula=curriculum
+memoranda=memorandum
+spectra=spectrum
+millennia=millennium
+symposia=symposium
+schemata=schema
+stigmata=stigma
+dogmata=dogma
+lemmata=lemma
+# Latin and Greek, ending in "ae"
+alumnae=alumna
+algae=alga
+vertebrae=vertebra
+personae=persona
+larvae=larva
+antennae=antenna
+nebulae=nebula
+formulae=formula
+# Ending in "ices" or "ides"
+indices=index
+matrices=matrix
+vertices=vertex
+appendices=appendix
+codices=codex
+radices=radix
+helices=helix
+apices=apex
+cortices=cortex
+vortices=vortex
+simplices=simplex
+ephemerides=ephemeris
+# Ending in "es", from singulars that end in "is"
+axes=axis
+crises=crisis
+theses=thesis
+hypotheses=hypothesis
+diagnoses=diagnosis
+prognoses=prognosis
+parentheses=parenthesis
+syntheses=synthesis
+synopses=synopsis
+ellipses=ellipsis
+emphases=emphasis
+oases=oasis
+neuroses=neurosis
+psychoses=psychosis
+metamorphoses=metamorphosis
+testes=testis
+
+# Irregular plurals from Damian Conway, "An Algorithmic Approach to English Pluralization" (The Perl Conference, 1998), Appendix A, Table A.1 and the rule for -[lm]ouse
+beeves=beef
+brethren=brother
+kine=cow
+genii=genius
+monies=money
+mythoi=mythos
+octopodes=octopus
+dormice=dormouse
+titmice=titmouse
+
+# French plurals in -aux of words that end in -au; other words that end in -aux are plurals of words that end in -al
+noyaux=noyau
+tuyaux=tuyau
+boyaux=boyau
+joyaux=joyau

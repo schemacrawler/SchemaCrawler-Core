@@ -1,0 +1,15 @@
+# Singular words ending in "us" whose classical plural is the same word, as in status. The anglicized plural ends in "uses".
+# Source: categories of plural from Damian Conway, "An Algorithmic Approach to English Pluralization" (The Perl Conference, 1998), Appendix A, Table(s) A.23.
+# The words are singular. Blank lines and lines starting with "#" are ignored.
+
+apparatus
+cantus
+coitus
+hiatus
+ignoramus
+impetus
+nexus
+plexus
+prospectus
+sinus
+status

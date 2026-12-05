@@ -1,0 +1,10 @@
+# Singular words ending in "nx" whose classical plural ends in "nges", as in phalanx and phalanges.
+# Source: rule for -..[iay]nx in Damian Conway, "An Algorithmic Approach to English Pluralization" (The Perl Conference, 1998), Algorithm 1; words listed because "anges", "inges" and "ynges" also end other words, such as "ranges" and "hinges".
+# The words are singular. Blank lines and lines starting with "#" are ignored.
+
+larynx
+meninx
+phalanx
+pharynx
+sphinx
+syrinx

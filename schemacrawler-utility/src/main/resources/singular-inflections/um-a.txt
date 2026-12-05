@@ -1,0 +1,38 @@
+# Singular words ending in "um" whose classical plural ends in "a", as in bacterium and bacteria. The words "agendum", "datum" and "medium" are not listed, because "agenda", "data" and "media" are treated as singular words in database names.
+# Source: categories of plural from Damian Conway, "An Algorithmic Approach to English Pluralization" (The Perl Conference, 1998), Appendix A, Table(s) A.20, A.21.
+# The words are singular. Blank lines and lines starting with "#" are ignored.
+
+aquarium
+bacterium
+candelabrum
+compendium
+consortium
+cranium
+curriculum
+desideratum
+dictum
+emporium
+enconium
+erratum
+extremum
+gymnasium
+honorarium
+interregnum
+lustrum
+maximum
+memorandum
+minimum
+momentum
+optimum
+ovum
+phylum
+quantum
+rostrum
+spectrum
+speculum
+stadium
+stratum
+trapezium
+ultimatum
+vacuum
+velum

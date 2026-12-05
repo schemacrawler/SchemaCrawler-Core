@@ -1,0 +1,7 @@
+# Singular words whose classical plural adds "i", as in afreet and afreeti.
+# Source: categories of plural from Damian Conway, "An Algorithmic Approach to English Pluralization" (The Perl Conference, 1998), Appendix A, Table(s) A.24.
+# The words are singular. Blank lines and lines starting with "#" are ignored.
+
+afreet
+afrit
+efreet
