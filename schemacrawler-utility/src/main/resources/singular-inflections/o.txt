@@ -1,0 +1,20 @@
+# Singular words ending in "o" whose plurals end in "oes". One word on each line.
+# Entries are lowercase. Blank lines and lines starting with "#" are ignored.
+
+hero
+potato
+tomato
+echo
+veto
+torpedo
+tornado
+volcano
+mosquito
+domino
+buffalo
+cargo
+embargo
+motto
+mango
+grotto
+innuendo

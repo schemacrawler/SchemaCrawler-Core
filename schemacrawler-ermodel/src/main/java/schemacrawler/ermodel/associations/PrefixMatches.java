@@ -25,7 +25,7 @@ import java.util.Map.Entry;
 import java.util.TreeMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import us.fatehi.utility.Inflection;
+import us.fatehi.inflection.Singularizer;
 import us.fatehi.utility.Multimap;
 import us.fatehi.utility.string.ObjectToStringFormat;
 import us.fatehi.utility.string.StringFormat;
@@ -173,7 +173,7 @@ final class PrefixMatches {
         String matchKeyName = normalizedKey.toLowerCase(Locale.ROOT);
         if (matchKeyName.startsWith(prefix)) {
           matchKeyName = matchKeyName.substring(prefix.length());
-          final String singularKeyName = Inflection.singularize(matchKeyName);
+          final String singularKeyName = Singularizer.singularize(matchKeyName);
           if (!isBlank(singularKeyName)) {
             keyPrefixes.add(key, singularKeyName);
           }
