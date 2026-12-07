@@ -14,6 +14,12 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+/**
+ * Captures application logs at CONFIG and more severe levels for one test.
+ *
+ * <p>Tests using this annotation must not run in parallel because Java logging configuration is
+ * global to the process.
+ */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD, ElementType.ANNOTATION_TYPE})
 @ExtendWith(CaptureLogsExtension.class)
