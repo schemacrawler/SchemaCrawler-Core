@@ -46,6 +46,8 @@ import org.mockito.Captor;
 import org.mockito.junit.jupiter.MockitoExtension;
 import us.fatehi.test.utility.DataSourceTestUtility;
 import us.fatehi.test.utility.TestObjectUtility;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 import us.fatehi.utility.database.DatabaseUtility;
 import us.fatehi.utility.logging.LoggingConfig;
 import us.fatehi.utility.logging.UtilityLogger;
@@ -126,7 +128,8 @@ public class DatabaseUtilityTest {
   }
 
   @Test
-  public void executeSql_throw() throws SQLException {
+  @CaptureLogs
+  public void executeSql_throw(final CapturedLogs logs) throws SQLException {
 
     final Statement statement = mock(Statement.class);
     when(statement.execute(anyString()))
@@ -138,6 +141,7 @@ public class DatabaseUtilityTest {
             () ->
                 assertThat(DatabaseUtility.executeSql(statement, "<some query>"), is(nullValue())));
     assertThat(exception.getMessage(), is("Exception executing SQL statement"));
+    assertThat(logs.contains(Level.WARNING, "Error executing SQL <<some query>>"), is(true));
   }
 
   @Test
@@ -178,7 +182,8 @@ public class DatabaseUtilityTest {
   }
 
   @Test
-  public void executeSqlForScalar() throws SQLException {
+  @CaptureLogs
+  public void executeSqlForScalar(final CapturedLogs logs) throws SQLException {
 
     // Happy path
     assertThat(
@@ -195,6 +200,11 @@ public class DatabaseUtilityTest {
         DatabaseUtility.executeSqlForScalar(
             connection, "SELECT COL3 FROM TABLE1 WHERE COL1 = 'ZZZ'"),
         is(nullValue()));
+    assertThat(
+        logs.contains(
+            Level.WARNING,
+            "No rows of data returned for query <SELECT COL3 FROM TABLE1 WHERE COL1 = 'ZZZ'>"),
+        is(true));
 
     // Unhappy paths
     Exception exception;
