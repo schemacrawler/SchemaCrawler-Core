@@ -28,6 +28,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.logging.Level;
 import java.util.zip.GZIPOutputStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,6 +52,8 @@ import schemacrawler.tools.offline.jdbc.OfflineConnectionUtility;
 import schemacrawler.tools.options.ConfigUtility;
 import schemacrawler.utility.SerializedCatalogUtility;
 import us.fatehi.test.utility.TestDatabaseDriver;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 import us.fatehi.utility.IOUtility;
 import us.fatehi.utility.datasource.DatabaseConnectionSource;
 import us.fatehi.utility.datasource.DatabaseConnectionSources;
@@ -76,7 +79,8 @@ public class OfflineCatalogLoaderTest {
   }
 
   @Test
-  public void getOfflineCatalog() throws Exception {
+  @CaptureLogs
+  public void getOfflineCatalog(final CapturedLogs logs) throws Exception {
     final OfflineConnection offlineConnection =
         OfflineConnectionUtility.newOfflineConnection(serializedCatalogFile);
     final DatabaseConnectionSource connectionSource =
@@ -92,6 +96,7 @@ public class OfflineCatalogLoaderTest {
             schemaCrawlerOptions,
             ConfigUtility.newConfig());
     validateCatalog(catalog);
+    assertThat(logs.contains(Level.INFO, "Deserialized catalog from <"), is(true));
   }
 
   @Test

@@ -16,11 +16,14 @@ import static org.mockito.Mockito.when;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
+import java.util.logging.Level;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import schemacrawler.schemacrawler.SchemaRetrievalOptions;
 import schemacrawler.tools.utility.DatabaseConnectorUtility;
 import us.fatehi.test.utility.TestObjectUtility;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 import us.fatehi.test.utility.extensions.WithSystemProperty;
 import us.fatehi.utility.datasource.DatabaseConnectionSource;
 import us.fatehi.utility.datasource.DatabaseConnectionSources;
@@ -31,7 +34,8 @@ public class UpdateConnectionDataSourceTest {
   @DisplayName("MySQL + MariaDB: MariaDB JDBC URL = treated as MySQL connector")
   @Test
   @WithSystemProperty(key = "SC_WITHOUT_DATABASE_PLUGIN", value = "mariadb")
-  public void mariadb_jdbc_url_resolved_as_mysql() throws Exception {
+  @CaptureLogs
+  public void mariadb_jdbc_url_resolved_as_mysql(final CapturedLogs logs) throws Exception {
     final DatabaseConnectionSource connectionSource = mockMariaDBConnectionSource();
 
     final SchemaRetrievalOptions schemaRetrievalOptions =
@@ -39,6 +43,8 @@ public class UpdateConnectionDataSourceTest {
     final DatabaseServerType databaseServerType = schemaRetrievalOptions.getDatabaseServerType();
 
     assertThat(databaseServerType.isUnknownDatabaseSystem(), is(true));
+    assertThat(
+        logs.contains(Level.INFO, "Not using any SchemaCrawler database connector"), is(true));
   }
 
   @DisplayName("updateConnectionDataSource: with null connectionSource = handle gracefully")

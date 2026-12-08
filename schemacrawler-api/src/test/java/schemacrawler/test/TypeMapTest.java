@@ -17,10 +17,13 @@ import static org.mockito.Mockito.when;
 import java.sql.Connection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Level;
 import org.apache.commons.collections4.keyvalue.UnmodifiableMapEntry;
 import org.junit.jupiter.api.Test;
 import schemacrawler.utility.TypeMap;
 import us.fatehi.test.utility.TestObjectUtility;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 
 public class TypeMapTest {
 
@@ -36,7 +39,8 @@ public class TypeMapTest {
   }
 
   @Test
-  public void typeMapConnection() throws Exception {
+  @CaptureLogs
+  public void typeMapConnection(final CapturedLogs logs) throws Exception {
 
     final Map<String, Class<?>> map = new HashMap<>();
     map.put("string", String.class);
@@ -61,10 +65,16 @@ public class TypeMapTest {
 
     final TypeMap typeMap5 = new TypeMap((Connection) null);
     assertThat(typeMap5.size(), is(39));
+    assertThat(
+        logs.contains(
+            Level.WARNING, "No connection provided, so not getting connection specific type map"),
+        is(true));
 
     when(connection.getTypeMap()).thenThrow(IllegalArgumentException.class);
     final TypeMap typeMap6 = new TypeMap(connection);
     assertThat(typeMap6.size(), is(39));
+    assertThat(
+        logs.contains(Level.WARNING, "Could not obtain data type map from connection"), is(true));
   }
 
   @Test

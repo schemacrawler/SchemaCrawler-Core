@@ -32,6 +32,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.TreeSet;
+import java.util.logging.Level;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -53,6 +54,8 @@ import schemacrawler.schemacrawler.SchemaRetrievalOptions;
 import schemacrawler.schemacrawler.SchemaRetrievalOptionsBuilder;
 import schemacrawler.test.utility.WithTestDatabase;
 import us.fatehi.test.utility.TestWriter;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 import us.fatehi.test.utility.extensions.ResolveTestContext;
 import us.fatehi.test.utility.extensions.TestContext;
 import us.fatehi.utility.datasource.DatabaseConnectionSource;
@@ -171,9 +174,12 @@ public class IndexRetrieverTest {
   }
 
   @Test
+  @CaptureLogs
   @DisplayName("Test error handling in retrieveIndexInformation")
   public void errorHandlingInRetrieveIndexInformation(
-      final TestContext testContext, final DatabaseConnectionSource connectionSource)
+      final TestContext testContext,
+      final DatabaseConnectionSource connectionSource,
+      final CapturedLogs logs)
       throws Exception {
 
     // Create a retriever connection with invalid SQL to simulate errors
@@ -196,6 +202,7 @@ public class IndexRetrieverTest {
     // The method should handle exceptions gracefully and not throw
     assertDoesNotThrow(() -> indexRetriever.retrieveIndexInformation());
     assertThat("Should not have indexes after test", countAllIndexes(), is(0));
+    assertThat(logs.contains(Level.WARNING, "Could not retrieve index information"), is(true));
   }
 
   @Test
@@ -331,9 +338,12 @@ public class IndexRetrieverTest {
   }
 
   @Test
+  @CaptureLogs
   @DisplayName("Test error handling in retrieveIndexInformation")
   public void missingExtIndexes(
-      final TestContext testContext, final DatabaseConnectionSource connectionSource)
+      final TestContext testContext,
+      final DatabaseConnectionSource connectionSource,
+      final CapturedLogs logs)
       throws Exception {
 
     // Create a retriever connection with invalid SQL to simulate errors
@@ -354,6 +364,11 @@ public class IndexRetrieverTest {
 
     // The method should handle exceptions gracefully and not throw
     assertDoesNotThrow(() -> indexRetriever.retrieveIndexInformation());
+    assertThat(
+        logs.contains(
+            Level.INFO,
+            "Not retrieving additional index information, since this was not requested"),
+        is(true));
   }
 
   @Test

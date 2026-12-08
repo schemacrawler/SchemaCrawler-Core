@@ -58,8 +58,11 @@ public class CapturedLogs extends Handler implements Iterable<LogRecord> {
    */
   public boolean contains(final Level level, final Pattern pattern) {
     for (final LogRecord logRecord : logs) {
-      if (logRecord.getLevel().equals(level) && pattern.matcher(formatMessage(logRecord)).find()) {
-        return true;
+      if (logRecord.getLevel().equals(level)) {
+        final String message = formatMessage(logRecord);
+        if (pattern.matcher(message).find()) {
+          return true;
+        }
       }
     }
     return false;
@@ -73,12 +76,7 @@ public class CapturedLogs extends Handler implements Iterable<LogRecord> {
    * @return whether a matching record exists
    */
   public boolean contains(final Level level, final String message) {
-    for (final LogRecord logRecord : logs) {
-      if (logRecord.getLevel().equals(level) && formatMessage(logRecord).contains(message)) {
-        return true;
-      }
-    }
-    return false;
+    return contains(level, Pattern.compile(message));
   }
 
   /** {@inheritDoc} */
