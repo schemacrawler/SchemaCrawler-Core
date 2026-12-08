@@ -109,16 +109,16 @@ public class DatabaseConnectionSourceBuilderTest {
     final DatabaseConnectionSourceBuilder builder =
         DatabaseConnectionSourceBuilder.builder("jdbc:test-db:${host}:${port}/${database}");
 
-    assertThat(builder.toURL(), is("jdbc:test-db:localhost:0/"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:localhost:0/"));
 
     builder.withDefaultDatabase("default-database");
-    assertThat(builder.toURL(), is("jdbc:test-db:localhost:0/default-database"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:localhost:0/default-database"));
 
     builder.withDatabase("database");
-    assertThat(builder.toURL(), is("jdbc:test-db:localhost:0/database"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:localhost:0/database"));
 
     builder.withDatabase("  ");
-    assertThat(builder.toURL(), is("jdbc:test-db:localhost:0/default-database"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:localhost:0/default-database"));
   }
 
   @Test
@@ -126,16 +126,16 @@ public class DatabaseConnectionSourceBuilderTest {
     final DatabaseConnectionSourceBuilder builder =
         DatabaseConnectionSourceBuilder.builder("jdbc:test-db:${host}:${port}/${database}");
 
-    assertThat(builder.toURL(), is("jdbc:test-db:localhost:0/"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:localhost:0/"));
 
     builder.withDefaultHost("default-host");
-    assertThat(builder.toURL(), is("jdbc:test-db:default-host:0/"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:default-host:0/"));
 
     builder.withHost("host");
-    assertThat(builder.toURL(), is("jdbc:test-db:host:0/"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:host:0/"));
 
     builder.withHost("  ");
-    assertThat(builder.toURL(), is("jdbc:test-db:default-host:0/"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:default-host:0/"));
   }
 
   @Test
@@ -143,19 +143,19 @@ public class DatabaseConnectionSourceBuilderTest {
     final DatabaseConnectionSourceBuilder builder =
         DatabaseConnectionSourceBuilder.builder("jdbc:test-db:${host}:${port}/${database}");
 
-    assertThat(builder.toURL(), is("jdbc:test-db:localhost:0/"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:localhost:0/"));
 
     builder.withDefaultPort(2121);
-    assertThat(builder.toURL(), is("jdbc:test-db:localhost:2121/"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:localhost:2121/"));
 
     builder.withPort(2222);
-    assertThat(builder.toURL(), is("jdbc:test-db:localhost:2222/"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:localhost:2222/"));
 
     builder.withPort(-1);
-    assertThat(builder.toURL(), is("jdbc:test-db:localhost:2121/"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:localhost:2121/"));
 
     builder.withPort(65599);
-    assertThat(builder.toURL(), is("jdbc:test-db:localhost:2121/"));
+    assertThat(builder.toConnectionUrl(), is("jdbc:test-db:localhost:2121/"));
   }
 
   @Test

@@ -30,6 +30,21 @@ import us.fatehi.utility.datasource.MultiUseUserCredentials;
 @DisableLogging
 public class DatabaseConnectorTest {
 
+  @Test
+  @DisplayName("Connection URL without connecting")
+  public void connectionUrl() {
+    final DatabaseConnector databaseConnector = new TestDatabaseConnector();
+
+    assertThat(
+        databaseConnector.getConnectionUrl(
+            new DatabaseServerHostConnectionOptions(
+                "test-db", "some-host", 2121, "some-database", null)),
+        is("jdbc:test-db:some-database"));
+    assertThat(
+        databaseConnector.getConnectionUrl(new DatabaseUrlConnectionOptions("jdbc:test-db:other")),
+        is("jdbc:test-db:other"));
+  }
+
   /**
    * NOTE: This test does not test production code, but rather test utility code. However, it covers
    * basic logic in the database connector class.

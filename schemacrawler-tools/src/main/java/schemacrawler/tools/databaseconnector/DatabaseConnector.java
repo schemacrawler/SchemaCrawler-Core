@@ -32,6 +32,16 @@ public abstract class DatabaseConnector {
     this.options = requireNonNull(options, "No database connector options provided");
   }
 
+  /**
+   * Gets the JDBC connection URL that would be used to connect to a database, without connecting.
+   *
+   * @param connectionOptions Connection options
+   * @return JDBC connection URL
+   */
+  public final String getConnectionUrl(final DatabaseConnectionOptions connectionOptions) {
+    return newDatabaseConnectionSourceBuilder(connectionOptions).toConnectionUrl();
+  }
+
   public final DatabaseServerType getDatabaseServerType() {
     return options.dbServerType();
   }
@@ -77,6 +87,36 @@ public abstract class DatabaseConnector {
    */
   public final DatabaseConnectionSource newDatabaseConnectionSource(
       final DatabaseConnectionOptions connectionOptions, final UserCredentials userCredentials) {
+    final DatabaseConnectionSourceBuilder dbConnectionSourceBuilder =
+        newDatabaseConnectionSourceBuilder(connectionOptions);
+    dbConnectionSourceBuilder.withUserCredentials(userCredentials);
+    final DatabaseConnectionSource connectionSource = dbConnectionSourceBuilder.build();
+    return connectionSource;
+  }
+
+  @Override
+  public final String toString() {
+    if (options.dbServerType().isUnknownDatabaseSystem()) {
+      return "Database connector for unknown database system type";
+    }
+    return "Database connector for " + options.dbServerType();
+  }
+
+  public final SchemaCrawlerOptions withSchemaCrawlerOptionsDefaults(
+      final SchemaCrawlerOptions schemaCrawlerOptions) {
+    final LimitOptionsBuilder limitOptionsBuilder =
+        LimitOptionsBuilder.builder().fromOptions(schemaCrawlerOptions.limitOptions());
+    options.limitOptionsBuildProcess().accept(limitOptionsBuilder);
+
+    return schemaCrawlerOptions.withLimitOptions(limitOptionsBuilder.toOptions());
+  }
+
+  protected DatabaseConnectionSourceBuilder databaseConnectionSourceBuilder() {
+    return options.dbConnectionSourceBuildProcess().get();
+  }
+
+  private DatabaseConnectionSourceBuilder newDatabaseConnectionSourceBuilder(
+      final DatabaseConnectionOptions connectionOptions) {
     requireNonNull(connectionOptions, "No database connection options provided");
 
     // Connect using connection options provided from the command-line,
@@ -105,30 +145,6 @@ public abstract class DatabaseConnector {
     } else {
       throw new ConfigurationException("Could not create new database connection source");
     }
-
-    dbConnectionSourceBuilder.withUserCredentials(userCredentials);
-    final DatabaseConnectionSource connectionSource = dbConnectionSourceBuilder.build();
-    return connectionSource;
-  }
-
-  @Override
-  public final String toString() {
-    if (options.dbServerType().isUnknownDatabaseSystem()) {
-      return "Database connector for unknown database system type";
-    }
-    return "Database connector for " + options.dbServerType();
-  }
-
-  public final SchemaCrawlerOptions withSchemaCrawlerOptionsDefaults(
-      final SchemaCrawlerOptions schemaCrawlerOptions) {
-    final LimitOptionsBuilder limitOptionsBuilder =
-        LimitOptionsBuilder.builder().fromOptions(schemaCrawlerOptions.limitOptions());
-    options.limitOptionsBuildProcess().accept(limitOptionsBuilder);
-
-    return schemaCrawlerOptions.withLimitOptions(limitOptionsBuilder.toOptions());
-  }
-
-  protected DatabaseConnectionSourceBuilder databaseConnectionSourceBuilder() {
-    return options.dbConnectionSourceBuildProcess().get();
+    return dbConnectionSourceBuilder;
   }
 }

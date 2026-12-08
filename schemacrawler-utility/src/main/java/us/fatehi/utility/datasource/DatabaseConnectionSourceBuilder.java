@@ -62,7 +62,7 @@ public class DatabaseConnectionSourceBuilder implements Builder<DatabaseConnecti
 
   @Override
   public DatabaseConnectionSource build() {
-    final String connectionUrl = toURL();
+    final String connectionUrl = toConnectionUrl();
     final Map<String, String> connectionUrlx = toUrlx();
     final DatabaseConnectionSource connectionSource =
         DatabaseConnectionSources.newDatabaseConnectionSource(
@@ -71,12 +71,49 @@ public class DatabaseConnectionSourceBuilder implements Builder<DatabaseConnecti
     return connectionSource;
   }
 
+  public Consumer<Connection> getConnectionInitializer() {
+    return connectionInitializer;
+  }
+
   public String getConnectionUrlTemplate() {
     return connectionUrlTemplate;
   }
 
-  public Consumer<Connection> getConnectionInitializer() {
-    return connectionInitializer;
+  public String toConnectionUrl() {
+
+    requireNotBlank(connectionUrlTemplate, "No database connection URL template provided");
+
+    final String host;
+    if (isBlank(providedHost)) {
+      host = defaultHost;
+    } else {
+      host = providedHost;
+    }
+
+    final int port;
+    if (providedPort == null || providedPort < 0 || providedPort > 65535) {
+      port = defaultPort;
+    } else {
+      port = providedPort;
+    }
+
+    final String database;
+    if (isBlank(providedDatabase)) {
+      database = defaultDatabase;
+    } else {
+      database = providedDatabase;
+    }
+
+    final Map<String, String> map = new HashMap<>();
+    map.put("host", host);
+    map.put("port", String.valueOf(port));
+    map.put("database", database);
+    // Also substitute using provided URL properties
+    map.putAll(toUrlx());
+
+    final String url = TemplatingUtility.expandTemplate(connectionUrlTemplate, map);
+
+    return url;
   }
 
   public DatabaseConnectionSourceBuilder withAdditionalDriverProperties(
@@ -168,43 +205,6 @@ public class DatabaseConnectionSourceBuilder implements Builder<DatabaseConnecti
       this.userCredentials = userCredentials;
     }
     return this;
-  }
-
-  String toURL() {
-
-    requireNotBlank(connectionUrlTemplate, "No database connection URL template provided");
-
-    final String host;
-    if (isBlank(providedHost)) {
-      host = defaultHost;
-    } else {
-      host = providedHost;
-    }
-
-    final int port;
-    if (providedPort == null || providedPort < 0 || providedPort > 65535) {
-      port = defaultPort;
-    } else {
-      port = providedPort;
-    }
-
-    final String database;
-    if (isBlank(providedDatabase)) {
-      database = defaultDatabase;
-    } else {
-      database = providedDatabase;
-    }
-
-    final Map<String, String> map = new HashMap<>();
-    map.put("host", host);
-    map.put("port", String.valueOf(port));
-    map.put("database", database);
-    // Also substitute using provided URL properties
-    map.putAll(toUrlx());
-
-    final String url = TemplatingUtility.expandTemplate(connectionUrlTemplate, map);
-
-    return url;
   }
 
   Map<String, String> toUrlx() {
