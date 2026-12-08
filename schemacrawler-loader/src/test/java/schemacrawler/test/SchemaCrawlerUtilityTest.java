@@ -24,6 +24,7 @@ import static schemacrawler.schemacrawler.SchemaCrawlerOptionsBuilder.newSchemaC
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.logging.Level;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import schemacrawler.filter.CatalogProjectionBuilder;
@@ -59,6 +60,10 @@ public class SchemaCrawlerUtilityTest {
     assertThat(catalog, is(not(nullValue())));
     final Schema[] schemas = catalog.getSchemas().toArray(new Schema[0]);
     assertThat("Schema count does not match", schemas, arrayWithSize(6));
+
+    assertThat(logs.contains(Level.INFO, "Retrieving catalog"), is(true));
+    assertThat(logs.contains(Level.INFO, Pattern.compile("Retrieved \\d+ schemas")), is(true));
+    assertThat(logs.contains(Level.INFO, Pattern.compile("Retrieved \\d+ tables")), is(true));
   }
 
   @Test

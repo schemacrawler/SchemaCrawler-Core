@@ -25,6 +25,7 @@ import static schemacrawler.test.utility.DatabaseTestUtility.schemaRetrievalOpti
 import java.sql.Connection;
 import java.util.Collection;
 import java.util.EnumSet;
+import java.util.logging.Level;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -45,6 +46,8 @@ import schemacrawler.schemacrawler.SchemaInfoLevelBuilder;
 import schemacrawler.schemacrawler.SchemaRetrievalOptions;
 import schemacrawler.schemacrawler.SchemaRetrievalOptionsBuilder;
 import schemacrawler.test.utility.WithTestDatabase;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 import us.fatehi.test.utility.extensions.ResolveTestContext;
 import us.fatehi.utility.datasource.DatabaseConnectionSource;
 
@@ -232,9 +235,10 @@ public class TableConstraintRetrieverTest {
   }
 
   @Test
+  @CaptureLogs
   @DisplayName("Test retrieving table constraints with invalid SQL")
   public void testRetrieveTableConstraintsWithInvalidSql(
-      final DatabaseConnectionSource connectionSource) throws Exception {
+      final DatabaseConnectionSource connectionSource, final CapturedLogs logs) throws Exception {
     // Arrange - create a custom information schema view with invalid SQL
     final InformationSchemaViews informationSchemaViews =
         InformationSchemaViewsBuilder.builder()
@@ -271,9 +275,17 @@ public class TableConstraintRetrieverTest {
     // Act - retrieve table constraints with invalid SQL
     // This should not throw an exception
     constraintRetriever.retrieveTableConstraintInformation();
+    constraintRetriever.retrieveTableConstraints();
     constraintMatcher.matchTableConstraints(allTables);
 
     // Verify that we still have tables
     assertThat(catalog.getTables(), is(not(empty())));
+    assertThat(
+        logs.contains(
+            Level.INFO,
+            "Not retrieving additional table constraint information, since this was not requested"),
+        is(true));
+    assertThat(
+        logs.contains(Level.WARNING, "Could not retrieve table constraint information"), is(true));
   }
 }

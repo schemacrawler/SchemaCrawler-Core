@@ -43,6 +43,59 @@ public class SerializedObjectInputStreamTest {
   }
 
   @Test
+  public void allowedClassNames() {
+    final Predicate<String> allowedClasses = new AllowedClassesFilter();
+    for (final String className :
+        new String[] {
+          "java.lang.String",
+          "java.util.ArrayList",
+          "java.util.concurrent.ConcurrentHashMap",
+          "java.sql.Timestamp",
+          "java.math.BigDecimal",
+          "java.time.LocalDate",
+          "java.net.URI",
+          "[Ljava.lang.String;",
+          "[B",
+          "[C"
+        }) {
+      assertThat(className, allowedClasses.test(className), is(true));
+    }
+  }
+
+  @Test
+  public void allowedClassNamesBlank() {
+    final Predicate<String> allowedClasses = new AllowedClassesFilter();
+    assertThat(allowedClasses.test(null), is(true));
+    assertThat(allowedClasses.test(""), is(true));
+    assertThat(allowedClasses.test("  "), is(true));
+  }
+
+  @Test
+  public void customAllowedClassNameIsRead() {
+    final UnallowedSerializable result =
+        SerializedObjectInputStream.read(
+            serialize(new UnallowedSerializable()),
+            className -> UnallowedSerializable.class.getName().equals(className));
+    assertThat(result instanceof UnallowedSerializable, is(true));
+  }
+
+  @Test
+  public void notAllowedClassNames() {
+    final Predicate<String> allowedClasses = new AllowedClassesFilter();
+    for (final String className :
+        new String[] {
+          "com.example.Foo",
+          "schemacrawler.schema.Catalog",
+          "javax.sql.DataSource",
+          "java.io.File",
+          "[I",
+          "[Lcom.example.Foo;"
+        }) {
+      assertThat(className, allowedClasses.test(className), is(false));
+    }
+  }
+
+  @Test
   public void denialWinsOverAllowPredicate() {
     assertThrows(
         ExecutionRuntimeException.class,

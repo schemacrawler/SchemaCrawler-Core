@@ -11,13 +11,23 @@ package schemacrawler.test;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.arrayWithSize;
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.not;
 import static schemacrawler.utility.TableRowCountsUtility.getRowCount;
 import static schemacrawler.utility.TableRowCountsUtility.hasRowCount;
 import static us.fatehi.test.utility.extensions.FileHasContent.classpathResource;
 import static us.fatehi.test.utility.extensions.FileHasContent.hasSameContentAs;
 import static us.fatehi.test.utility.extensions.FileHasContent.outputOf;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+import java.util.logging.Level;
 import org.junit.jupiter.api.Test;
 import schemacrawler.inclusionrule.RegularExpressionExclusionRule;
 import schemacrawler.namedobject.NamedObjectSort;
@@ -38,6 +48,8 @@ import schemacrawler.tools.options.ConfigUtility;
 import schemacrawler.tools.utility.SchemaCrawlerUtility;
 import schemacrawler.utility.TableRowCountsUtility;
 import us.fatehi.test.utility.TestWriter;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 import us.fatehi.test.utility.extensions.ResolveTestContext;
 import us.fatehi.test.utility.extensions.TestContext;
 import us.fatehi.utility.datasource.DatabaseConnectionSource;
@@ -45,6 +57,71 @@ import us.fatehi.utility.datasource.DatabaseConnectionSource;
 @WithTestDatabase
 @ResolveTestContext
 public class TableRowCountsTest {
+
+  /** Wraps a connection so that row count queries fail, while everything else works. */
+  private static Connection newConnectionFailingRowCounts(final Connection connection) {
+    return (Connection)
+        Proxy.newProxyInstance(
+            TableRowCountsTest.class.getClassLoader(),
+            new Class<?>[] {Connection.class},
+            (proxy, method, args) -> {
+              try {
+                final Object result = method.invoke(connection, args);
+                if ("createStatement".equals(method.getName())) {
+                  return newStatementFailingRowCounts((Statement) result);
+                }
+                return result;
+              } catch (final InvocationTargetException e) {
+                throw e.getCause();
+              }
+            });
+  }
+
+  /** Wraps a connection so that the nth close made by the row counts retriever fails. */
+  private static Connection newConnectionFailingClose(
+      final Connection connection,
+      final AtomicInteger retrieverCloseCount,
+      final int failingClose) {
+    return (Connection)
+        Proxy.newProxyInstance(
+            TableRowCountsTest.class.getClassLoader(),
+            new Class<?>[] {Connection.class},
+            (proxy, method, args) -> {
+              if ("close".equals(method.getName())
+                  && Arrays.stream(Thread.currentThread().getStackTrace())
+                      .anyMatch(
+                          element -> element.getClassName().endsWith("TableRowCountsRetriever"))
+                  && retrieverCloseCount.incrementAndGet() == failingClose) {
+                throw new SQLException("Simulated connection close failure");
+              }
+              try {
+                return method.invoke(connection, args);
+              } catch (final InvocationTargetException e) {
+                throw e.getCause();
+              }
+            });
+  }
+
+  private static Statement newStatementFailingRowCounts(final Statement statement) {
+    return (Statement)
+        Proxy.newProxyInstance(
+            TableRowCountsTest.class.getClassLoader(),
+            new Class<?>[] {Statement.class},
+            (proxy, method, args) -> {
+              if (method.getName().startsWith("execute")
+                  && args != null
+                  && args.length > 0
+                  && args[0] instanceof final String sql
+                  && sql.toUpperCase().contains("COUNT(")) {
+                throw new SQLException("Simulated row count failure");
+              }
+              try {
+                return method.invoke(statement, args);
+              } catch (final InvocationTargetException e) {
+                throw e.getCause();
+              }
+            });
+  }
 
   private static String getRowCountMessage(final long number) {
     if (number <= 0) {
@@ -92,6 +169,75 @@ public class TableRowCountsTest {
   }
 
   @Test
+  @CaptureLogs
+  public void rowCountFailureIsLoggedAndSkipped(
+      final DatabaseConnectionSource connectionSource, final CapturedLogs logs) throws Exception {
+    final DatabaseConnectionSource failingConnectionSource =
+        new DatabaseConnectionSource() {
+          @Override
+          public void withConnectionInitializer(final Consumer<Connection> connectionInitializer) {
+            // No-op
+          }
+
+          @Override
+          public void close() throws Exception {
+            // No-op, since the wrapped connection source is managed by the test
+          }
+
+          @Override
+          public Connection get() {
+            return newConnectionFailingRowCounts(connectionSource.get());
+          }
+
+          @Override
+          public boolean releaseConnection(final Connection connection) {
+            return true;
+          }
+        };
+    final Config additionalConfig = ConfigUtility.newConfig();
+    additionalConfig.put("load-row-counts", true);
+
+    final Catalog catalog =
+        SchemaCrawlerUtility.getCatalog(
+            failingConnectionSource,
+            DatabaseTestUtility.newSchemaRetrievalOptions(),
+            SchemaCrawlerOptionsBuilder.newSchemaCrawlerOptions(),
+            additionalConfig);
+
+    // The crawl completes, and the failed counts are logged and skipped
+    assertThat(catalog.getTables(), not(empty()));
+    assertThat(
+        catalog.getTables().stream().noneMatch(TableRowCountsUtility::hasRowCount), is(true));
+    assertThat(logs.contains(Level.WARNING, "Could not get count for table"), is(true));
+  }
+
+  @Test
+  @CaptureLogs
+  public void rowCountFirstConnectionFailureIsLoggedAndSkipped(
+      final DatabaseConnectionSource connectionSource, final CapturedLogs logs) throws Exception {
+    final Catalog catalog = loadCatalogWithFailingClose(connectionSource, 1);
+
+    // The crawl completes, and the missing connection is logged
+    assertThat(catalog.getTables(), not(empty()));
+    assertThat(
+        catalog.getTables().stream().noneMatch(TableRowCountsUtility::hasRowCount), is(true));
+    assertThat(logs.contains(Level.WARNING, "No connection provided"), is(true));
+    assertThat(logs.contains(Level.WARNING, "Could not get table row counts"), is(false));
+  }
+
+  @Test
+  @CaptureLogs
+  public void rowCountSecondConnectionFailureIsLoggedAndSkipped(
+      final DatabaseConnectionSource connectionSource, final CapturedLogs logs) throws Exception {
+    final Catalog catalog = loadCatalogWithFailingClose(connectionSource, 2);
+
+    // The crawl completes, and the failure to get row counts is logged
+    assertThat(catalog.getTables(), not(empty()));
+    assertThat(logs.contains(Level.WARNING, "Could not get table row counts"), is(true));
+    assertThat(logs.contains(Level.WARNING, "No connection provided"), is(false));
+  }
+
+  @Test
   public void rowCounts(
       final TestContext testContext, final DatabaseConnectionSource connectionSource)
       throws Exception {
@@ -136,6 +282,42 @@ public class TableRowCountsTest {
     }
     assertThat(
         outputOf(testout), hasSameContentAs(classpathResource(testContext.testMethodFullName())));
+  }
+
+  private Catalog loadCatalogWithFailingClose(
+      final DatabaseConnectionSource connectionSource, final int failingClose) throws Exception {
+    final AtomicInteger retrieverCloseCount = new AtomicInteger();
+    final DatabaseConnectionSource failingConnectionSource =
+        new DatabaseConnectionSource() {
+          @Override
+          public void withConnectionInitializer(final Consumer<Connection> connectionInitializer) {
+            // No-op
+          }
+
+          @Override
+          public void close() throws Exception {
+            // No-op, since the wrapped connection source is managed by the test
+          }
+
+          @Override
+          public Connection get() {
+            return newConnectionFailingClose(
+                connectionSource.get(), retrieverCloseCount, failingClose);
+          }
+
+          @Override
+          public boolean releaseConnection(final Connection connection) {
+            return true;
+          }
+        };
+    final Config additionalConfig = ConfigUtility.newConfig();
+    additionalConfig.put("load-row-counts", true);
+
+    return SchemaCrawlerUtility.getCatalog(
+        failingConnectionSource,
+        DatabaseTestUtility.newSchemaRetrievalOptions(),
+        SchemaCrawlerOptionsBuilder.newSchemaCrawlerOptions(),
+        additionalConfig);
   }
 
   private void addRowCountToTable(final Table table, final long rowCount) {

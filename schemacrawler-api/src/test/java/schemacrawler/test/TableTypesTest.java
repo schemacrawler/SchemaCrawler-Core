@@ -10,13 +10,18 @@ package schemacrawler.test;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.arrayWithSize;
+import static org.hamcrest.Matchers.is;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 import static us.fatehi.test.utility.extensions.FileHasContent.classpathResource;
 import static us.fatehi.test.utility.extensions.FileHasContent.hasSameContentAs;
 import static us.fatehi.test.utility.extensions.FileHasContent.outputOf;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.logging.Level;
 import org.junit.jupiter.api.Test;
 import schemacrawler.inclusionrule.RegularExpressionExclusionRule;
 import schemacrawler.namedobject.NamedObjectSort;
@@ -24,6 +29,7 @@ import schemacrawler.schema.Catalog;
 import schemacrawler.schema.Column;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Table;
+import schemacrawler.schema.TableTypes;
 import schemacrawler.schemacrawler.LimitOptionsBuilder;
 import schemacrawler.schemacrawler.SchemaCrawlerOptions;
 import schemacrawler.schemacrawler.SchemaCrawlerOptionsBuilder;
@@ -31,6 +37,8 @@ import schemacrawler.schemacrawler.SchemaRetrievalOptions;
 import schemacrawler.schemacrawler.SchemaRetrievalOptionsBuilder;
 import schemacrawler.test.utility.WithTestDatabase;
 import us.fatehi.test.utility.TestWriter;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 
 @WithTestDatabase
 public class TableTypesTest {
@@ -50,6 +58,19 @@ public class TableTypesTest {
   @Test
   public void defaultTableTypes(final Connection connection) throws Exception {
     test(connection, "default.txt", "default");
+  }
+
+  @Test
+  @CaptureLogs
+  public void driverFailureFallsBackToNoTableTypes(final CapturedLogs logs) throws Exception {
+    final Connection connection = mock(Connection.class);
+    when(connection.getMetaData()).thenThrow(new SQLException("Simulated driver failure"));
+
+    final TableTypes tableTypes = TableTypes.from(connection);
+
+    assertThat(tableTypes.toArray(), arrayWithSize(0));
+    assertThat(
+        logs.contains(Level.WARNING, "Could not obtain table types from connection"), is(true));
   }
 
   @Test

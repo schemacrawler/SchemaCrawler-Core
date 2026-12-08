@@ -19,12 +19,15 @@ import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.util.HashMap;
 import java.util.Set;
+import java.util.logging.Level;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import us.fatehi.test.utility.DataSourceTestUtility;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 
 @TestInstance(Lifecycle.PER_CLASS)
 public class SimpleDatabaseConnectionSourceTest {
@@ -42,7 +45,8 @@ public class SimpleDatabaseConnectionSourceTest {
   }
 
   @Test
-  public void connectionTests() throws Exception {
+  @CaptureLogs
+  public void connectionTests(final CapturedLogs logs) throws Exception {
 
     final Connection connection = connectionSource.get();
     assertThat(connection, is(not(nullValue())));
@@ -59,9 +63,16 @@ public class SimpleDatabaseConnectionSourceTest {
     assertThat(connection.isClosed(), is(true));
     assertThat(unwrappedConnection.isClosed(), is(false));
 
+    // The connection source is created with an empty password
+    assertThat(logs.contains(Level.WARNING, "Database password is not provided"), is(true));
+
     connectionSource.close();
     assertThat(connection.isClosed(), is(true));
     assertThat(unwrappedConnection.isClosed(), is(true));
+
+    // Closing again is harmless, and is reported
+    connectionSource.close();
+    assertThat(logs.contains(Level.INFO, "Database connection source is already closed"), is(true));
   }
 
   @BeforeEach

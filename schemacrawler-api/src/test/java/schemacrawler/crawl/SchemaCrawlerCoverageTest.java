@@ -27,6 +27,7 @@ import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.logging.Level;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,8 @@ import schemacrawler.schemacrawler.SchemaReference;
 import schemacrawler.schemacrawler.SchemaRetrievalOptions;
 import schemacrawler.test.utility.DatabaseTestUtility;
 import schemacrawler.test.utility.WithTestDatabase;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 import us.fatehi.test.utility.extensions.ResolveTestContext;
 import us.fatehi.utility.datasource.DatabaseConnectionSource;
 import us.fatehi.utility.datasource.DatabaseConnectionSources;
@@ -163,7 +166,9 @@ public class SchemaCrawlerCoverageTest {
   }
 
   @Test
-  public void crawlPreservesTitleLoadAndLimits(final Connection connection) {
+  @CaptureLogs
+  public void crawlPreservesTitleLoadAndLimits(
+      final Connection connection, final CapturedLogs logs) {
     final SchemaCrawlerOptions options =
         SchemaCrawlerOptionsBuilder.newSchemaCrawlerOptions()
             .withTitle("Crawl-only options")
@@ -186,6 +191,14 @@ public class SchemaCrawlerCoverageTest {
     assertThat(
         limited.getTables().stream().map(Table::getName).toList(), is(Arrays.asList("AUTHORS")));
     assertThat(limited.getTables().iterator().next().getColumns().isEmpty(), is(true));
+
+    // Minimum info level does not retrieve routines or sequences
+    assertThat(
+        logs.contains(Level.INFO, "Not retrieving routines, since this was not requested"),
+        is(true));
+    assertThat(
+        logs.contains(Level.INFO, "Not retrieving sequences, since this was not requested"),
+        is(true));
   }
 
   @Test

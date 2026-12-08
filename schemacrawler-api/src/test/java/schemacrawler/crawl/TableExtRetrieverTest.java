@@ -20,6 +20,7 @@ import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 import java.sql.Connection;
 import java.util.Collection;
 import java.util.List;
+import java.util.logging.Level;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -45,6 +46,8 @@ import schemacrawler.schemacrawler.SchemaReference;
 import schemacrawler.schemacrawler.SchemaRetrievalOptions;
 import schemacrawler.schemacrawler.SchemaRetrievalOptionsBuilder;
 import schemacrawler.test.utility.WithTestDatabase;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 import us.fatehi.test.utility.extensions.ResolveTestContext;
 import us.fatehi.utility.datasource.DatabaseConnectionSource;
 
@@ -259,6 +262,35 @@ public class TableExtRetrieverTest {
     for (final Table table : tables) {
       assertThat(table.getDefinition(), is(definition));
     }
+  }
+
+  @Test
+  @CaptureLogs
+  @DisplayName("Table definitions with invalid SQL are logged and skipped")
+  public void tableDefinitionsWithInvalidSql(
+      final DatabaseConnectionSource connectionSource, final CapturedLogs logs) throws Exception {
+
+    final InformationSchemaViews informationSchemaViews =
+        InformationSchemaViewsBuilder.builder()
+            .withSql(EXT_TABLES, "THIS IS NOT VALID SQL")
+            .toOptions();
+    final SchemaRetrievalOptionsBuilder schemaRetrievalOptionsBuilder =
+        SchemaRetrievalOptionsBuilder.builder();
+    schemaRetrievalOptionsBuilder.withInformationSchemaViews(informationSchemaViews);
+    final SchemaRetrievalOptions schemaRetrievalOptions = schemaRetrievalOptionsBuilder.toOptions();
+    final RetrieverConnection retrieverConnection =
+        new RetrieverConnection(connectionSource, schemaRetrievalOptions);
+
+    final SchemaCrawlerOptions options = SchemaCrawlerOptionsBuilder.newSchemaCrawlerOptions();
+
+    final TableExtRetriever tableExtRetriever =
+        new TableExtRetriever(retrieverConnection, catalog, options.crawlOptions());
+    // A failure retrieving table definitions must not fail the crawl
+    tableExtRetriever.retrieveTableDefinitions();
+
+    assertThat(catalog.getTables(), hasSize(20));
+    assertThat(logs.contains(Level.INFO, "Retrieving table definitions"), is(true));
+    assertThat(logs.contains(Level.WARNING, "Could not retrieve table definitions"), is(true));
   }
 
   @Test

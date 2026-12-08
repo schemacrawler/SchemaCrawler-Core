@@ -8,6 +8,8 @@
 
 package us.fatehi.utility.datasource;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -18,7 +20,10 @@ import static org.mockito.Mockito.when;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.logging.Level;
 import org.junit.jupiter.api.Test;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 
 class SingleDatabaseConnectionSourceCloseStateTest {
 
@@ -40,7 +45,8 @@ class SingleDatabaseConnectionSourceCloseStateTest {
   }
 
   @Test
-  void closeTwiceClosesUnderlyingConnectionOnlyOnce() throws Exception {
+  @CaptureLogs
+  void closeTwiceClosesUnderlyingConnectionOnlyOnce(final CapturedLogs logs) throws Exception {
     final Connection connection = mock(Connection.class);
     when(connection.isValid(5)).thenReturn(true);
     doNothing().when(connection).close();
@@ -51,5 +57,6 @@ class SingleDatabaseConnectionSourceCloseStateTest {
     source.close();
 
     verify(connection, times(1)).close();
+    assertThat(logs.contains(Level.INFO, "Database connection source is already closed"), is(true));
   }
 }
