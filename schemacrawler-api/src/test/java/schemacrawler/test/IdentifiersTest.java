@@ -11,11 +11,18 @@ package schemacrawler.test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.logging.Level;
 import org.junit.jupiter.api.Test;
 import schemacrawler.schema.IdentifierQuotingStrategy;
 import schemacrawler.schema.Identifiers;
 import schemacrawler.schema.IdentifiersBuilder;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 
 public class IdentifiersTest {
 
@@ -30,6 +37,22 @@ public class IdentifiersTest {
       assertThat(word, identifiers.isReservedWord(word), is(false));
       assertThat(word, identifiers.isToBeQuoted(word), is(true));
     }
+  }
+
+  @Test
+  @CaptureLogs
+  public void driverFailureFallsBackToStandardReservedWords(final CapturedLogs logs)
+      throws Exception {
+    final Connection connection = mock(Connection.class);
+    when(connection.getMetaData()).thenThrow(new SQLException("Simulated driver failure"));
+
+    final Identifiers failedIdentifiers =
+        IdentifiersBuilder.builder().fromConnection(connection).toOptions();
+
+    // Connection-specific information is skipped, and the SQL 2003 reserved words remain
+    assertThat(failedIdentifiers.isReservedWord("SELECT"), is(true));
+    assertThat(
+        logs.contains(Level.WARNING, "Could not obtain connection-specific information"), is(true));
   }
 
   @Test

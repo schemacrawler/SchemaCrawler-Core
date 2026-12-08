@@ -15,9 +15,12 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.core.IsNull.nullValue;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 
 import java.sql.Connection;
+import java.util.logging.Level;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -36,6 +39,8 @@ import schemacrawler.test.utility.WithTestDatabase;
 import schemacrawler.tools.options.Config;
 import schemacrawler.tools.options.ConfigUtility;
 import schemacrawler.tools.utility.SchemaCrawlerUtility;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 import us.fatehi.utility.property.PropertyName;
 
 @WithTestDatabase
@@ -130,6 +135,27 @@ public class ImplicitAssociationsERModelLoaderTest {
 
     // With option disabled, no implicit relationships should be added
     assertThat(loader.getERModel().getImplicitRelationships(), is(empty()));
+  }
+
+  @Test
+  @CaptureLogs
+  public void loaderFailureIsLoggedAndSkipped(final CapturedLogs logs) {
+    final ERModel failingERModel = mock(ERModel.class);
+    when(failingERModel.getTables()).thenThrow(new IllegalStateException("Simulated failure"));
+
+    final Config config = ConfigUtility.newConfig();
+    config.put("implicit-associations", true);
+    final ERModelLoader<?> loader = new ImplicitAssociationsLoaderProvider().newCommand(config);
+    loader.setCatalog(catalog);
+    loader.setERModel(failingERModel);
+
+    // A failure while loading must not fail the load
+    loader.execute();
+
+    assertThat(
+        logs.contains(
+            Level.WARNING, "Exception loading implicit association information into ER model"),
+        is(true));
   }
 
   @Test
