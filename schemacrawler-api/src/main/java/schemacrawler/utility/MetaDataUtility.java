@@ -11,12 +11,9 @@ package schemacrawler.utility;
 import static java.util.Objects.requireNonNull;
 import static us.fatehi.utility.Utility.isBlank;
 
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import schemacrawler.inclusionrule.InclusionRule;
 import schemacrawler.inclusionrule.InclusionRuleWithRegularExpression;
 import schemacrawler.schema.BaseColumn;
@@ -69,8 +66,6 @@ public final class MetaDataUtility {
     unknown;
   }
 
-  private static final Logger LOGGER = Logger.getLogger(MetaDataUtility.class.getName());
-
   private static final Predicate<String> SYSTEM_GENERATED_NAME_PATTERNS =
       Utility.patternsToPredicate(
           "INTEG_[0-9]+", // Firebird
@@ -115,34 +110,6 @@ public final class MetaDataUtility {
 
     final List<TableConstraintColumn> columns = tableConstraint.getConstrainedColumns();
     return joinColumns(columns, false, identifiers);
-  }
-
-  public static URI getDatabaseObjectUri(final DatabaseObject databaseObject) {
-    if (databaseObject == null) {
-      return null;
-    }
-
-    try {
-      final SimpleDatabaseObjectType simpleTypeName = getSimpleTypeName(databaseObject);
-      final String context =
-          switch (simpleTypeName) {
-            case table, view -> "tables";
-            case procedure, function -> "routines";
-            case sequence -> "sequences";
-            case synonym -> "synonyms";
-            default -> "";
-          };
-      if (isBlank(context)) {
-        throw new IllegalArgumentException(
-            "Unsupported object type <%s>".formatted(databaseObject));
-      }
-      final String path = "/" + databaseObject.getFullName();
-      final URI resource = new URI("catalog", context, path, null);
-      return resource;
-    } catch (final Exception e) {
-      LOGGER.log(Level.WARNING, "Could not construct URI for <%s>".formatted(databaseObject), e);
-      return null;
-    }
   }
 
   public static SimpleDependantObjectType getSimpleDependantObjectType(

@@ -42,6 +42,7 @@ module us.fatehi.schemacrawler.schemacrawler {
   exports schemacrawler.namedobject;
   exports schemacrawler.plugin;
   exports schemacrawler.utility;
+  exports schemacrawler.utility.identity;
   // Do NOT export schemacrawler.crawl - this is an internal implementation package
 
   // Export public API packages from schemacrawler-ermodel

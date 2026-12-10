@@ -45,7 +45,6 @@ import schemacrawler.schema.KeyColumn;
 import schemacrawler.schema.NamedObject;
 import schemacrawler.schema.PrimaryKey;
 import schemacrawler.schema.Privilege;
-import schemacrawler.schema.Routine;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Sequence;
 import schemacrawler.schema.Table;
@@ -110,28 +109,6 @@ public class MetadataUtilityTest {
     final String columnsListAsStringChild =
         MetaDataUtility.getColumnsListAsString(index, identifiers);
     assertThat(columnsListAsStringChild, is("'ID'"));
-  }
-
-  @Test
-  public void databaseObjectUri() {
-    final Schema schema = new SchemaReference("PUBLIC", "BOOKS");
-
-    final Table table = new LightTable(schema, "order details");
-    assertThat(
-        MetaDataUtility.getDatabaseObjectUri(table).toString(),
-        is("catalog://tables/PUBLIC.BOOKS.order%20details"));
-
-    final Routine routine = new LightProcedure(schema, "find order");
-    assertThat(
-        MetaDataUtility.getDatabaseObjectUri(routine).toString(),
-        is("catalog://routines/PUBLIC.BOOKS.find%20order"));
-  }
-
-  @Test
-  public void databaseObjectUriUnknownTypeAndNull() {
-    assertThat(MetaDataUtility.getDatabaseObjectUri(null), is((java.net.URI) null));
-    assertThat(
-        MetaDataUtility.getDatabaseObjectUri(mock(DatabaseObject.class)), is((java.net.URI) null));
   }
 
   @Test
