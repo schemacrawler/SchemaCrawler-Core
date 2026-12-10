@@ -1,0 +1,143 @@
+/*
+ * SchemaCrawler
+ * http://www.schemacrawler.com
+ * Copyright (c) 2000-2027, Sualeh Fatehi <sualeh@hotmail.com>.
+ * All rights reserved.
+ * SPDX-License-Identifier: EPL-2.0
+ */
+
+package schemacrawler.test;
+
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.startsWith;
+import static org.junit.jupiter.api.Assertions.fail;
+import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
+import static schemacrawler.test.utility.DatabaseTestUtility.schemaCrawlerOptionsWithMaximumSchemaInfoLevel;
+
+import java.net.URI;
+import java.sql.Connection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.TestInstance.Lifecycle;
+import schemacrawler.schema.Catalog;
+import schemacrawler.schema.Column;
+import schemacrawler.schema.DatabaseObject;
+import schemacrawler.schema.ForeignKey;
+import schemacrawler.schema.Index;
+import schemacrawler.schema.IndexColumn;
+import schemacrawler.schema.Schema;
+import schemacrawler.schema.Table;
+import schemacrawler.schema.TableConstraint;
+import schemacrawler.schema.TableConstraintColumn;
+import schemacrawler.schema.Trigger;
+import schemacrawler.test.utility.WithTestDatabase;
+import schemacrawler.utility.identity.ObjectId;
+import schemacrawler.utility.identity.ObjectIds;
+
+/** Checks the identifiers against the objects of a real crawled catalog. */
+@WithTestDatabase
+@TestInstance(Lifecycle.PER_CLASS)
+public class ObjectIdsCatalogTest {
+
+  private Catalog catalog;
+
+  @BeforeAll
+  public void loadCatalog(final Connection connection) {
+    try {
+      catalog = getCatalog(connection, schemaCrawlerOptionsWithMaximumSchemaInfoLevel);
+    } catch (final Exception e) {
+      fail("Catalog not loaded", e);
+    }
+  }
+
+  @Test
+  @DisplayName("Every table, column, constraint, index and trigger has a distinct URI")
+  public void everyObjectHasADistinctUri() {
+    final Map<URI, DatabaseObject> uris = new HashMap<>();
+    int count = 0;
+    for (final Table table : catalog.getTables()) {
+      count += add(uris, table);
+      for (final Column column : table.getColumns()) {
+        count += add(uris, column);
+      }
+      for (final TableConstraint constraint : table.getTableConstraints()) {
+        count += add(uris, constraint);
+      }
+      for (final ForeignKey foreignKey : table.getForeignKeys()) {
+        count += add(uris, foreignKey);
+      }
+      for (final Index index : table.getIndexes()) {
+        count += add(uris, index);
+      }
+      for (final Trigger trigger : table.getTriggers()) {
+        count += add(uris, trigger);
+      }
+    }
+    assertThat(count > 0, is(true));
+    assertThat(uris.isEmpty(), is(false));
+  }
+
+  @Test
+  @DisplayName("A foreign key is identified below its referencing table")
+  public void foreignKeyBelowReferencingTable() {
+    int checked = 0;
+    for (final Table table : catalog.getTables()) {
+      final String tableUri = ObjectIds.of(table).get().toUri().toString();
+      for (final ForeignKey foreignKey : table.getImportedForeignKeys()) {
+        assertThat(
+            ObjectIds.of(foreignKey).get().toUri().toString(),
+            startsWith(tableUri + "/constraints/"));
+        checked++;
+      }
+    }
+    assertThat(checked > 0, is(true));
+  }
+
+  @Test
+  @DisplayName("Key column positions start at 1")
+  public void keyColumnPositionsStartAtOne() {
+    for (final Table table : catalog.getTables()) {
+      if (table.hasPrimaryKey()) {
+        for (final TableConstraintColumn column : table.getPrimaryKey().getConstrainedColumns()) {
+          assertThat(column.getTableConstraintOrdinalPosition(), greaterThanOrEqualTo(1));
+        }
+      }
+      for (final Index index : table.getIndexes()) {
+        for (final IndexColumn column : index.getColumns()) {
+          assertThat(column.getIndexOrdinalPosition(), greaterThanOrEqualTo(1));
+        }
+      }
+      for (final ForeignKey foreignKey : table.getForeignKeys()) {
+        foreignKey
+            .getColumnReferences()
+            .forEach(reference -> assertThat(reference.getKeySequence(), greaterThanOrEqualTo(1)));
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("Every schema has an identifier")
+  public void schemaIdentifiers() {
+    for (final Schema schema : catalog.getSchemas()) {
+      assertThat(ObjectIds.of(schema).isPresent(), is(true));
+    }
+  }
+
+  private static int add(final Map<URI, DatabaseObject> uris, final DatabaseObject object) {
+    final Optional<ObjectId> id = ObjectIds.of(object);
+    assertThat("No identifier for <" + object + ">", id.isPresent(), is(true));
+    final URI uri = id.get().toUri();
+    // A foreign key can be reached both as a constraint and as a foreign key; it is one object
+    final DatabaseObject previous = uris.put(uri, object);
+    assertThat(
+        "Two objects share <" + uri + ">", previous == null || previous.equals(object), is(true));
+    return 1;
+  }
+}
