@@ -190,6 +190,14 @@ public class ObjectIdsTest {
         ObjectIds.keyColumn(new ConstraintId(table, "A/1"), 1).get().toUri().toString(),
         is("catalog://tables/PUBLIC.ORDER_LINES/constraints/A%2F1/1"));
 
+    assertThat(
+        ObjectIds.keyColumn(
+                new ConstraintId(new TableId(new SchemaId(null, "PUBLIC"), "BOOKS"), "PK_BOOKS"), 1)
+            .get()
+            .toUri()
+            .toString(),
+        is("catalog://tables/PUBLIC.BOOKS/constraints/PK_BOOKS/1"));
+
     assertThat(ObjectIds.keyColumn(primaryKey, 0).isPresent(), is(false));
     assertThat(ObjectIds.keyColumn(primaryKey, -1).isPresent(), is(false));
     assertThat(ObjectIds.keyColumn(null, 1).isPresent(), is(false));
