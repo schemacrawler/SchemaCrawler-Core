@@ -18,6 +18,7 @@
 #,/db/books/35_generated_columns_A.sql
 #,/db/books/36_hidden_columns_A.sql
 #,/db/books/37_views_json_relational_duality_A.sql
+#,/db/books/38_virtual_tables_A.sql
 @,/db/books/40_procedures_F.sql
 @,/db/books/41_functions_F.sql
 #,/db/books/42_procedures_with_references_A.sql
