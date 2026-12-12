@@ -10,10 +10,14 @@ package schemacrawler.utility.identity;
 
 import static us.fatehi.utility.Utility.isBlank;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import schemacrawler.schema.Catalog;
+import schemacrawler.schema.ColumnReference;
 import schemacrawler.schema.DatabaseObject;
 import schemacrawler.schema.DependantObject;
+import schemacrawler.schema.ForeignKey;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Table;
 import schemacrawler.utility.MetaDataUtility;
@@ -93,6 +97,23 @@ public final class ObjectIds {
     return Optional.of(new SchemaId(schema.getCatalogName(), schema.getName()));
   }
 
+  /** Creates the identifier of a foreign key, with its columns in key sequence order. */
+  private static Optional<ObjectId> foreignKeyId(
+      final TableId table, final String name, final ForeignKey foreignKey) {
+    final List<ColumnId> columns =
+        foreignKey.getColumnReferences().stream()
+            .sorted(Comparator.comparingInt(ColumnReference::getKeySequence))
+            .map(reference -> reference.getForeignKeyColumn().getName())
+            .filter(columnName -> !isBlank(columnName))
+            .map(columnName -> new ColumnId(table, columnName))
+            .toList();
+    if (columns.isEmpty()) {
+      // A foreign key with no named columns can only be identified by its name
+      return Optional.<ObjectId>of(new ConstraintId(table, name));
+    }
+    return Optional.<ObjectId>of(new ForeignKeyId(table, name, columns));
+  }
+
   private static Optional<ObjectId> ofDependant(final DependantObject<?> dependantObject) {
     // Routine parameters and other children of routines have no identifier
     if (!(dependantObject.getParent() instanceof final Table parent)) {
@@ -102,17 +123,24 @@ public final class ObjectIds {
     final String name = dependantObject.getName();
     return switch (MetaDataUtility.getSimpleDependantObjectType(dependantObject)) {
       case column -> Optional.of(new ColumnId(table, name));
-      case table_reference, table_constraint -> Optional.of(new ConstraintId(table, name));
+      case table_reference ->
+          dependantObject instanceof final ForeignKey foreignKey
+              ? foreignKeyId(table, name, foreignKey)
+              : Optional.<ObjectId>of(new ConstraintId(table, name));
+      case table_constraint -> Optional.of(new ConstraintId(table, name));
       case index -> Optional.of(new IndexId(table, name));
       case trigger -> Optional.of(new TriggerId(table, name));
       default -> Optional.empty();
     };
   }
 
-  /** Creates the identifier of a schema, which may have a catalog only; null if it has neither. */
+  /**
+   * Creates the identifier of a schema, which may have a catalog only. A schema that has neither a
+   * catalog nor a name gives {@link SchemaId#NO_SCHEMA}.
+   */
   private static SchemaId schemaIdOf(final Schema schema) {
     if (schema == null || isBlank(schema.getCatalogName()) && isBlank(schema.getName())) {
-      return null;
+      return SchemaId.NO_SCHEMA;
     }
     return new SchemaId(schema.getCatalogName(), schema.getName());
   }

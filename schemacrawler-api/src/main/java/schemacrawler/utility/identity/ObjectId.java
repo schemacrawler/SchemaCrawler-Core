@@ -58,8 +58,8 @@ public sealed interface ObjectId extends Serializable
    * @return URI of the identifier
    */
   default URI toUri() {
-    final String path =
-        segments().stream().map(SegmentEncoder::encode).collect(Collectors.joining("/"));
+    final NameEncoder encoder = new SegmentEncoder();
+    final String path = segments().stream().map(encoder).collect(Collectors.joining("/"));
     final String uri = SCHEME + "://" + authority() + "/" + path;
     try {
       return new URI(uri);

@@ -10,15 +10,12 @@ package schemacrawler.utility.identity;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-import us.fatehi.utility.UtilityMarker;
-
 /**
  * Encodes a name as one path segment of an IRI, following RFC 3987. Non-ASCII characters that an
  * IRI path segment may contain are kept as they are, and everything else that is not legal is
  * percent-encoded as UTF-8.
  */
-@UtilityMarker
-public final class SegmentEncoder {
+public final class SegmentEncoder implements NameEncoder {
 
   private static final String ASCII_ALLOWED = "-._~!$&'()*+,;=:@";
 
@@ -30,7 +27,8 @@ public final class SegmentEncoder {
    * @param name Name to encode
    * @return Encoded segment, empty for null
    */
-  public static String encode(final String name) {
+  @Override
+  public String apply(final String name) {
     if (name == null) {
       return "";
     }
@@ -48,7 +46,7 @@ public final class SegmentEncoder {
     return buffer.toString();
   }
 
-  private static boolean isKept(final int codePoint) {
+  private boolean isKept(final int codePoint) {
     if (codePoint < 0x80) {
       return codePoint >= 'a' && codePoint <= 'z'
           || codePoint >= 'A' && codePoint <= 'Z'
@@ -70,9 +68,8 @@ public final class SegmentEncoder {
   }
 
   /** Checks the {@code ucschar} ranges of RFC 3987. */
-  private static boolean isUcschar(final int codePoint) {
-    if ((codePoint >= 0xA0 && codePoint <= 0xD7FF)
-        || (codePoint >= 0xF900 && codePoint <= 0xFDCF)) {
+  private boolean isUcschar(final int codePoint) {
+    if (codePoint >= 0xA0 && codePoint <= 0xD7FF || codePoint >= 0xF900 && codePoint <= 0xFDCF) {
       return true;
     }
     if (codePoint >= 0xFDF0 && codePoint <= 0xFFEF) {
@@ -85,16 +82,12 @@ public final class SegmentEncoder {
     return codePoint >= 0xE1000 && codePoint <= 0xEFFFD && (codePoint & 0xFFFF) < 0xFFFE;
   }
 
-  private static void percentEncode(final StringBuilder buffer, final int codePoint) {
+  private void percentEncode(final StringBuilder buffer, final int codePoint) {
     final int toEncode =
         Character.isSurrogate((char) codePoint) && codePoint < 0x10000 ? 0xFFFD : codePoint;
     final byte[] bytes = new String(Character.toChars(toEncode)).getBytes(UTF_8);
     for (final byte b : bytes) {
       buffer.append('%').append("%02X".formatted(b & 0xFF));
     }
-  }
-
-  private SegmentEncoder() {
-    // Prevent instantiation
   }
 }

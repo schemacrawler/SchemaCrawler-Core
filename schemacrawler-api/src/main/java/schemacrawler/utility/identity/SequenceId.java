@@ -10,6 +10,7 @@ package schemacrawler.utility.identity;
 
 import static schemacrawler.utility.identity.IdentitySupport.joinParts;
 import static schemacrawler.utility.identity.IdentitySupport.requireName;
+import static schemacrawler.utility.identity.IdentitySupport.requireParent;
 
 import java.util.List;
 
@@ -17,7 +18,7 @@ import java.util.List;
  * Identifier of a sequence, made of the identifier of its schema and its name. The schema may be
  * null for an object that has neither a catalog nor a schema.
  *
- * @param schema Identifier of the schema, may be null
+ * @param schema Identifier of the schema, never null
  * @param name Name, never blank
  */
 public record SequenceId(SchemaId schema, String name) implements ObjectId {
@@ -25,8 +26,9 @@ public record SequenceId(SchemaId schema, String name) implements ObjectId {
   /** Authority of a sequence identifiers. */
   public static final String AUTHORITY = "sequences";
 
-  /** Validates the name. */
+  /** Validates the schema and the name. */
   public SequenceId {
+    requireParent(schema, "schema identifier");
     requireName(name, "a sequence name");
   }
 
@@ -37,6 +39,6 @@ public record SequenceId(SchemaId schema, String name) implements ObjectId {
 
   @Override
   public List<String> segments() {
-    return List.of(joinParts(schema == null ? null : schema.fullName(), name));
+    return List.of(joinParts(schema.fullName(), name));
   }
 }

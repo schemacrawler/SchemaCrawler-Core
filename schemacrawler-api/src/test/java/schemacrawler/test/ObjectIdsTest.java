@@ -39,11 +39,15 @@ import schemacrawler.test.utility.crawl.LightTrigger;
 import schemacrawler.utility.identity.CatalogId;
 import schemacrawler.utility.identity.ColumnId;
 import schemacrawler.utility.identity.ConstraintId;
+import schemacrawler.utility.identity.ForeignKeyId;
 import schemacrawler.utility.identity.IndexId;
 import schemacrawler.utility.identity.KeyColumnId;
 import schemacrawler.utility.identity.ObjectId;
 import schemacrawler.utility.identity.ObjectIds;
+import schemacrawler.utility.identity.RoutineId;
 import schemacrawler.utility.identity.SchemaId;
+import schemacrawler.utility.identity.SequenceId;
+import schemacrawler.utility.identity.SynonymId;
 import schemacrawler.utility.identity.TableId;
 import schemacrawler.utility.identity.TriggerId;
 
@@ -257,13 +261,70 @@ public class ObjectIdsTest {
     final SchemaId schema = new SchemaId(null, "PUBLIC");
     assertThrows(IllegalArgumentException.class, () -> new TableId(schema, null));
     assertThrows(IllegalArgumentException.class, () -> new TableId(schema, " "));
-    assertThrows(IllegalArgumentException.class, () -> new SchemaId(null, ""));
-    assertThrows(IllegalArgumentException.class, () -> new SchemaId(" ", null));
+    assertThrows(NullPointerException.class, () -> new TableId(null, "BOOKS"));
+    assertThrows(NullPointerException.class, () -> new RoutineId(null, "FIND"));
+    assertThrows(NullPointerException.class, () -> new SequenceId(null, "SEQ"));
+    assertThrows(NullPointerException.class, () -> new SynonymId(null, "ALIAS"));
     assertThrows(IllegalArgumentException.class, () -> new CatalogId(null));
     final TableId table = new TableId(schema, "BOOKS");
     assertThrows(IllegalArgumentException.class, () -> new ColumnId(table, ""));
     assertThrows(NullPointerException.class, () -> new ColumnId(null, "TITLE"));
     assertThrows(IllegalArgumentException.class, () -> new KeyColumnId(new IndexId(table, "I"), 0));
+  }
+
+  @Test
+  @DisplayName("An object with neither a catalog nor a schema has the blank schema")
+  public void noSchema() {
+    assertThat(SchemaId.NO_SCHEMA.isBlank(), is(true));
+    assertThat(new SchemaId(" ", "").isBlank(), is(true));
+    assertThat(new SchemaId("db", null).isBlank(), is(false));
+    assertThrows(IllegalStateException.class, () -> SchemaId.NO_SCHEMA.segments());
+
+    final Table table = new LightTable(new SchemaReference(), "BOOKS");
+    final ObjectId id = ObjectIds.of(table).get();
+    assertThat(id, is(new TableId(SchemaId.NO_SCHEMA, "BOOKS")));
+    assertThat(id.toUri().toString(), is("catalog://tables/BOOKS"));
+  }
+
+  @Test
+  @DisplayName("A foreign key identifier holds the columns of the foreign key table in order")
+  public void foreignKeyIds() {
+    final LightTable table = table("BOOKS");
+    final LightColumn authorId = table.addColumn("AUTHOR_ID");
+    final LightTable authors = table("AUTHORS");
+    final LightColumn id = authors.addColumn("ID");
+
+    final ObjectId foreignKey = ObjectIds.of(new LightForeignKey("FK_AUTHOR", authorId, id)).get();
+    final TableId tableId = new TableId(new SchemaId(null, "PUBLIC"), "BOOKS");
+    assertThat(
+        foreignKey,
+        is(new ForeignKeyId(tableId, "FK_AUTHOR", List.of(new ColumnId(tableId, "AUTHOR_ID")))));
+    assertThat(
+        foreignKey.toUri().toString(), is("catalog://tables/PUBLIC.BOOKS/constraints/FK_AUTHOR"));
+
+    // The URI is the same as for a constraint of the same name
+    assertThat(foreignKey.toUri(), is(new ConstraintId(tableId, "FK_AUTHOR").toUri()));
+
+    // A foreign key with no column references is identified as a constraint
+    assertThat(
+        ObjectIds.of(new LightForeignKey("FK_NONE", table, authors)).get(),
+        is(new ConstraintId(tableId, "FK_NONE")));
+  }
+
+  @Test
+  @DisplayName("A foreign key identifier rejects a missing name, no columns or other tables")
+  public void foreignKeyIdValidates() {
+    final TableId table = new TableId(new SchemaId(null, "PUBLIC"), "BOOKS");
+    final TableId other = new TableId(new SchemaId(null, "PUBLIC"), "AUTHORS");
+    final ColumnId column = new ColumnId(table, "AUTHOR_ID");
+    assertThrows(
+        IllegalArgumentException.class, () -> new ForeignKeyId(table, " ", List.of(column)));
+    assertThrows(NullPointerException.class, () -> new ForeignKeyId(null, "FK", List.of(column)));
+    assertThrows(NullPointerException.class, () -> new ForeignKeyId(table, "FK", null));
+    assertThrows(IllegalArgumentException.class, () -> new ForeignKeyId(table, "FK", List.of()));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new ForeignKeyId(table, "FK", List.of(new ColumnId(other, "ID"))));
   }
 
   @Test
