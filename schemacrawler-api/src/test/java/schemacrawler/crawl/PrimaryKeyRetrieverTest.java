@@ -19,6 +19,7 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static schemacrawler.schemacrawler.MetadataRetrievalStrategy.data_dictionary_all;
 import static schemacrawler.schemacrawler.SchemaInfoMetadataRetrievalStrategy.primaryKeysRetrievalStrategy;
+import static schemacrawler.test.utility.DatabaseTestUtility.ALL_TABLE_COUNT;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 import static us.fatehi.test.utility.extensions.FileHasContent.classpathResource;
 import static us.fatehi.test.utility.extensions.FileHasContent.hasSameContentAs;
@@ -98,7 +99,7 @@ public class PrimaryKeyRetrieverTest {
     catalog = (MutableCatalog) getCatalog(connection, schemaCrawlerOptions);
 
     final Collection<Table> tables = catalog.getTables();
-    assertThat(tables, hasSize(20));
+    assertThat(tables, hasSize(ALL_TABLE_COUNT));
     for (final Table table : tables) {
       assertThat(table.getIndexes(), is(empty()));
       assertThat(table.getPrimaryKey(), is(nullValue()));
@@ -131,7 +132,7 @@ public class PrimaryKeyRetrieverTest {
     primaryKeyRetriever.retrievePrimaryKeys(catalog.getAllTables());
 
     final Collection<Table> tables = catalog.getTables();
-    assertThat(tables, hasSize(20));
+    assertThat(tables, hasSize(ALL_TABLE_COUNT));
     for (final Table table : tables) {
       if (!List.of(
               "AUTHORSLIST",

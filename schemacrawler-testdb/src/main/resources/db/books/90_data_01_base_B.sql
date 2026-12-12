@@ -46,6 +46,16 @@ INSERT INTO Books (Id,Title,Description,Publisherid,Publicationdate,Price,Previo
 INSERT INTO Books (Id,Title,Description,Publisherid,Publicationdate,Price,PreviousEditionId) VALUES (19,'Luctus Lobortis.','Rutrum. Fusce Dolor Quam, Elementum At, Egestas A, Scelerisque Sed, Sapien.',5,'2006-08-23',67.99,19);
 INSERT INTO Books (Id,Title,Description,Publisherid,Publicationdate,Price,PreviousEditionId) VALUES (20,'Dui, In Sodales Elit Erat','Sociis Natoque Penatibus Et Magnis Dis Parturient',5,'2002-09-29',43.99,20);
 
+INSERT INTO Chapters (BookId,ChapterNumber,Title,CitedChapterNumber) VALUES (1,1,'Introduction',NULL);
+INSERT INTO Chapters (BookId,ChapterNumber,Title,CitedChapterNumber) VALUES (1,2,'Background',1);
+INSERT INTO Chapters (BookId,ChapterNumber,Title,CitedChapterNumber) VALUES (1,3,'Method',2);
+INSERT INTO Chapters (BookId,ChapterNumber,Title,CitedChapterNumber) VALUES (2,1,'Overview',NULL);
+INSERT INTO Chapters (BookId,ChapterNumber,Title,CitedChapterNumber) VALUES (2,2,'Details',1);
+INSERT INTO Chapters (BookId,ChapterNumber,Title,CitedChapterNumber) VALUES (3,1,'Preface',NULL);
+INSERT INTO Chapters (BookId,ChapterNumber,Title,CitedChapterNumber) VALUES (3,2,'Part One',NULL);
+INSERT INTO Chapters (BookId,ChapterNumber,Title,CitedChapterNumber) VALUES (3,3,'Part Two',2);
+INSERT INTO Chapters (BookId,ChapterNumber,Title,CitedChapterNumber) VALUES (4,1,'Prologue',NULL);
+
 INSERT INTO BookAuthors (BookId,AuthorId,SomeData) VALUES (1,7,'This is the latest update');
 INSERT INTO BookAuthors (BookId,AuthorId,SomeData) VALUES (2,4,NULL);
 INSERT INTO BookAuthors (BookId,AuthorId,SomeData) VALUES (2,6,'Some update');

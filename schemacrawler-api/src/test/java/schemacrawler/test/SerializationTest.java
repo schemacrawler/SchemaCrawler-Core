@@ -15,6 +15,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
+import static schemacrawler.test.utility.DatabaseTestUtility.BOOKS_SCHEMA_TABLE_COUNT;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 
 import java.sql.Connection;
@@ -40,7 +41,10 @@ public class SerializationTest {
 
     final Schema schema = catalog.lookupSchema("PUBLIC.BOOKS").orElse(null);
     assertThat("Could not obtain schema", schema, notNullValue());
-    assertThat("Unexpected number of tables in the schema", catalog.getTables(schema), hasSize(11));
+    assertThat(
+        "Unexpected number of tables in the schema",
+        catalog.getTables(schema),
+        hasSize(BOOKS_SCHEMA_TABLE_COUNT));
 
     final Catalog clonedCatalog = SerializationUtils.clone(catalog);
 
@@ -58,7 +62,7 @@ public class SerializationTest {
     assertThat(
         "Unexpected number of tables in the schema",
         clonedCatalog.getTables(clonedSchema),
-        hasSize(11));
+        hasSize(BOOKS_SCHEMA_TABLE_COUNT));
   }
 
   @Test

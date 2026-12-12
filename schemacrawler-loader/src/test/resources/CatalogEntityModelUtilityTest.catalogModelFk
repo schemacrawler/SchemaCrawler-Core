@@ -6,7 +6,11 @@ PUBLIC.BOOKS.BOOKS.FK_PREVIOUSEDITION
   - cardinality=(0..1)
   - covered by index=true_value
   - covered by unique index=true_value
-PUBLIC.BOOKS.BOOKAUTHORS.SYS_FK_10121
+PUBLIC.BOOKS.BOOKAUTHORS.SYS_FK_10127
+  - cardinality=(1..many)
+  - covered by index=true_value
+  - covered by unique index=false_value
+PUBLIC.BOOKS.CHAPTERS.FK_CHAPTERS_BOOK
   - cardinality=(1..many)
   - covered by index=true_value
   - covered by unique index=false_value
@@ -14,7 +18,7 @@ PUBLIC."PUBLISHER SALES".SALES.FK_SALES_BOOK
   - cardinality=(0..many)
   - covered by index=true_value
   - covered by unique index=false_value
-PUBLIC.BOOKS."Celebrity Updates".SYS_FK_10131
+PUBLIC.BOOKS."Celebrity Updates".SYS_FK_10137
   - cardinality=(1..1)
   - covered by index=true_value
   - covered by unique index=true_value
@@ -26,7 +30,7 @@ PUBLIC.BOOKS.ΒΙΒΛΊΑ.FK_ΒΙΒΛΊΑ_PUBLISHERS
   - cardinality=(1..many)
   - covered by index=true_value
   - covered by unique index=false_value
-PUBLIC.BOOKS.BOOKAUTHORS.SYS_FK_10121
+PUBLIC.BOOKS.BOOKAUTHORS.SYS_FK_10127
   - cardinality=(1..many)
   - covered by index=true_value
   - covered by unique index=false_value
@@ -34,10 +38,18 @@ PUBLIC.BOOKS.BOOKAUTHORS.Z_FK_AUTHOR
   - cardinality=(1..many)
   - covered by index=true_value
   - covered by unique index=false_value
-PUBLIC.BOOKS."Celebrity Updates".SYS_FK_10131
+PUBLIC.BOOKS."Celebrity Updates".SYS_FK_10137
   - cardinality=(1..1)
   - covered by index=true_value
   - covered by unique index=true_value
+PUBLIC.BOOKS.CHAPTERS.FK_CHAPTERS_BOOK
+  - cardinality=(1..many)
+  - covered by index=true_value
+  - covered by unique index=false_value
+PUBLIC.BOOKS.CHAPTERS.FK_CHAPTERS_CITED
+  - cardinality=(0..many)
+  - covered by index=true_value
+  - covered by unique index=false_value
 PUBLIC.BOOKS.CUSTOMERDATA.FK_CUSTOMER
   - cardinality=(1..many)
   - covered by index=true_value

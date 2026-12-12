@@ -18,6 +18,8 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
+import static schemacrawler.test.utility.DatabaseTestUtility.ALL_TABLE_COUNT;
+import static schemacrawler.test.utility.DatabaseTestUtility.BOOKS_SCHEMA_TABLE_COUNT;
 import static schemacrawler.tools.utility.SchemaCrawlerUtility.getCatalog;
 import static us.fatehi.test.utility.TestUtility.failTestSetup;
 import static us.fatehi.utility.IOUtility.isFileReadable;
@@ -129,7 +131,7 @@ public class OfflineCatalogLoaderTest {
 
     assertThat(noMatchProjection.getTables(), is(empty()));
     assertThat(matchingProjection.getTables(), is(not(empty())));
-    assertThat(baseline.getTables(), hasSize(20));
+    assertThat(baseline.getTables(), hasSize(ALL_TABLE_COUNT));
   }
 
   @Test
@@ -152,7 +154,7 @@ public class OfflineCatalogLoaderTest {
             schemaCrawlerOptions,
             ConfigUtility.newConfig());
     validateCatalog(catalog);
-    assertThat(catalog.getTables(), hasSize(20));
+    assertThat(catalog.getTables(), hasSize(ALL_TABLE_COUNT));
   }
 
   @BeforeEach
@@ -199,6 +201,9 @@ public class OfflineCatalogLoaderTest {
 
     final Schema schema = catalog.lookupSchema("PUBLIC.BOOKS").orElse(null);
     assertThat("Could not obtain schema", schema, notNullValue());
-    assertThat("Unexpected number of tables in the schema", catalog.getTables(schema), hasSize(11));
+    assertThat(
+        "Unexpected number of tables in the schema",
+        catalog.getTables(schema),
+        hasSize(BOOKS_SCHEMA_TABLE_COUNT));
   }
 }

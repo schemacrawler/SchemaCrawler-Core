@@ -74,6 +74,19 @@ schema: PUBLIC.BOOKS
     column: PUBLIC.BOOKS."Celebrity Updates"."UPDATE"
       database type: VARCHAR
       type: VARCHAR
+  table: PUBLIC.BOOKS.CHAPTERS
+    column: PUBLIC.BOOKS.CHAPTERS.BOOKID
+      database type: INTEGER
+      type: INTEGER
+    column: PUBLIC.BOOKS.CHAPTERS.CHAPTERNUMBER
+      database type: INTEGER
+      type: INTEGER
+    column: PUBLIC.BOOKS.CHAPTERS.TITLE
+      database type: VARCHAR
+      type: VARCHAR
+    column: PUBLIC.BOOKS.CHAPTERS.CITEDCHAPTERNUMBER
+      database type: INTEGER
+      type: INTEGER
   table: PUBLIC.BOOKS.COUPONS
     column: PUBLIC.BOOKS.COUPONS.DATA
       database type: CLOB

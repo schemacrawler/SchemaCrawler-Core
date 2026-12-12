@@ -38,10 +38,16 @@ schema: PUBLIC.BOOKS
           PUBLIC.BOOKS.BOOKS.PREVIOUSEDITIONID --> PUBLIC.BOOKS.BOOKS.ID
       attributes: 
         PK_NAME: PK_BOOKS
-    foreign-key: SYS_FK_10121
+    foreign-key: SYS_FK_10127
       column references: 
         key sequence: 1
           PUBLIC.BOOKS.BOOKAUTHORS.BOOKID --> PUBLIC.BOOKS.BOOKS.ID
+      attributes: 
+        PK_NAME: PK_BOOKS
+    foreign-key: FK_CHAPTERS_BOOK
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.CHAPTERS.BOOKID --> PUBLIC.BOOKS.BOOKS.ID
       attributes: 
         PK_NAME: PK_BOOKS
     foreign-key: FK_SALES_BOOK
@@ -76,7 +82,7 @@ schema: PUBLIC.BOOKS
       attributes: 
         REMARKS: 
   table: PUBLIC.BOOKS."Celebrities"
-    foreign-key: SYS_FK_10131
+    foreign-key: SYS_FK_10137
       column references: 
         key sequence: 1
           PUBLIC.BOOKS."Celebrity Updates"."Celebrity Id" --> PUBLIC.BOOKS."Celebrities"."Id"
@@ -100,13 +106,13 @@ schema: PUBLIC.BOOKS
         key sequence: 1
           PUBLIC.BOOKS.ΒΙΒΛΊΑ.ΕΚΔΌΤΗΣ --> PUBLIC.BOOKS.PUBLISHERS.ID
       attributes: 
-        PK_NAME: SYS_PK_10127
+        PK_NAME: SYS_PK_10133
     implicit-association: SCHCRWLR_B8DA20C0_AFD2BA21
       column references: 
         key sequence: 1
           PUBLIC.BOOKS.BOOKS.PUBLISHERID --> PUBLIC.BOOKS.PUBLISHERS.ID
   table: PUBLIC.BOOKS.BOOKAUTHORS
-    foreign-key: SYS_FK_10121
+    foreign-key: SYS_FK_10127
       column references: 
         key sequence: 1
           PUBLIC.BOOKS.BOOKAUTHORS.BOOKID --> PUBLIC.BOOKS.BOOKS.ID
@@ -123,12 +129,27 @@ schema: PUBLIC.BOOKS
         some tag 1: tagvalue1
         tag2: tag value 2
   table: PUBLIC.BOOKS."Celebrity Updates"
-    foreign-key: SYS_FK_10131
+    foreign-key: SYS_FK_10137
       column references: 
         key sequence: 1
           PUBLIC.BOOKS."Celebrity Updates"."Celebrity Id" --> PUBLIC.BOOKS."Celebrities"."Id"
       attributes: 
         PK_NAME: PK_Celebrities
+  table: PUBLIC.BOOKS.CHAPTERS
+    foreign-key: FK_CHAPTERS_BOOK
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.CHAPTERS.BOOKID --> PUBLIC.BOOKS.BOOKS.ID
+      attributes: 
+        PK_NAME: PK_BOOKS
+    foreign-key: FK_CHAPTERS_CITED
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.CHAPTERS.BOOKID --> PUBLIC.BOOKS.CHAPTERS.BOOKID
+        key sequence: 2
+          PUBLIC.BOOKS.CHAPTERS.CITEDCHAPTERNUMBER --> PUBLIC.BOOKS.CHAPTERS.CHAPTERNUMBER
+      attributes: 
+        PK_NAME: PK_CHAPTERS
   table: PUBLIC.BOOKS.CUSTOMERDATA
     foreign-key: FK_CUSTOMER
       column references: 
@@ -142,7 +163,7 @@ schema: PUBLIC.BOOKS
         key sequence: 1
           PUBLIC.BOOKS.ΒΙΒΛΊΑ.ΕΚΔΌΤΗΣ --> PUBLIC.BOOKS.PUBLISHERS.ID
       attributes: 
-        PK_NAME: SYS_PK_10127
+        PK_NAME: SYS_PK_10133
   table: PUBLIC.BOOKS.AUTHORSLIST
 schema: PUBLIC.INFORMATION_SCHEMA
 schema: PUBLIC.PUBLIC

@@ -18,7 +18,7 @@ schema: PUBLIC.BOOKS
           constrained column: PUBLIC.BOOKS.BOOKAUTHORS.AUTHORID
   table: PUBLIC.BOOKS.AUTHORSLIST
   table: PUBLIC.BOOKS.BOOKAUTHORS
-    foreign key: SYS_FK_10121
+    foreign key: SYS_FK_10127
       definition: 
       deferrability: not deferrable
       initially deferred: false
@@ -67,7 +67,7 @@ schema: PUBLIC.BOOKS
       table constraint: 
         parent (dependent table): PUBLIC.BOOKS.BOOKS
           constrained column: PUBLIC.BOOKS.BOOKS.PREVIOUSEDITIONID
-    foreign key: SYS_FK_10121
+    foreign key: SYS_FK_10127
       definition: 
       deferrability: not deferrable
       initially deferred: false
@@ -83,6 +83,22 @@ schema: PUBLIC.BOOKS
       table constraint: 
         parent (dependent table): PUBLIC.BOOKS.BOOKAUTHORS
           constrained column: PUBLIC.BOOKS.BOOKAUTHORS.BOOKID
+    foreign key: FK_CHAPTERS_BOOK
+      definition: 
+      deferrability: not deferrable
+      initially deferred: false
+      optional: false
+      self-referencing: false
+      delete rule: no action
+      update rule: no action
+      dependent table: PUBLIC.BOOKS.CHAPTERS
+      referenced table: PUBLIC.BOOKS.BOOKS
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.CHAPTERS.BOOKID --> PUBLIC.BOOKS.BOOKS.ID
+      table constraint: 
+        parent (dependent table): PUBLIC.BOOKS.CHAPTERS
+          constrained column: PUBLIC.BOOKS.CHAPTERS.BOOKID
     foreign key: FK_SALES_BOOK
       definition: 
       deferrability: not deferrable
@@ -100,7 +116,7 @@ schema: PUBLIC.BOOKS
         parent (dependent table): PUBLIC."PUBLISHER SALES".SALES
           constrained column: PUBLIC."PUBLISHER SALES".SALES.BOOKID
   table: PUBLIC.BOOKS."Celebrities"
-    foreign key: SYS_FK_10131
+    foreign key: SYS_FK_10137
       definition: 
       deferrability: not deferrable
       initially deferred: false
@@ -117,7 +133,7 @@ schema: PUBLIC.BOOKS
         parent (dependent table): PUBLIC.BOOKS."Celebrity Updates"
           constrained column: PUBLIC.BOOKS."Celebrity Updates"."Celebrity Id"
   table: PUBLIC.BOOKS."Celebrity Updates"
-    foreign key: SYS_FK_10131
+    foreign key: SYS_FK_10137
       definition: 
       deferrability: not deferrable
       initially deferred: false
@@ -133,6 +149,42 @@ schema: PUBLIC.BOOKS
       table constraint: 
         parent (dependent table): PUBLIC.BOOKS."Celebrity Updates"
           constrained column: PUBLIC.BOOKS."Celebrity Updates"."Celebrity Id"
+  table: PUBLIC.BOOKS.CHAPTERS
+    foreign key: FK_CHAPTERS_BOOK
+      definition: 
+      deferrability: not deferrable
+      initially deferred: false
+      optional: false
+      self-referencing: false
+      delete rule: no action
+      update rule: no action
+      dependent table: PUBLIC.BOOKS.CHAPTERS
+      referenced table: PUBLIC.BOOKS.BOOKS
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.CHAPTERS.BOOKID --> PUBLIC.BOOKS.BOOKS.ID
+      table constraint: 
+        parent (dependent table): PUBLIC.BOOKS.CHAPTERS
+          constrained column: PUBLIC.BOOKS.CHAPTERS.BOOKID
+    foreign key: FK_CHAPTERS_CITED
+      definition: 
+      deferrability: not deferrable
+      initially deferred: false
+      optional: true
+      self-referencing: true
+      delete rule: no action
+      update rule: no action
+      dependent table: PUBLIC.BOOKS.CHAPTERS
+      referenced table: PUBLIC.BOOKS.CHAPTERS
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.CHAPTERS.BOOKID --> PUBLIC.BOOKS.CHAPTERS.BOOKID
+        key sequence: 2
+          PUBLIC.BOOKS.CHAPTERS.CITEDCHAPTERNUMBER --> PUBLIC.BOOKS.CHAPTERS.CHAPTERNUMBER
+      table constraint: 
+        parent (dependent table): PUBLIC.BOOKS.CHAPTERS
+          constrained column: PUBLIC.BOOKS.CHAPTERS.BOOKID
+          constrained column: PUBLIC.BOOKS.CHAPTERS.CITEDCHAPTERNUMBER
   table: PUBLIC.BOOKS.COUPONS
   table: PUBLIC.BOOKS.CUSTOMERDATA
     foreign key: FK_CUSTOMER

@@ -56,6 +56,15 @@ PUBLIC.BOOKS."Celebrity Updates" [table]
     ~ HSQLDB_TYPE=MEMORY
     ~ READ_ONLY=false
     ~ REMARKS=
+PUBLIC.BOOKS.CHAPTERS [table]
+  - has-primary-key=true
+  - has-indexes=true
+  - has-triggers=false
+  - self-referencing=true
+  - attributes
+    ~ HSQLDB_TYPE=MEMORY
+    ~ READ_ONLY=false
+    ~ REMARKS=
 PUBLIC.BOOKS.COUPONS [table]
   - has-primary-key=true
   - has-indexes=true

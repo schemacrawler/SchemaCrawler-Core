@@ -27,8 +27,8 @@ schema: PUBLIC.BOOKS
     # columns: 7
     # constraints: 6
     # indexes: 3
-    # foreign keys: 3
-    # imported foreign keys: 3
+    # foreign keys: 4
+    # imported foreign keys: 4
     # exported: 1
     # privileges: 6
   table: PUBLIC.BOOKS."Celebrities"
@@ -46,6 +46,14 @@ schema: PUBLIC.BOOKS
     # foreign keys: 1
     # imported foreign keys: 0
     # exported: 1
+    # privileges: 6
+  table: PUBLIC.BOOKS.CHAPTERS
+    # columns: 4
+    # constraints: 5
+    # indexes: 3
+    # foreign keys: 2
+    # imported foreign keys: 1
+    # exported: 2
     # privileges: 6
   table: PUBLIC.BOOKS.COUPONS
     # columns: 4

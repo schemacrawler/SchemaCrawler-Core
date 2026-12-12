@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.when;
 import static schemacrawler.schemacrawler.MetadataRetrievalStrategy.data_dictionary_all;
 import static schemacrawler.schemacrawler.SchemaInfoMetadataRetrievalStrategy.tableColumnsRetrievalStrategy;
+import static schemacrawler.test.utility.DatabaseTestUtility.TABLE_COUNT_WITHOUT_LINT_SCHEMA;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 import static us.fatehi.test.utility.TestObjectUtility.mockConnection;
 import static us.fatehi.test.utility.extensions.FileHasContent.classpathResource;
@@ -140,7 +141,7 @@ public class TableColumnRetrieverTest {
       throws Exception {
 
     // Verify that the test catalog has tables but no columns
-    assertThat(catalog.getTables(), hasSize(14));
+    assertThat(catalog.getTables(), hasSize(TABLE_COUNT_WITHOUT_LINT_SCHEMA));
     for (final Table table : catalog.getTables()) {
       assertThat(table.getColumns(), is(empty()));
     }
@@ -268,7 +269,7 @@ public class TableColumnRetrieverTest {
     catalog = (MutableCatalog) getCatalog(connection, schemaCrawlerOptions);
 
     final Collection<Table> tables = catalog.getTables();
-    assertThat(tables, hasSize(14));
+    assertThat(tables, hasSize(TABLE_COUNT_WITHOUT_LINT_SCHEMA));
     for (final Table table : tables) {
       assertThat(table.getColumns(), is(empty()));
       assertThat(table.getForeignKeys(), is(empty()));

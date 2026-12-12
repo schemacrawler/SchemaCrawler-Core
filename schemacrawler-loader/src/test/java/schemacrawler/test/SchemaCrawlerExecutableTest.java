@@ -20,6 +20,7 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.sameInstance;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static schemacrawler.test.utility.DatabaseTestUtility.ALL_TABLE_COUNT;
 import static schemacrawler.test.utility.DatabaseTestUtility.schemaRetrievalOptionsDefault;
 import static schemacrawler.test.utility.crawl.LightCatalogUtility.lightCatalog;
 import static us.fatehi.utility.IOUtility.createTempFilePath;
@@ -73,7 +74,8 @@ public class SchemaCrawlerExecutableTest {
             + lineSeparator()
             + "TestOptions [testCommandParameter=]"
             + lineSeparator()
-            + "Tables: 20"
+            + "Tables: "
+            + ALL_TABLE_COUNT
             + lineSeparator(),
         equalTo(readString(testOutputFile, UTF_8)));
     assertThat(executable.toString(), is("test-command"));
@@ -83,7 +85,7 @@ public class SchemaCrawlerExecutableTest {
 
     final Catalog catalog = executable.getCatalog();
     assertThat(catalog.getSchemas(), hasSize(6));
-    assertThat(catalog.getTables(), hasSize(20));
+    assertThat(catalog.getTables(), hasSize(ALL_TABLE_COUNT));
   }
 
   @Test
@@ -219,7 +221,7 @@ public class SchemaCrawlerExecutableTest {
     assertThat(readString(testOutputFile, UTF_8), containsString("Tables: 1" + lineSeparator()));
     assertThat(executable.getERModel().getTables(), hasSize(1));
     assertThat(executable.getERModel().getTables().iterator().next().getName(), is("BOOKAUTHORS"));
-    assertThat(executable.getCatalog().getTables(), hasSize(20));
+    assertThat(executable.getCatalog().getTables(), hasSize(ALL_TABLE_COUNT));
   }
 
   @Test

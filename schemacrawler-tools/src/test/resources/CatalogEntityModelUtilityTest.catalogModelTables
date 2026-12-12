@@ -22,6 +22,9 @@ PUBLIC.BOOKS.BOOKAUTHORS
 PUBLIC.BOOKS."Celebrity Updates"
   - entity type=subtype
   - is bridge table=false_value
+PUBLIC.BOOKS.CHAPTERS
+  - entity type=weak_entity
+  - is bridge table=false_value
 PUBLIC.BOOKS.CUSTOMERDATA
   - entity type=weak_entity
   - is bridge table=false_value

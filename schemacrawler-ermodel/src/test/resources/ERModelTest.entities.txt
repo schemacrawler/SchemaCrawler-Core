@@ -6,16 +6,21 @@
   - relationships
     - relationship: BOOKAUTHORS
     - relationship: FK_PREVIOUSEDITION
+    - relationship: FK_CHAPTERS_BOOK
     - relationship: FK_SALES_BOOK
 - PUBLIC.BOOKS."Celebrities" [strong_entity]
   - relationships
-    - relationship: SYS_FK_10131
+    - relationship: SYS_FK_10137
 - PUBLIC.BOOKS."Celebrity Updates" [subtype]
   - super-type: PUBLIC.BOOKS."Celebrities"
   - relationships
-    - relationship: SYS_FK_10131
+    - relationship: SYS_FK_10137
   - identifying relationship
-    - relationship: SYS_FK_10131
+    - relationship: SYS_FK_10137
+- PUBLIC.BOOKS.CHAPTERS [weak_entity]
+  - relationships
+    - relationship: FK_CHAPTERS_BOOK
+    - relationship: FK_CHAPTERS_CITED
 - PUBLIC.BOOKS.COUPONS [strong_entity]
   - relationships
 - PUBLIC.BOOKS.CUSTOMERDATA [weak_entity]
