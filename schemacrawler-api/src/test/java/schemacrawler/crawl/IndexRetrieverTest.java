@@ -20,6 +20,7 @@ import static schemacrawler.schemacrawler.InformationSchemaKey.EXT_INDEXES;
 import static schemacrawler.schemacrawler.MetadataRetrievalStrategy.data_dictionary_all;
 import static schemacrawler.schemacrawler.MetadataRetrievalStrategy.metadata;
 import static schemacrawler.schemacrawler.SchemaInfoMetadataRetrievalStrategy.indexesRetrievalStrategy;
+import static schemacrawler.test.utility.DatabaseTestUtility.TABLE_COUNT_WITHOUT_LINT_SCHEMA;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 import static us.fatehi.test.utility.extensions.FileHasContent.classpathResource;
 import static us.fatehi.test.utility.extensions.FileHasContent.hasSameContentAs;
@@ -170,7 +171,7 @@ public class IndexRetrieverTest {
     // The method should handle non-existent tables and indexes gracefully
     assertDoesNotThrow(() -> edgeCaseRetriever.retrieveIndexInformation());
 
-    assertThat("Should have indexes after edge case test", countAllIndexes(), is(24));
+    assertThat("Should have indexes after edge case test", countAllIndexes(), is(27));
   }
 
   @Test
@@ -302,7 +303,7 @@ public class IndexRetrieverTest {
     indexRetriever.retrieveIndexInformation();
 
     final Collection<Table> tables = catalog.getTables();
-    assertThat(tables, hasSize(14));
+    assertThat(tables, hasSize(TABLE_COUNT_WITHOUT_LINT_SCHEMA));
     for (final Table table : tables) {
       for (final Index index : table.getIndexes()) {
         assertThat(index.getRemarks(), is(remarks));
@@ -330,7 +331,7 @@ public class IndexRetrieverTest {
     catalog = (MutableCatalog) getCatalog(connection, schemaCrawlerOptions);
 
     final Collection<Table> tables = catalog.getTables();
-    assertThat(tables, hasSize(14));
+    assertThat(tables, hasSize(TABLE_COUNT_WITHOUT_LINT_SCHEMA));
     for (final Table table : tables) {
       assertThat(table.getIndexes(), is(empty()));
       assertThat(table.getPrimaryKey(), is(nullValue()));

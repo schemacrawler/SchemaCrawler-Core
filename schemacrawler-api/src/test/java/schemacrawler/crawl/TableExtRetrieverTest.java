@@ -15,6 +15,7 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static schemacrawler.schemacrawler.InformationSchemaKey.EXT_TABLES;
 import static schemacrawler.schemacrawler.InformationSchemaKey.VIEW_TABLE_USAGE;
+import static schemacrawler.test.utility.DatabaseTestUtility.ALL_TABLE_COUNT;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 
 import java.sql.Connection;
@@ -107,7 +108,7 @@ public class TableExtRetrieverTest {
 
     final Schema schema = new SchemaReference("PUBLIC", "BOOKS");
     final Collection<Table> tables = catalog.getTables();
-    assertThat(tables, hasSize(20));
+    assertThat(tables, hasSize(ALL_TABLE_COUNT));
     final Table table =
         catalog.lookupTable(schema, "CUSTOMERS").orElseThrow(IllegalAccessException::new);
 
@@ -156,7 +157,7 @@ public class TableExtRetrieverTest {
             getCatalog(connection, SchemaCrawlerOptionsBuilder.newSchemaCrawlerOptions());
 
     final Collection<Table> tables = catalog.getTables();
-    assertThat(tables, hasSize(20));
+    assertThat(tables, hasSize(ALL_TABLE_COUNT));
     for (final Table table : tables) {
       for (final Index index : table.getIndexes()) {
         final List<IndexColumn> columns = index.getColumns();
@@ -207,7 +208,7 @@ public class TableExtRetrieverTest {
     tableExtRetriever.retrieveTableConstraintInformation();
 
     final Collection<Table> tables = catalog.getTables();
-    assertThat(tables, hasSize(20));
+    assertThat(tables, hasSize(ALL_TABLE_COUNT));
     for (final Table table : tables) {
       for (final TableConstraint constraint : table.getTableConstraints()) {
         if (constraint instanceof ForeignKey) {
@@ -258,7 +259,7 @@ public class TableExtRetrieverTest {
     tableExtRetriever.retrieveTableDefinitions();
 
     final Collection<Table> tables = catalog.getTables();
-    assertThat(tables, hasSize(20));
+    assertThat(tables, hasSize(ALL_TABLE_COUNT));
     for (final Table table : tables) {
       assertThat(table.getDefinition(), is(definition));
     }
@@ -288,7 +289,7 @@ public class TableExtRetrieverTest {
     // A failure retrieving table definitions must not fail the crawl
     tableExtRetriever.retrieveTableDefinitions();
 
-    assertThat(catalog.getTables(), hasSize(20));
+    assertThat(catalog.getTables(), hasSize(ALL_TABLE_COUNT));
     assertThat(logs.contains(Level.INFO, "Retrieving table definitions"), is(true));
     assertThat(logs.contains(Level.WARNING, "Could not retrieve table definitions"), is(true));
   }
@@ -300,7 +301,7 @@ public class TableExtRetrieverTest {
     int viewCount;
     final Collection<Table> tables = catalog.getTables();
     viewCount = 0;
-    assertThat(tables, hasSize(20));
+    assertThat(tables, hasSize(ALL_TABLE_COUNT));
     for (final Table table : tables) {
       if (table instanceof final View view) {
         viewCount = viewCount + 1;
@@ -339,7 +340,7 @@ public class TableExtRetrieverTest {
     viewExtRetriever.retrieveViewTableUsage();
 
     viewCount = 0;
-    assertThat(tables, hasSize(20));
+    assertThat(tables, hasSize(ALL_TABLE_COUNT));
     for (final Table table : tables) {
       if (table instanceof final View view) {
         viewCount = viewCount + 1;

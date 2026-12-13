@@ -14,6 +14,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.lessThan;
 import static org.hamcrest.Matchers.notNullValue;
+import static schemacrawler.test.utility.DatabaseTestUtility.BOOKS_SCHEMA_TABLE_COUNT;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 
 import java.sql.Connection;
@@ -66,7 +67,7 @@ public class SortingTest {
   public void fkSort(final Connection connection) throws Exception {
 
     final String[] sortedNatural = {
-      "SYS_FK_10121", "Z_FK_AUTHOR",
+      "SYS_FK_10127", "Z_FK_AUTHOR",
     };
 
     final String[] sortedAlpha = Arrays.copyOf(sortedNatural, sortedNatural.length);
@@ -132,7 +133,7 @@ public class SortingTest {
     assertThat("Schema not found", schema, notNullValue());
 
     final Table[] tables = catalog.getTables(schema).toArray(new Table[0]);
-    assertThat("Table count does not match", tables, arrayWithSize(11));
+    assertThat("Table count does not match", tables, arrayWithSize(BOOKS_SCHEMA_TABLE_COUNT));
     for (final Table table : tables) {
       if (table.getName().equals(tableName)) {
         final ForeignKey[] foreignKeys = table.getForeignKeys().toArray(new ForeignKey[0]);
@@ -163,7 +164,7 @@ public class SortingTest {
     final Catalog catalog = getCatalog(connection, schemaCrawlerOptions);
     final Schema schema = new SchemaReference("PUBLIC", "BOOKS");
     final Table[] tables = catalog.getTables(schema).toArray(new Table[0]);
-    assertThat("Table count does not match", tables, arrayWithSize(11));
+    assertThat("Table count does not match", tables, arrayWithSize(BOOKS_SCHEMA_TABLE_COUNT));
     for (final Table table : tables) {
       if (table.getName().equals(tableName)) {
         final Index[] indexes = table.getIndexes().toArray(new Index[0]);
@@ -199,6 +200,7 @@ public class SortingTest {
       "PUBLISHERS",
       "BOOKAUTHORS",
       "Celebrity Updates",
+      "CHAPTERS",
       "CUSTOMERDATA",
       "ΒΙΒΛΊΑ",
       "AUTHORSLIST"

@@ -63,6 +63,11 @@
     - required: false
     - default: null
     - enum: []
+- PUBLIC.BOOKS.CHAPTERS
+  - TITLE [string]
+    - required: false
+    - default: null
+    - enum: []
 - PUBLIC.BOOKS.COUPONS
   - DATA [string]
     - required: false

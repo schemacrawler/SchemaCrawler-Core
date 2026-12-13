@@ -38,6 +38,15 @@ import us.fatehi.utility.datasource.DatabaseConnectionSources;
 
 public final class DatabaseTestUtility {
 
+  /** Tables in the BOOKS schema of the test database. */
+  public static final int BOOKS_SCHEMA_TABLE_COUNT = 12;
+
+  /** Tables in all schemas of the test database, including the FOR_LINT schema. */
+  public static final int ALL_TABLE_COUNT = 21;
+
+  /** Tables in all schemas of the test database, except the FOR_LINT schema. */
+  public static final int TABLE_COUNT_WITHOUT_LINT_SCHEMA = 15;
+
   public static final SchemaRetrievalOptions schemaRetrievalOptionsDefault =
       SchemaRetrievalOptionsBuilder.newSchemaRetrievalOptions();
   public static final SchemaCrawlerOptions schemaCrawlerOptionsWithMaximumSchemaInfoLevel =
@@ -103,7 +112,10 @@ public final class DatabaseTestUtility {
     assertThat("Could not obtain schema", schema, notNullValue());
     assertThat(
         "Unexpected number of tables in the schema", catalog.getColumnDataTypes(), hasSize(32));
-    assertThat("Unexpected number of tables in the schema", catalog.getTables(schema), hasSize(11));
+    assertThat(
+        "Unexpected number of tables in the schema",
+        catalog.getTables(schema),
+        hasSize(BOOKS_SCHEMA_TABLE_COUNT));
     assertThat(
         "Unexpected number of routines in the schema", catalog.getRoutines(schema), hasSize(5));
     assertThat(

@@ -13,6 +13,7 @@ import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
+import static schemacrawler.test.utility.DatabaseTestUtility.BOOKS_SCHEMA_TABLE_COUNT;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 
 import java.sql.Connection;
@@ -50,7 +51,8 @@ public class SchemaCrawlerDeepTest {
         empty());
 
     final Schema schema = new SchemaReference("PUBLIC", "BOOKS");
-    assertThat("Could not find any tables", catalog.getTables(schema), hasSize(11));
+    assertThat(
+        "Could not find any tables", catalog.getTables(schema), hasSize(BOOKS_SCHEMA_TABLE_COUNT));
     assertThat(
         "Expected no routines, since routine retrieval is turned off by default",
         catalog.getRoutines(schema),

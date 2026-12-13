@@ -38,7 +38,7 @@ schema: PUBLIC.BOOKS
     constraint: PK_Celebrities
       type: primary_key
       on column: Id
-    constraint: SYS_CT_10128
+    constraint: SYS_CT_10134
       type: check
       on column: Id
   table: PUBLIC.BOOKS.COUPONS
@@ -62,32 +62,50 @@ schema: PUBLIC.BOOKS
       type: check
       on column: LASTNAME
   table: PUBLIC.BOOKS.PUBLISHERS
-    constraint: SYS_PK_10127
+    constraint: SYS_PK_10133
       type: primary_key
       on column: ID
   table: PUBLIC.BOOKS.BOOKAUTHORS
-    constraint: SYS_FK_10121
+    constraint: SYS_FK_10127
       type: foreign_key
       on column: BOOKID
     constraint: Z_FK_AUTHOR
       type: foreign_key
       on column: AUTHORID
-    constraint: SYS_CT_10119
+    constraint: SYS_CT_10125
       type: check
       on column: BOOKID
-    constraint: SYS_CT_10120
+    constraint: SYS_CT_10126
       type: check
       on column: AUTHORID
   table: PUBLIC.BOOKS."Celebrity Updates"
-    constraint: SYS_FK_10131
+    constraint: SYS_FK_10137
       type: foreign_key
       on column: Celebrity Id
     constraint: PK Celebrity Updates
       type: primary_key
       on column: Celebrity Id
-    constraint: SYS_CT_10130
+    constraint: SYS_CT_10136
       type: check
       on column: Celebrity Id
+  table: PUBLIC.BOOKS.CHAPTERS
+    constraint: FK_CHAPTERS_BOOK
+      type: foreign_key
+      on column: BOOKID
+    constraint: FK_CHAPTERS_CITED
+      type: foreign_key
+      on column: BOOKID
+      on column: CITEDCHAPTERNUMBER
+    constraint: PK_CHAPTERS
+      type: primary_key
+      on column: BOOKID
+      on column: CHAPTERNUMBER
+    constraint: SYS_CT_10119
+      type: check
+      on column: BOOKID
+    constraint: SYS_CT_10120
+      type: check
+      on column: CHAPTERNUMBER
   table: PUBLIC.BOOKS.CUSTOMERDATA
     constraint: FK_CUSTOMER
       type: foreign_key
@@ -109,13 +127,13 @@ schema: PUBLIC.BOOKS
     constraint: PK_ΒΙΒΛΊΑ
       type: primary_key
       on column: ΜΟΝΑΔΙΚΌΣ
-    constraint: SYS_CT_10134
+    constraint: SYS_CT_10140
       type: check
       on column: ΜΟΝΑΔΙΚΌΣ
-    constraint: SYS_CT_10135
+    constraint: SYS_CT_10141
       type: check
       on column: ΤΊΤΛΟΣ
-    constraint: SYS_CT_10136
+    constraint: SYS_CT_10142
       type: check
       on column: ΕΚΔΌΤΗΣ
   table: PUBLIC.BOOKS.AUTHORSLIST
@@ -127,16 +145,16 @@ schema: PUBLIC."PUBLISHER SALES"
       type: primary_key
       on column: POSTALCODE
       on column: COUNTRY
-    constraint: SYS_CT_10207
+    constraint: SYS_CT_10213
       type: check
       on column: CITY
-    constraint: SYS_CT_10208
+    constraint: SYS_CT_10214
       type: check
       on column: STATE
-    constraint: SYS_CT_10209
+    constraint: SYS_CT_10215
       type: check
       on column: POSTALCODE
-    constraint: SYS_CT_10210
+    constraint: SYS_CT_10216
       type: check
       on column: COUNTRY
   table: PUBLIC."PUBLISHER SALES".SALESDATA
@@ -154,10 +172,10 @@ schema: PUBLIC."PUBLISHER SALES"
     constraint: FK_SALES_SALESDATA
       type: foreign_key
       on column: SALESDATAID
-    constraint: SYS_CT_10216
+    constraint: SYS_CT_10222
       type: check
       on column: POSTALCODE
-    constraint: SYS_CT_10217
+    constraint: SYS_CT_10223
       type: check
       on column: COUNTRY
 schema: PUBLIC.SYSTEM_LOBS

@@ -24,6 +24,12 @@ PUBLIC.BOOKS."Celebrity Updates"
     constraint type: primary_key
     is deferrable: false
     is initially deferred: false
+PUBLIC.BOOKS.CHAPTERS
+  primary key: PK_CHAPTERS
+    columns: [PUBLIC.BOOKS.CHAPTERS.BOOKID, PUBLIC.BOOKS.CHAPTERS.CHAPTERNUMBER]
+    constraint type: primary_key
+    is deferrable: false
+    is initially deferred: false
 PUBLIC.BOOKS.COUPONS
   primary key: PK_COUPONS
     columns: [PUBLIC.BOOKS.COUPONS.ID]
@@ -43,7 +49,7 @@ PUBLIC.BOOKS.CUSTOMERS
     is deferrable: false
     is initially deferred: false
 PUBLIC.BOOKS.PUBLISHERS
-  primary key: SYS_PK_10127
+  primary key: SYS_PK_10133
     columns: [PUBLIC.BOOKS.PUBLISHERS.ID]
     constraint type: primary_key
     is deferrable: false

@@ -693,6 +693,114 @@ PUBLIC.BOOKS."Celebrity Updates"."UPDATE"
     ~ REMARKS=
     ~ SQL_DATA_TYPE=12
 
+PUBLIC.BOOKS.CHAPTERS.BOOKID
+  - short name=CHAPTERS.BOOKID
+  - data-type=INTEGER
+  - size=32
+  - decimal digits=0
+  - width=
+  - default value=null
+  - auto-incremented=false
+  - nullable=false
+  - generated=false
+  - hidden=false
+  - ordinal position=1
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=true
+    - part of foreign key=true
+    - part of index=true
+    - part of unique index=true
+    - part of self-reference=true
+    - is significant=true
+  - attributes
+    ~ CHAR_OCTET_LENGTH=0
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=NO
+    ~ NUM_PREC_RADIX=2
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=4
+PUBLIC.BOOKS.CHAPTERS.CHAPTERNUMBER
+  - short name=CHAPTERS.CHAPTERNUMBER
+  - data-type=INTEGER
+  - size=32
+  - decimal digits=0
+  - width=
+  - default value=null
+  - auto-incremented=false
+  - nullable=false
+  - generated=false
+  - hidden=false
+  - ordinal position=2
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=true
+    - part of foreign key=false
+    - part of index=true
+    - part of unique index=true
+    - part of self-reference=false
+    - is significant=true
+  - attributes
+    ~ CHAR_OCTET_LENGTH=0
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=NO
+    ~ NUM_PREC_RADIX=2
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=4
+PUBLIC.BOOKS.CHAPTERS.TITLE
+  - short name=CHAPTERS.TITLE
+  - data-type=VARCHAR
+  - size=255
+  - decimal digits=0
+  - width=(255)
+  - default value=null
+  - auto-incremented=false
+  - nullable=true
+  - generated=false
+  - hidden=false
+  - ordinal position=3
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=false
+    - part of foreign key=false
+    - part of index=false
+    - part of unique index=false
+    - part of self-reference=false
+    - is significant=false
+  - attributes
+    ~ CHAR_OCTET_LENGTH=255
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=YES
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=12
+PUBLIC.BOOKS.CHAPTERS.CITEDCHAPTERNUMBER
+  - short name=CHAPTERS.CITEDCHAPTERNUMBER
+  - data-type=INTEGER
+  - size=32
+  - decimal digits=0
+  - width=
+  - default value=null
+  - auto-incremented=false
+  - nullable=true
+  - generated=false
+  - hidden=false
+  - ordinal position=4
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=false
+    - part of foreign key=true
+    - part of index=true
+    - part of unique index=false
+    - part of self-reference=true
+    - is significant=true
+  - attributes
+    ~ CHAR_OCTET_LENGTH=0
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=YES
+    ~ NUM_PREC_RADIX=2
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=4
+
 PUBLIC.BOOKS.COUPONS.ID
   - short name=COUPONS.ID
   - data-type=INTEGER

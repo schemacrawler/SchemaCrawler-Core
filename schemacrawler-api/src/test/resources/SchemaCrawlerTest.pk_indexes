@@ -9,7 +9,7 @@ PUBLIC.BOOKS.AUTHORSLIST
 PUBLIC.BOOKS.BOOKAUTHORS
   index: UIDX_BOOKAUTHORS
     supports pk: false
-  index: SYS_FK_10121
+  index: SYS_FK_10127
     supports pk: false
   index: Z_FK_AUTHOR
     supports pk: false
@@ -26,7 +26,14 @@ PUBLIC.BOOKS."Celebrities"
 PUBLIC.BOOKS."Celebrity Updates"
   index: PK Celebrity Updates
     supports pk: true
-  index: SYS_FK_10131
+  index: SYS_FK_10137
+    supports pk: false
+PUBLIC.BOOKS.CHAPTERS
+  index: PK_CHAPTERS
+    supports pk: true
+  index: FK_CHAPTERS_BOOK
+    supports pk: false
+  index: FK_CHAPTERS_CITED
     supports pk: false
 PUBLIC.BOOKS.COUPONS
   index: PK_COUPONS
@@ -40,7 +47,7 @@ PUBLIC.BOOKS.CUSTOMERS
   index: PK_CUSTOMERS
     supports pk: true
 PUBLIC.BOOKS.PUBLISHERS
-  index: SYS_PK_10127
+  index: SYS_PK_10133
     supports pk: true
 PUBLIC.BOOKS.ΒΙΒΛΊΑ
   index: PK_ΒΙΒΛΊΑ

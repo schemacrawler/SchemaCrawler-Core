@@ -17,6 +17,7 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static schemacrawler.schemacrawler.MetadataRetrievalStrategy.data_dictionary_all;
 import static schemacrawler.schemacrawler.SchemaInfoMetadataRetrievalStrategy.foreignKeysRetrievalStrategy;
+import static schemacrawler.test.utility.DatabaseTestUtility.TABLE_COUNT_WITHOUT_LINT_SCHEMA;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 import static us.fatehi.test.utility.extensions.FileHasContent.classpathResource;
 import static us.fatehi.test.utility.extensions.FileHasContent.hasSameContentAs;
@@ -161,7 +162,7 @@ public class ForeignKeyRetrieverTest {
     catalog = (MutableCatalog) getCatalog(connection, schemaCrawlerOptions);
 
     final Collection<Table> tables = catalog.getTables();
-    assertThat(tables, hasSize(14));
+    assertThat(tables, hasSize(TABLE_COUNT_WITHOUT_LINT_SCHEMA));
     for (final Table table : tables) {
       assertThat(table.getColumns(), is(not(empty())));
       assertThat(table.getForeignKeys(), is(empty()));

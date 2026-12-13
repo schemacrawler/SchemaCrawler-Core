@@ -20,6 +20,7 @@ import static schemacrawler.schemacrawler.MetadataRetrievalStrategy.data_diction
 import static schemacrawler.schemacrawler.MetadataRetrievalStrategy.none;
 import static schemacrawler.schemacrawler.SchemaInfoMetadataRetrievalStrategy.tableColumnPrivilegesRetrievalStrategy;
 import static schemacrawler.schemacrawler.SchemaInfoMetadataRetrievalStrategy.tablePrivilegesRetrievalStrategy;
+import static schemacrawler.test.utility.DatabaseTestUtility.ALL_TABLE_COUNT;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 
 import java.sql.Connection;
@@ -137,7 +138,7 @@ public class TablePrivilegeRetrieverTest {
               getCatalog(connection, SchemaCrawlerOptionsBuilder.newSchemaCrawlerOptions());
 
       final Collection<Table> tables = catalog.getTables();
-      assertThat(tables, hasSize(20));
+      assertThat(tables, hasSize(ALL_TABLE_COUNT));
       for (final Table table : tables) {
         for (final Index index : table.getIndexes()) {
           final List<IndexColumn> columns = index.getColumns();

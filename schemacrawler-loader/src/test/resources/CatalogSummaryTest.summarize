@@ -9,8 +9,8 @@ crawl-info:
 counts:
   schemas: 6
   data-types: 32
-  tables: 20
-  columns: 90
+  tables: 21
+  columns: 94
   routines: 15
   synonyms: 0
   sequences: 0
@@ -20,11 +20,11 @@ schemas:
     data-types:
       count: 6
     tables:
-      count: 11
-      columns: 43
-      primary-keys: 9
-      foreign-keys: 6
-      indexes: 19
+      count: 12
+      columns: 47
+      primary-keys: 10
+      foreign-keys: 8
+      indexes: 22
       triggers: 0
     routines:
       count: 5

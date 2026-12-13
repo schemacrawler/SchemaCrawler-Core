@@ -12,6 +12,7 @@ import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static schemacrawler.test.utility.DatabaseTestUtility.ALL_TABLE_COUNT;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 import static schemacrawler.test.utility.DatabaseTestUtility.schemaCrawlerOptionsWithMaximumSchemaInfoLevel;
 
@@ -37,9 +38,9 @@ public class CatalogStatsUtilityTest {
     final CatalogStats catalogStats = CatalogStatsUtility.from(catalog);
     final CatalogCounts catalogCounts = catalogStats.counts();
 
-    assertThat(catalogCounts.tables(), is(20));
-    assertThat(catalogStats.counts().columns(), is(90));
-    assertThat(catalogStats.counts().foreignKeys(), is(16));
+    assertThat(catalogCounts.tables(), is(ALL_TABLE_COUNT));
+    assertThat(catalogStats.counts().columns(), is(94));
+    assertThat(catalogStats.counts().foreignKeys(), is(18));
 
     assertThat(catalogStats.counts().routines(), is(15));
   }

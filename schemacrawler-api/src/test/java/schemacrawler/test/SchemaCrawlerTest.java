@@ -22,6 +22,7 @@ import static schemacrawler.crawl.IndexRetrieverTest.verifyPrimaryKeyIndexes;
 import static schemacrawler.crawl.IndexRetrieverTest.verifyRetrieveIndexes;
 import static schemacrawler.crawl.PrimaryKeyRetrieverTest.verifyRetrievePrimaryKeys;
 import static schemacrawler.crawl.TableColumnRetrieverTest.verifyRetrieveTableColumns;
+import static schemacrawler.test.utility.DatabaseTestUtility.TABLE_COUNT_WITHOUT_LINT_SCHEMA;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 import static us.fatehi.test.utility.extensions.FileHasContent.classpathResource;
 import static us.fatehi.test.utility.extensions.FileHasContent.hasSameContentAs;
@@ -328,7 +329,8 @@ public class SchemaCrawlerTest {
     final TestWriter testout = new TestWriter();
     try (final TestWriter out = testout) {
       final Table[] tables = catalog.getTables().toArray(new Table[0]);
-      assertThat("Table count does not match", tables, arrayWithSize(14));
+      assertThat(
+          "Table count does not match", tables, arrayWithSize(TABLE_COUNT_WITHOUT_LINT_SCHEMA));
       Arrays.sort(tables, NamedObjectSort.alphabetical);
       for (final Table table : tables) {
         out.println("  table: " + table.getFullName());

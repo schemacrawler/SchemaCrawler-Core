@@ -65,10 +65,6 @@ final class NeuteredLinesFilter implements Predicate<String> {
           .or(matching(".*TOTAL_MEMORY.*"))
           .or(matching(".*TOTAL_CPUS.*"))
           .or(matching(".*OS_NAME.*"))
-          // Apache Derby
-          // -- unnamed objects
-          .or(matching("SQL\\d+\\s+\\[primary key]"))
-          .or(matching("SQL\\d+\\s+\\[foreign key, with no action]"))
           // MySQL
           // -- server-specific values
           .or(matching("server_uuid\\s+.*"))

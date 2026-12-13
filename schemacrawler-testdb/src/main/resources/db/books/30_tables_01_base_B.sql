@@ -37,6 +37,19 @@ CREATE TABLE Books
 )
 ;
 
+-- Composite primary key, and a composite foreign key that overlaps a single-column foreign key
+CREATE TABLE Chapters
+(
+  BookId INTEGER NOT NULL,
+  ChapterNumber INTEGER NOT NULL,
+  Title VARCHAR(255),
+  CitedChapterNumber INTEGER,
+  CONSTRAINT PK_Chapters PRIMARY KEY (BookId, ChapterNumber),
+  CONSTRAINT FK_Chapters_Book FOREIGN KEY (BookId) REFERENCES Books (Id),
+  CONSTRAINT FK_Chapters_Cited FOREIGN KEY (BookId, CitedChapterNumber) REFERENCES Chapters (BookId, ChapterNumber)
+)
+;
+
 -- Contains unnamed foreign key
 -- Foreign keys have a different natural and alphabetical sort order
 CREATE TABLE BookAuthors
