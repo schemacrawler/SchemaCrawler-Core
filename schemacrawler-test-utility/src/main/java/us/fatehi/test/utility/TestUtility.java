@@ -9,8 +9,11 @@
 package us.fatehi.test.utility;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.nio.file.Files.createDirectories;
 import static java.nio.file.Files.deleteIfExists;
+import static java.nio.file.Files.move;
 import static java.nio.file.Files.newBufferedWriter;
+import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import static java.nio.file.StandardOpenOption.CREATE;
 import static java.nio.file.StandardOpenOption.TRUNCATE_EXISTING;
 import static java.nio.file.StandardOpenOption.WRITE;
@@ -125,6 +128,24 @@ public final class TestUtility {
     }
 
     return props;
+  }
+
+  /**
+   * Moves generated test output under the build directory for review as an expected resource.
+   *
+   * @param testOutputTempFile Generated output file
+   * @param expectedResultsResource Classpath resource name of the expected results
+   * @return Path to the generated output under {@code target/unit_tests_results_output}
+   * @throws Exception If the build directory cannot be located or the output cannot be moved
+   */
+  public static Path moveTestOutputToExpected(
+      final Path testOutputTempFile, final String expectedResultsResource) throws Exception {
+    final Path testOutputTargetFilePath =
+        buildDirectory().resolve("unit_tests_results_output").resolve(expectedResultsResource);
+    createDirectories(testOutputTargetFilePath.getParent());
+    deleteIfPossible(testOutputTargetFilePath);
+    move(testOutputTempFile, testOutputTargetFilePath, REPLACE_EXISTING);
+    return testOutputTargetFilePath;
   }
 
   public static Path savePropertiesToTempFile(final Properties properties) throws IOException {

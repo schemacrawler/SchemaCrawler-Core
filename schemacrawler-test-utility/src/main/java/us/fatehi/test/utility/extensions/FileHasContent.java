@@ -8,14 +8,12 @@
 
 package us.fatehi.test.utility.extensions;
 
-import static java.nio.file.Files.createDirectories;
-import static java.nio.file.Files.move;
-import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.junit.jupiter.api.Assertions.fail;
 import static us.fatehi.test.utility.TestUtility.buildDirectory;
 import static us.fatehi.test.utility.TestUtility.deleteIfPossible;
+import static us.fatehi.test.utility.TestUtility.moveTestOutputToExpected;
 import static us.fatehi.test.utility.Utility.requireNotBlank;
 
 import java.io.BufferedReader;
@@ -271,18 +269,12 @@ public class FileHasContent extends BaseMatcher<ResultsResource> {
 
   private void moveActualToExpected() throws Exception {
 
-    final Path testOutputTempFile = Path.of(actualResults.getResourceString());
-    final String expectedResultsResource = expectedResults.getResourceString();
-
-    final Path buildDirectory = buildDirectory();
     final Path testOutputTargetFilePath =
-        buildDirectory.resolve("unit_tests_results_output").resolve(expectedResultsResource);
-    createDirectories(testOutputTargetFilePath.getParent());
-    deleteIfPossible(testOutputTargetFilePath);
-    move(testOutputTempFile, testOutputTargetFilePath, REPLACE_EXISTING);
+        moveTestOutputToExpected(
+            Path.of(actualResults.getResourceString()), expectedResults.getResourceString());
 
     final String relativePathToTestResultsOutput =
-        buildDirectory
+        buildDirectory()
             .getParent()
             .getParent()
             .relativize(testOutputTargetFilePath)

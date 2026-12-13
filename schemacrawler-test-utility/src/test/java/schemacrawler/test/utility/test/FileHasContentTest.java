@@ -9,13 +9,17 @@
 package schemacrawler.test.utility.test;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.fail;
+import static us.fatehi.test.utility.TestUtility.buildDirectory;
 import static us.fatehi.test.utility.TestUtility.clean;
+import static us.fatehi.test.utility.TestUtility.moveTestOutputToExpected;
 import static us.fatehi.test.utility.extensions.FileHasContent.classpathResource;
 import static us.fatehi.test.utility.extensions.FileHasContent.hasNoContent;
 import static us.fatehi.test.utility.extensions.FileHasContent.hasSameContentAs;
 import static us.fatehi.test.utility.extensions.FileHasContent.outputOf;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import org.hamcrest.Description;
 import org.hamcrest.StringDescription;
@@ -60,6 +64,25 @@ public class FileHasContentTest {
     final String expectedResource = TEST_DIR + testContext.testMethodName();
     assertFailuresFor(
         testContext, outputOf(testout), hasSameContentAs(classpathResource(expectedResource)));
+  }
+
+  @Test
+  public void movingOutputReplacesPreviousResults(final TestContext testContext) throws Exception {
+    final String expectedResource = TEST_DIR + testContext.testMethodName() + "/expected.txt";
+    final Path expectedOutput =
+        buildDirectory().resolve("unit_tests_results_output").resolve(expectedResource);
+    final Path previousOutput = Files.createTempFile("previous-output", ".txt");
+    Files.writeString(previousOutput, "previous output");
+    moveTestOutputToExpected(previousOutput, expectedResource);
+
+    final Path actualOutput = Files.createTempFile("actual-output", ".txt");
+    Files.writeString(actualOutput, "generated output");
+    final Path savedOutput = moveTestOutputToExpected(actualOutput, expectedResource);
+
+    assertThat(savedOutput, is(expectedOutput));
+    assertThat(Files.readString(savedOutput), is("generated output"));
+    assertThat(Files.exists(previousOutput), is(false));
+    assertThat(Files.exists(actualOutput), is(false));
   }
 
   @Test
