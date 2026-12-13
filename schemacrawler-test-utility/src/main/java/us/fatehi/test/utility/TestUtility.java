@@ -42,6 +42,21 @@ public final class TestUtility {
 
   public static final String NOT_BLANK = "^(?!\\s*$).+$";
 
+  public static Path buildDirectory() throws Exception {
+    final StackTraceElement ste = currentMethodStackTraceElement();
+    final Class<?> callingClass = Class.forName(ste.getClassName());
+    final Path codePath =
+        Path.of(callingClass.getProtectionDomain().getCodeSource().getLocation().toURI())
+            .normalize()
+            .toAbsolutePath();
+    final boolean isInTarget = codePath.toString().contains("target");
+    if (!isInTarget) {
+      throw new RuntimeException("Not in build directory, " + codePath);
+    }
+    final Path directory = codePath.resolve("..");
+    return directory.normalize().toAbsolutePath();
+  }
+
   public static void clean(final String dirname) throws Exception {
     final Path expectedResultsDirectory = buildDirectory().resolve("unit_tests_results_output");
     FileUtils.deleteDirectory(expectedResultsDirectory.resolve(dirname).toFile());
@@ -155,21 +170,6 @@ public final class TestUtility {
         newBufferedWriter(propertiesFile, UTF_8, WRITE, CREATE, TRUNCATE_EXISTING);
     properties.store(writer, "Temporary file to hold properties");
     return propertiesFile;
-  }
-
-  public static Path buildDirectory() throws Exception {
-    final StackTraceElement ste = currentMethodStackTraceElement();
-    final Class<?> callingClass = Class.forName(ste.getClassName());
-    final Path codePath =
-        Path.of(callingClass.getProtectionDomain().getCodeSource().getLocation().toURI())
-            .normalize()
-            .toAbsolutePath();
-    final boolean isInTarget = codePath.toString().contains("target");
-    if (!isInTarget) {
-      throw new RuntimeException("Not in build directory, " + codePath);
-    }
-    final Path directory = codePath.resolve("..");
-    return directory.normalize().toAbsolutePath();
   }
 
   private static StackTraceElement currentMethodStackTraceElement() {
