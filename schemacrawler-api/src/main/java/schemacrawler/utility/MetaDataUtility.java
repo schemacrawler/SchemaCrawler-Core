@@ -12,14 +12,17 @@ import static java.util.Objects.requireNonNull;
 import static us.fatehi.utility.Utility.isBlank;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
 import schemacrawler.inclusionrule.InclusionRule;
 import schemacrawler.inclusionrule.InclusionRuleWithRegularExpression;
 import schemacrawler.schema.BaseColumn;
 import schemacrawler.schema.Column;
+import schemacrawler.schema.ColumnReference;
 import schemacrawler.schema.DatabaseObject;
 import schemacrawler.schema.DependantObject;
+import schemacrawler.schema.ForeignKey;
 import schemacrawler.schema.Function;
 import schemacrawler.schema.Identifiers;
 import schemacrawler.schema.Index;
@@ -110,6 +113,33 @@ public final class MetaDataUtility {
 
     final List<TableConstraintColumn> columns = tableConstraint.getConstrainedColumns();
     return joinColumns(columns, false, identifiers);
+  }
+
+  /**
+   * Gets the foreign keys that a column is part of, as a referencing column, ordered by foreign key
+   * name. A column can be part of more than one foreign key.
+   *
+   * @param column Column
+   * @return Foreign keys, which are empty if the column is not part of a foreign key, or if it or
+   *     its table is only partially loaded
+   */
+  public static List<ForeignKey> getImportedForeignKeys(final Column column) {
+    final List<ForeignKey> foreignKeys = new ArrayList<>();
+    if (isPartial(column) || isPartial(column.getParent())) {
+      return foreignKeys;
+    }
+    for (final ForeignKey foreignKey : column.getParent().getImportedForeignKeys()) {
+      for (final ColumnReference columnReference : foreignKey) {
+        if (column.equals(columnReference.getForeignKeyColumn())) {
+          foreignKeys.add(foreignKey);
+          break;
+        }
+      }
+    }
+    foreignKeys.sort(
+        Comparator.comparing(
+            ForeignKey::getName, Comparator.nullsFirst(Comparator.naturalOrder())));
+    return foreignKeys;
   }
 
   public static SimpleDependantObjectType getSimpleDependantObjectType(
