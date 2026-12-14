@@ -108,6 +108,7 @@ public class EntityIdentifierTest {
     final MutableForeignKey fk = new MutableForeignKey("FK_SUBTYPE", columnReference);
     subtypeTable.addForeignKey(fk);
     subtypeId.setReferencedColumn(parentId);
+    subtypeId.markAsPartOfForeignKeyRelationship();
 
     final EntityType entityType = new TableEntityModelInferrer(subtypeTable).inferEntityType();
     assertThat(entityType, is(EntityType.subtype));
@@ -189,8 +190,11 @@ public class EntityIdentifierTest {
     unknownTable.addForeignKey(
         new MutableForeignKey("FK3", new ImmutableColumnReference(1, fk3Col, id3)));
     fk1Col.setReferencedColumn(id1);
+    fk1Col.markAsPartOfForeignKeyRelationship();
     fk2Col.setReferencedColumn(id2);
+    fk2Col.markAsPartOfForeignKeyRelationship();
     fk3Col.setReferencedColumn(id3);
+    fk3Col.markAsPartOfForeignKeyRelationship();
 
     final EntityType entityType = new TableEntityModelInferrer(unknownTable).inferEntityType();
     assertThat(entityType, is(EntityType.unknown));
@@ -254,6 +258,7 @@ public class EntityIdentifierTest {
     final MutableForeignKey fk = new MutableForeignKey("FK_WEAK", columnReference);
     weakTable.addForeignKey(fk);
     parentIdInWeak.setReferencedColumn(parentId);
+    parentIdInWeak.markAsPartOfForeignKeyRelationship();
 
     final EntityType entityType = new TableEntityModelInferrer(weakTable).inferEntityType();
     assertThat(entityType, is(EntityType.weak_entity));

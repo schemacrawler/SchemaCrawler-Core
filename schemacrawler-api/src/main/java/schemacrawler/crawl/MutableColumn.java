@@ -24,7 +24,7 @@ import schemacrawler.schema.Table;
  */
 final class MutableColumn extends AbstractColumn<Table> implements Column {
 
-  @Serial private static final long serialVersionUID = 3834591019449528633L;
+  @Serial private static final long serialVersionUID = 6205183471957261804L;
 
   private final BuildableDependantObjectIndex<MutablePrivilege<Column>, Column> privileges =
       NamedObjectIndexes.newBuildableDependantObjectIndex();
@@ -32,6 +32,7 @@ final class MutableColumn extends AbstractColumn<Table> implements Column {
   private boolean isAutoIncremented;
   private boolean isGenerated;
   private boolean isHidden;
+  private boolean isPartOfForeignKey;
   private boolean isPartOfIndex;
   private boolean isPartOfPrimaryKey;
   private boolean isPartOfUniqueIndex;
@@ -83,7 +84,7 @@ final class MutableColumn extends AbstractColumn<Table> implements Column {
   /** {@inheritDoc} */
   @Override
   public boolean isPartOfForeignKey() {
-    return referencedColumn != null;
+    return isPartOfForeignKey;
   }
 
   /** {@inheritDoc} */
@@ -117,6 +118,10 @@ final class MutableColumn extends AbstractColumn<Table> implements Column {
 
   void addPrivilege(final MutablePrivilege<Column> privilege) {
     privileges.add(privilege);
+  }
+
+  void markAsPartOfForeignKeyRelationship() {
+    isPartOfForeignKey = true;
   }
 
   void markAsPartOfIndex() {

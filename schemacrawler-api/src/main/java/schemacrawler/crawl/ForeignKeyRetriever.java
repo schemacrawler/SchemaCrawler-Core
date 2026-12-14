@@ -81,6 +81,7 @@ final class ForeignKeyRetriever extends AbstractRetriever {
       final boolean isFkColumnPartial) {
     if (fkColumn instanceof final MutableColumn column) {
       column.setReferencedColumn(pkColumn);
+      column.markAsPartOfForeignKeyRelationship();
       ((MutableTable) fkTable).addForeignKey(foreignKey);
     } else if (isFkColumnPartial) {
       ((ColumnPartial) fkColumn).setReferencedColumn(pkColumn);
