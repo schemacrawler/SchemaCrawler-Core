@@ -12,6 +12,8 @@ import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.empty;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
@@ -393,6 +395,7 @@ public class AbstractTextSupportTest {
   }
 
   @Test
+  @SuppressWarnings("deprecation")
   public void tableReference() {
     // Null column → null (isPartial(null) short-circuits to true)
     assertThat(support.tableReference(null), is(nullValue()));
@@ -420,6 +423,27 @@ public class AbstractTextSupportTest {
     when(fk.iterator()).thenAnswer(inv -> List.of(colRef).iterator());
     when(fkTable.getImportedForeignKeys()).thenReturn(List.of(fk));
     assertThat(support.tableReference(fkCol), is(fk));
+    assertThat(support.tableReferences(fkCol), contains(fk));
+  }
+
+  @Test
+  public void tableReferencesInNameOrder() {
+    final LightTable pkTable = new LightTable("pk_table");
+    final LightColumn pkCol = pkTable.addColumn("pk_col");
+    final LightTable fkTable = spy(new LightTable("fk_table"));
+    final Column fkCol = mock(Column.class);
+    when(fkCol.getParent()).thenReturn(fkTable);
+    final LightColumnReference colRef = new LightColumnReference(fkCol, pkCol);
+    final ForeignKey fkB = mock(ForeignKey.class);
+    when(fkB.getName()).thenReturn("FK_B");
+    when(fkB.iterator()).thenAnswer(inv -> List.of(colRef).iterator());
+    final ForeignKey fkA = mock(ForeignKey.class);
+    when(fkA.getName()).thenReturn("FK_A");
+    when(fkA.iterator()).thenAnswer(inv -> List.of(colRef).iterator());
+    when(fkTable.getImportedForeignKeys()).thenReturn(List.of(fkB, fkA));
+
+    assertThat(support.tableReferences(fkCol), contains(fkA, fkB));
+    assertThat(support.tableReferences(null), is(empty()));
   }
 
   @Test

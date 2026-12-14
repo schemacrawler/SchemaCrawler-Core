@@ -62,6 +62,8 @@ final class ColumnPartial extends AbstractDependantObject<Table>
   }
 
   @Override
+  @Deprecated(since = "18.1.0", forRemoval = true)
+  @SuppressWarnings("removal")
   public Column getReferencedColumn() {
     return referencedColumn;
   }

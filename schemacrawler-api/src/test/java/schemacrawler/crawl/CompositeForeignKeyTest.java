@@ -10,6 +10,7 @@ package schemacrawler.crawl;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
@@ -26,7 +27,10 @@ import schemacrawler.schema.Column;
 import schemacrawler.schema.ColumnReference;
 import schemacrawler.schema.ForeignKey;
 import schemacrawler.schema.Table;
+import schemacrawler.schema.TableRelationshipType;
+import schemacrawler.schemacrawler.SchemaReference;
 import schemacrawler.test.utility.WithTestDatabase;
+import schemacrawler.utility.MetaDataUtility;
 
 /**
  * Records how SchemaCrawler models the BOOKS.CHAPTERS table, where the BOOKID column is part of the
@@ -72,15 +76,59 @@ public class CompositeForeignKeyTest {
   }
 
   @Test
+  @SuppressWarnings("removal")
   public void columnInTwoForeignKeys() {
     final Column bookId = chapters.lookupColumn("BOOKID").orElseThrow();
 
     assertThat(bookId.isPartOfPrimaryKey(), is(true));
     assertThat(bookId.isPartOfForeignKey(), is(true));
 
-    // The column model holds a single referenced column, although BOOKID is in two foreign keys.
-    // This records the current behavior, and is not a statement about what it should be.
+    // The deprecated accessor holds a single referenced column, although BOOKID is in two foreign
+    // keys. This records the current behavior, and is not a statement about what it should be.
     assertThat(bookId.getReferencedColumn().getFullName(), is("PUBLIC.BOOKS.BOOKS.ID"));
+  }
+
+  @Test
+  public void importedForeignKeysOfColumn() {
+    final Column bookId = chapters.lookupColumn("BOOKID").orElseThrow();
+    assertThat(
+        MetaDataUtility.getImportedForeignKeys(bookId).stream().map(ForeignKey::getName).toList(),
+        contains("FK_CHAPTERS_BOOK", "FK_CHAPTERS_CITED"));
+
+    final Column citedChapterNumber = chapters.lookupColumn("CITEDCHAPTERNUMBER").orElseThrow();
+    assertThat(
+        MetaDataUtility.getImportedForeignKeys(citedChapterNumber).stream()
+            .map(ForeignKey::getName)
+            .toList(),
+        contains("FK_CHAPTERS_CITED"));
+
+    final Column chapterNumber = chapters.lookupColumn("CHAPTERNUMBER").orElseThrow();
+    assertThat(MetaDataUtility.getImportedForeignKeys(chapterNumber), is(empty()));
+  }
+
+  @Test
+  public void importedForeignKeysOfNullOrPartialColumn() {
+    assertThat(MetaDataUtility.getImportedForeignKeys(null), is(empty()));
+
+    final SchemaReference schema = new SchemaReference("catalog", "schema");
+    final TablePartial table = new TablePartial(schema, "table");
+    final ColumnPartial column = new ColumnPartial(table, "column");
+    assertThat(MetaDataUtility.getImportedForeignKeys(column), is(empty()));
+  }
+
+  @Test
+  public void tableRelationshipsListEachTableOnce() {
+    final Table books =
+        chapters.getImportedForeignKeys().stream()
+            .filter(foreignKey -> foreignKey.getName().equals("FK_CHAPTERS_BOOK"))
+            .findFirst()
+            .orElseThrow()
+            .getPrimaryKeyTable();
+
+    assertThat(chapters.getReferencedTables(), contains(books, chapters));
+    assertThat(chapters.getReferencedObjects(), contains(books, chapters));
+    assertThat(chapters.getRelatedTables(TableRelationshipType.parent), contains(books, chapters));
+    assertThat(chapters.getRelatedTables(TableRelationshipType.child), contains(chapters));
   }
 
   private List<String> mappings(final ForeignKey foreignKey) {

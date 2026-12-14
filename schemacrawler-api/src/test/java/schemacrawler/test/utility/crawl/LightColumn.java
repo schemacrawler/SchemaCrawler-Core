@@ -117,6 +117,8 @@ public class LightColumn extends AbstractLightDatabaseObject implements Column {
   }
 
   @Override
+  @Deprecated(since = "18.1.0", forRemoval = true)
+  @SuppressWarnings("removal")
   public Column getReferencedColumn() {
     return null;
   }

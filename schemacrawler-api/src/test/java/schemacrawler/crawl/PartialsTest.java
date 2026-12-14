@@ -28,6 +28,7 @@ import schemacrawler.schemacrawler.SchemaReference;
 public class PartialsTest {
 
   @Test
+  @SuppressWarnings("removal")
   public void columnPartial() {
     final SchemaReference schema = new SchemaReference("catalog", "schema");
     final TablePartial table = new TablePartial(schema, "table");
