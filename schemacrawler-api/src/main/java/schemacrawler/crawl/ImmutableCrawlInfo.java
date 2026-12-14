@@ -160,7 +160,7 @@ final class ImmutableCrawlInfo implements CrawlInfo {
   /** {@inheritDoc} */
   @Override
   public String toHeader(final String commentMarker) {
-    final String marker = commentMarker == null ? "" : commentMarker;
+    final String marker = trimToEmpty(commentMarker);
     final String crawlTimestampString = ISO_LOCAL_DATE_TIME.format(getCrawlTimestampUTC());
 
     final StringBuilder info = new StringBuilder(1024);
