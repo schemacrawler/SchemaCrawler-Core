@@ -84,4 +84,15 @@ public interface CrawlInfo extends Serializable {
    * @return Crawl title
    */
   String getTitle();
+
+  /**
+   * Gets the standard SchemaCrawler header as a block of six comment lines, each made of the
+   * comment marker, one space and a label with its value. The header carries the SchemaCrawler
+   * version, the crawl time in UTC, and the database, driver, operating system and JVM versions.
+   *
+   * @param commentMarker Marker that starts a comment line, without a trailing space, such as
+   *     {@code --}, {@code #} or {@code //}
+   * @return Header text, with each line ended by the line separator
+   */
+  String toHeader(String commentMarker);
 }
