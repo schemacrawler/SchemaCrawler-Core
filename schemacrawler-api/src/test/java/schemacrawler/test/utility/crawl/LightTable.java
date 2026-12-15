@@ -41,6 +41,7 @@ public class LightTable extends AbstractLightDatabaseObject implements Table {
   private final List<ForeignKey> foreignKeys = new ArrayList<>();
   private final List<ForeignKey> importedForeignKeys = new ArrayList<>();
   private final List<TableConstraint> tableConstraints = new ArrayList<>();
+  private final List<Index> indexes = new ArrayList<>();
   private PrimaryKey primaryKey;
   private TableType tableType = new TableType("table");
   private String definition;
@@ -81,6 +82,13 @@ public class LightTable extends AbstractLightDatabaseObject implements Table {
     return column;
   }
 
+  /** Adds a foreign key of the table, which is returned by {@link #getForeignKeys()}. */
+  public void addForeignKey(final ForeignKey foreignKey) {
+    if (foreignKey != null) {
+      foreignKeys.add(foreignKey);
+    }
+  }
+
   public LightColumn addGeneratedColumn(final String name) {
     final LightColumn column = LightColumn.newGeneratedColumn(this, name);
     columns.add(column);
@@ -93,13 +101,6 @@ public class LightTable extends AbstractLightDatabaseObject implements Table {
     return column;
   }
 
-  /** Adds a foreign key of the table, which is returned by {@link #getForeignKeys()}. */
-  public void addForeignKey(final ForeignKey foreignKey) {
-    if (foreignKey != null) {
-      foreignKeys.add(foreignKey);
-    }
-  }
-
   /**
    * Adds a foreign key that refers from this table to another, which is returned by {@link
    * #getImportedForeignKeys()}.
@@ -107,6 +108,13 @@ public class LightTable extends AbstractLightDatabaseObject implements Table {
   public void addImportedForeignKey(final ForeignKey foreignKey) {
     if (foreignKey != null) {
       importedForeignKeys.add(foreignKey);
+    }
+  }
+
+  /** Adds an index of the table, which is returned by {@link #getIndexes()}. */
+  public void addIndex(final Index index) {
+    if (index != null) {
+      indexes.add(index);
     }
   }
 
@@ -154,7 +162,7 @@ public class LightTable extends AbstractLightDatabaseObject implements Table {
 
   @Override
   public Collection<Index> getIndexes() {
-    return List.of();
+    return List.copyOf(indexes);
   }
 
   @Override
@@ -209,7 +217,7 @@ public class LightTable extends AbstractLightDatabaseObject implements Table {
 
   @Override
   public boolean hasIndexes() {
-    return false;
+    return !indexes.isEmpty();
   }
 
   @Override

@@ -24,6 +24,7 @@ import schemacrawler.schema.Identifiers;
 import schemacrawler.schema.NamedObject;
 import schemacrawler.schema.NamedObjectKey;
 import schemacrawler.schema.Schema;
+import schemacrawler.schema.Table;
 
 abstract class AbstractLightDatabaseObject implements DatabaseObject, Serializable {
 
@@ -33,10 +34,23 @@ abstract class AbstractLightDatabaseObject implements DatabaseObject, Serializab
   private final String name;
   private final Map<String, Object> attributes = new HashMap<>();
   private String remarks;
+  private Table qualifyingTable;
 
   AbstractLightDatabaseObject(final Schema schema, final String name) {
+    this(schema, name, true);
+  }
+
+  /**
+   * Creates an object that may have no name, as a key or a constraint that the database did not
+   * name, in which case its name and its full name are empty.
+   */
+  AbstractLightDatabaseObject(final Schema schema, final String name, final boolean nameRequired) {
     this.schema = requireNonNull(schema, "No schema provided");
-    this.name = requireNotBlank(name, "No table name provided");
+    if (nameRequired) {
+      this.name = requireNotBlank(name, "No table name provided");
+    } else {
+      this.name = isBlank(name) ? "" : name;
+    }
   }
 
   @Override
@@ -76,6 +90,9 @@ abstract class AbstractLightDatabaseObject implements DatabaseObject, Serializab
 
   @Override
   public String getFullName() {
+    if (qualifyingTable != null) {
+      return name.isEmpty() ? "" : qualifyingTable.getFullName() + "." + name;
+    }
     final StringBuilder buffer = new StringBuilder();
     buffer.append(schema.getFullName());
     if (!buffer.isEmpty()) {
@@ -148,5 +165,13 @@ abstract class AbstractLightDatabaseObject implements DatabaseObject, Serializab
   @Override
   public void withQuoting(final Identifiers identifiers) {
     // No-op
+  }
+
+  /**
+   * Makes the full name of this object its name qualified by a table, as it is for a real key,
+   * index or trigger, instead of qualified by its schema. An unnamed object has an empty full name.
+   */
+  final void qualifyNameWith(final Table table) {
+    qualifyingTable = requireNonNull(table, "No table provided");
   }
 }
