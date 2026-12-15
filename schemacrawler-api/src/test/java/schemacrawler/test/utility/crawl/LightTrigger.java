@@ -24,6 +24,8 @@ public class LightTrigger extends AbstractLightDatabaseObject implements Trigger
 
   private final Table table;
   private String actionStatement;
+  private ConditionTimingType conditionTiming;
+  private Set<EventManipulationType> eventManipulationTypes;
 
   public LightTrigger(final Table table, final String name) {
     super(table.getSchema(), name);
@@ -52,12 +54,12 @@ public class LightTrigger extends AbstractLightDatabaseObject implements Trigger
 
   @Override
   public ConditionTimingType getConditionTiming() {
-    return null;
+    return conditionTiming;
   }
 
   @Override
   public Set<EventManipulationType> getEventManipulationTypes() {
-    return null;
+    return eventManipulationTypes;
   }
 
   @Override
@@ -84,6 +86,24 @@ public class LightTrigger extends AbstractLightDatabaseObject implements Trigger
     this.actionStatement = actionStatement;
   }
 
+  public void setConditionTiming(final ConditionTimingType conditionTiming) {
+    this.conditionTiming = conditionTiming;
+  }
+
+  public void setEventManipulationTypes(final Set<EventManipulationType> eventManipulationTypes) {
+    this.eventManipulationTypes = eventManipulationTypes;
+  }
+
   @Override
   public void withQuoting(final Identifiers identifiers) {}
+
+  /**
+   * Qualifies the full name of this trigger by its table, instead of its schema.
+   *
+   * @return This trigger
+   */
+  public LightTrigger withTableQualifiedName() {
+    qualifyNameWith(table);
+    return this;
+  }
 }

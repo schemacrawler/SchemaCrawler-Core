@@ -38,7 +38,17 @@ public class LightPrimaryKey extends AbstractLightDatabaseObject implements Prim
   private final List<TableConstraintColumn> tableConstraintColumns;
 
   public LightPrimaryKey(final Column... columns) {
-    super(firstNonNull(columns).getSchema(), "PRIMARY_KEY");
+    this("PRIMARY_KEY", columns);
+  }
+
+  /**
+   * Creates a primary key that may have no name.
+   *
+   * @param name Name of the key, which may be null or blank for an unnamed key
+   * @param columns Columns of the key, in order
+   */
+  public LightPrimaryKey(final String name, final Column... columns) {
+    super(firstNonNull(columns).getSchema(), name, false);
     parent = firstNonNull(columns).getParent();
     tableConstraintColumns = new ArrayList<>();
     for (int i = 0; i < columns.length; i++) {
@@ -94,5 +104,15 @@ public class LightPrimaryKey extends AbstractLightDatabaseObject implements Prim
   @Override
   public boolean isParentPartial() {
     return false;
+  }
+
+  /**
+   * Qualifies the full name of this key by its table, instead of its schema.
+   *
+   * @return This key
+   */
+  public LightPrimaryKey withTableQualifiedName() {
+    qualifyNameWith(parent);
+    return this;
   }
 }

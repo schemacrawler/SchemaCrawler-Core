@@ -19,15 +19,21 @@ public class LightColumnReference implements ColumnReference {
 
   private final Column fkColumn;
   private final Column pkColumn;
+  private final int keySequence;
 
   public LightColumnReference(final Column fkColumn, final Column pkColumn) {
+    this(fkColumn, pkColumn, 0);
+  }
+
+  public LightColumnReference(final Column fkColumn, final Column pkColumn, final int keySequence) {
     this.fkColumn = requireNonNull(fkColumn, "No foreign key column provided");
     this.pkColumn = requireNonNull(pkColumn, "No primary key column provided");
+    this.keySequence = keySequence;
   }
 
   @Override
   public int compareTo(final ColumnReference o) {
-    return 0;
+    return Integer.compare(keySequence, o.getKeySequence());
   }
 
   @Override
@@ -37,7 +43,7 @@ public class LightColumnReference implements ColumnReference {
 
   @Override
   public int getKeySequence() {
-    return 0;
+    return keySequence;
   }
 
   @Override

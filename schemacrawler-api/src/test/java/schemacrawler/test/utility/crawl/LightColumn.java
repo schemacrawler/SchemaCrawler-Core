@@ -8,7 +8,6 @@
 
 package schemacrawler.test.utility.crawl;
 
-import static java.util.Objects.requireNonNull;
 import static schemacrawler.test.utility.crawl.LightColumnDataTypeUtility.columnDataType;
 import static schemacrawler.test.utility.crawl.LightColumnDataTypeUtility.enumColumnDataType;
 
@@ -16,10 +15,14 @@ import java.io.Serial;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+
+import static java.util.Objects.requireNonNull;
+
 import schemacrawler.schema.Column;
 import schemacrawler.schema.ColumnDataType;
 import schemacrawler.schema.Identifiers;
 import schemacrawler.schema.NamedObjectKey;
+import schemacrawler.schema.PartialDatabaseObject;
 import schemacrawler.schema.Privilege;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Table;
@@ -65,6 +68,12 @@ public class LightColumn extends AbstractLightDatabaseObject implements Column {
   private boolean partOfPrimaryKey = true;
   private boolean partOfForeignKey;
   private boolean partOfUniqueIndex = true;
+  private boolean nullable;
+  private boolean autoIncremented;
+  private int size;
+  private int decimalDigits;
+  private int ordinalPosition;
+  private String defaultValue;
 
   private LightColumn(
       final Table parent,
@@ -86,12 +95,12 @@ public class LightColumn extends AbstractLightDatabaseObject implements Column {
 
   @Override
   public int getDecimalDigits() {
-    return 0;
+    return decimalDigits;
   }
 
   @Override
   public String getDefaultValue() {
-    return null;
+    return defaultValue;
   }
 
   @Override
@@ -103,7 +112,7 @@ public class LightColumn extends AbstractLightDatabaseObject implements Column {
 
   @Override
   public int getOrdinalPosition() {
-    return 0;
+    return ordinalPosition;
   }
 
   @Override
@@ -135,7 +144,7 @@ public class LightColumn extends AbstractLightDatabaseObject implements Column {
 
   @Override
   public int getSize() {
-    return 0;
+    return size;
   }
 
   @Override
@@ -150,7 +159,7 @@ public class LightColumn extends AbstractLightDatabaseObject implements Column {
 
   @Override
   public boolean isAutoIncremented() {
-    return false;
+    return autoIncremented;
   }
 
   @Override
@@ -170,12 +179,12 @@ public class LightColumn extends AbstractLightDatabaseObject implements Column {
 
   @Override
   public boolean isNullable() {
-    return false;
+    return nullable;
   }
 
   @Override
   public boolean isParentPartial() {
-    return false;
+    return parent instanceof PartialDatabaseObject;
   }
 
   @Override
@@ -213,6 +222,26 @@ public class LightColumn extends AbstractLightDatabaseObject implements Column {
     return Optional.empty();
   }
 
+  public void setAutoIncremented(final boolean autoIncremented) {
+    this.autoIncremented = autoIncremented;
+  }
+
+  public void setDecimalDigits(final int decimalDigits) {
+    this.decimalDigits = decimalDigits;
+  }
+
+  public void setDefaultValue(final String defaultValue) {
+    this.defaultValue = defaultValue;
+  }
+
+  public void setNullable(final boolean nullable) {
+    this.nullable = nullable;
+  }
+
+  public void setOrdinalPosition(final int ordinalPosition) {
+    this.ordinalPosition = ordinalPosition;
+  }
+
   public void setPartOfForeignKey(final boolean partOfForeignKey) {
     this.partOfForeignKey = partOfForeignKey;
   }
@@ -223,6 +252,10 @@ public class LightColumn extends AbstractLightDatabaseObject implements Column {
 
   public void setPartOfUniqueIndex(final boolean partOfUniqueIndex) {
     this.partOfUniqueIndex = partOfUniqueIndex;
+  }
+
+  public void setSize(final int size) {
+    this.size = size;
   }
 
   @Override

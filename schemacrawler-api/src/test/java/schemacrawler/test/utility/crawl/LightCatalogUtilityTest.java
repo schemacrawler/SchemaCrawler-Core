@@ -33,22 +33,6 @@ public class LightCatalogUtilityTest {
   private final Schema schemaC = new SchemaReference("catalog", "C");
 
   @Test
-  public void emptyCatalogHoldsNothing() {
-    final Catalog catalog = lightCatalog();
-
-    assertThat(catalog.getTables(), is(empty()));
-    assertThat(catalog.getRoutines(), is(empty()));
-    assertThat(catalog.getSequences(), is(empty()));
-    assertThat(catalog.getSynonyms(), is(empty()));
-    assertThat(catalog.getSchemas(), is(empty()));
-    assertThat(catalog.hasTables(), is(false));
-    assertThat(catalog.hasRoutines(), is(false));
-    assertThat(catalog.hasSequences(), is(false));
-    assertThat(catalog.hasSynonyms(), is(false));
-    assertThat(catalog.hasSchemas(), is(false));
-  }
-
-  @Test
   public void addedObjectsAreReturned() {
     final Table table = new LightTable(schemaA, "customer");
     final Routine routine = new LightProcedure(schemaA, "refresh_customer");
@@ -69,27 +53,19 @@ public class LightCatalogUtilityTest {
   }
 
   @Test
-  public void tablesOnlyFormHoldsTables() {
-    final Table table = new LightTable(schemaA, "customer");
+  public void emptyCatalogHoldsNothing() {
+    final Catalog catalog = lightCatalog();
 
-    final Catalog catalog = lightCatalog(table);
-
-    assertThat(catalog.getTables(), contains(table));
-    assertThat(catalog.getSchemas(), hasSize(1));
-  }
-
-  @Test
-  public void schemasAreDistinctAndInTheOrderFirstSeen() {
-    final Table tableB = new LightTable(schemaB, "order");
-    final Table tableA = new LightTable(schemaA, "customer");
-    final Routine routineA = new LightProcedure(schemaA, "refresh_customer");
-    final Sequence sequenceC = new LightSequence(schemaC, "customer_seq");
-
-    final Catalog catalog =
-        lightCatalog(List.of(tableB, tableA), List.of(routineA), List.of(sequenceC), List.of());
-
-    assertThat(catalog.getSchemas(), contains(schemaB, schemaA, schemaC));
-    assertThat(catalog.hasSchemas(), is(true));
+    assertThat(catalog.getTables(), is(empty()));
+    assertThat(catalog.getRoutines(), is(empty()));
+    assertThat(catalog.getSequences(), is(empty()));
+    assertThat(catalog.getSynonyms(), is(empty()));
+    assertThat(catalog.getSchemas(), is(empty()));
+    assertThat(catalog.hasTables(), is(false));
+    assertThat(catalog.hasRoutines(), is(false));
+    assertThat(catalog.hasSequences(), is(false));
+    assertThat(catalog.hasSynonyms(), is(false));
+    assertThat(catalog.hasSchemas(), is(false));
   }
 
   @Test
@@ -132,6 +108,15 @@ public class LightCatalogUtilityTest {
   }
 
   @Test
+  public void methodsThatAreNotCoveredReturnEmptyValues() {
+    final Catalog catalog = lightCatalog(new LightTable(schemaA, "customer"));
+
+    assertThat(catalog.getDatabaseUsers(), is(empty()));
+    assertThat(catalog.getColumnDataTypes(), is(empty()));
+    assertThat(catalog.lookupTable(schemaA, "customer").isPresent(), is(false));
+  }
+
+  @Test
   public void routineLookupBySchemaAndName() {
     final Routine first = new LightProcedure(schemaA, "refresh", "refresh_1");
     final Routine second = new LightProcedure(schemaA, "refresh", "refresh_2");
@@ -142,6 +127,20 @@ public class LightCatalogUtilityTest {
 
     assertThat(catalog.getRoutines(schemaA, "refresh"), contains(first, second));
     assertThat(catalog.getRoutines(schemaA, "missing"), is(empty()));
+  }
+
+  @Test
+  public void schemasAreDistinctAndInTheOrderFirstSeen() {
+    final Table tableB = new LightTable(schemaB, "order");
+    final Table tableA = new LightTable(schemaA, "customer");
+    final Routine routineA = new LightProcedure(schemaA, "refresh_customer");
+    final Sequence sequenceC = new LightSequence(schemaC, "customer_seq");
+
+    final Catalog catalog =
+        lightCatalog(List.of(tableB, tableA), List.of(routineA), List.of(sequenceC), List.of());
+
+    assertThat(catalog.getSchemas(), contains(schemaB, schemaA, schemaC));
+    assertThat(catalog.hasSchemas(), is(true));
   }
 
   @Test
@@ -156,11 +155,12 @@ public class LightCatalogUtilityTest {
   }
 
   @Test
-  public void methodsThatAreNotCoveredReturnEmptyValues() {
-    final Catalog catalog = lightCatalog(new LightTable(schemaA, "customer"));
+  public void tablesOnlyFormHoldsTables() {
+    final Table table = new LightTable(schemaA, "customer");
 
-    assertThat(catalog.getDatabaseUsers(), is(empty()));
-    assertThat(catalog.getColumnDataTypes(), is(empty()));
-    assertThat(catalog.lookupTable(schemaA, "customer").isPresent(), is(false));
+    final Catalog catalog = lightCatalog(table);
+
+    assertThat(catalog.getTables(), contains(table));
+    assertThat(catalog.getSchemas(), hasSize(1));
   }
 }

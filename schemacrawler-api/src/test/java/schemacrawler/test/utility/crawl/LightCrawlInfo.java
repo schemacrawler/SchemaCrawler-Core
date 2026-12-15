@@ -127,13 +127,13 @@ public class LightCrawlInfo implements CrawlInfo {
 
   /** {@inheritDoc} */
   @Override
-  public String toString() {
+  public String toHeader(final String commentMarker) {
     return "";
   }
 
   /** {@inheritDoc} */
   @Override
-  public String toHeader(final String commentMarker) {
+  public String toString() {
     return "";
   }
 
