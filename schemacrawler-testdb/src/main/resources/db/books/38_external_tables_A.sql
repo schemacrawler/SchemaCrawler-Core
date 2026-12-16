@@ -4,7 +4,7 @@
 -- All rights reserved.
 -- SPDX-License-Identifier: EPL-2.0
 
--- Virtual table
+-- External table
 -- SQLite syntax
 CREATE VIRTUAL TABLE BookSearch USING fts5(Title, Description, content='Books', content_rowid='Id')
 ;
