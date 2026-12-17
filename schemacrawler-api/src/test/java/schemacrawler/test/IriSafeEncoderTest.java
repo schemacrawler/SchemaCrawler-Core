@@ -8,9 +8,14 @@
 
 package schemacrawler.test;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
+import java.net.URLDecoder;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import schemacrawler.utility.identity.IriSafeEncoder;
@@ -38,6 +43,57 @@ public class IriSafeEncoderTest {
     // The combining accent is kept as it is, and the two spellings stay different
     assertThat(IRI_SAFE.apply(decomposed), is(decomposed));
     assertThat(IRI_SAFE.apply(precomposed).equals(IRI_SAFE.apply(decomposed)), is(false));
+  }
+
+  @Test
+  @DisplayName("Encoding is injective: the percent sign is encoded, so no two names collide")
+  public void injective() {
+    // An encoded form of one name must not read as the literal text of another
+    assertThat(IRI_SAFE.apply("A"), is("A"));
+    assertThat(IRI_SAFE.apply("%41"), is("%2541"));
+    assertThat(IRI_SAFE.apply("a b"), is("a%20b"));
+    assertThat(IRI_SAFE.apply("a%20b"), is("a%2520b"));
+
+    final List<String> names =
+        List.of(
+            "A",
+            "a",
+            "%41",
+            "%2541",
+            "a b",
+            "a%20b",
+            "a+b",
+            "a;b",
+            "a%3Bb",
+            "a,b",
+            "ref-X",
+            "ref%2DX",
+            "",
+            "%",
+            "%%",
+            "caf\u00e9",
+            "cafe\u0301",
+            "注文",
+            "\ud83d\ude00",
+            "\uffff",
+            "\ufffd",
+            "a\tb",
+            "a\u0000b");
+    final Set<String> encodedNames = new HashSet<>();
+    for (final String name : names) {
+      final String encoded = IRI_SAFE.apply(name);
+      assertThat("Duplicate encoding for <" + name + ">", encodedNames.add(encoded), is(true));
+      // The encoded form decodes to the original; "+" is always encoded, so URLDecoder is exact
+      assertThat(URLDecoder.decode(encoded, UTF_8), is(name));
+    }
+  }
+
+  @Test
+  @DisplayName("Unpaired surrogates are the one case that is not injective")
+  public void unpairedSurrogates() {
+    // Both become the replacement character, so two such names share an IRI
+    assertThat(IRI_SAFE.apply("a\ud800b"), is(IRI_SAFE.apply("a\ufffdb")));
+    assertThat(IRI_SAFE.apply("a\ud800b"), is(IRI_SAFE.apply("a\udc00b")));
   }
 
   @Test
