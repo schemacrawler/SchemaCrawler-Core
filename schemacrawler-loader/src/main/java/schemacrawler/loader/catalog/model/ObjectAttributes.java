@@ -19,9 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import schemacrawler.schemacrawler.ModelImplementation;
 
-@ModelImplementation
 abstract class ObjectAttributes implements Serializable, Comparable<ObjectAttributes> {
 
   @Serial private static final long serialVersionUID = -6819484903391182146L;
