@@ -30,9 +30,7 @@ import schemacrawler.namedobject.NamedObjectIndexes;
 import schemacrawler.schema.NamedObjectKey;
 import schemacrawler.schema.Table;
 import schemacrawler.schema.TableReference;
-import schemacrawler.schemacrawler.ModelImplementation;
 
-@ModelImplementation
 class MutableERModel implements ERModel {
 
   @Serial private static final long serialVersionUID = -1912075263587495283L;

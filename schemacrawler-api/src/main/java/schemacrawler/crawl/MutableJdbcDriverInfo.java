@@ -17,7 +17,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import schemacrawler.schema.JdbcDriverInfo;
-import schemacrawler.schemacrawler.ModelImplementation;
 import us.fatehi.utility.jdbc.driver.JdbcDriverInformation;
 import us.fatehi.utility.jdbc.driver.JdbcDriverProperty;
 import us.fatehi.utility.property.BaseProductVersion;
@@ -27,7 +26,6 @@ import us.fatehi.utility.property.VersionNumber;
  * JDBC driver information. Created from metadata returned by a JDBC call, and other sources of
  * information.
  */
-@ModelImplementation
 final class MutableJdbcDriverInfo extends BaseProductVersion implements JdbcDriverInfo {
 
   @Serial private static final long serialVersionUID = 8030156654422512161L;
