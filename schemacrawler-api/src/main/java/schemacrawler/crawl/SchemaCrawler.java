@@ -135,7 +135,7 @@ public final class SchemaCrawler {
       taskRunner = new RetrievalTaskRunner(runId, infoLevel);
 
       crawlDatabaseInfo();
-      LOGGER.log(Level.INFO, "%n%s".formatted(catalog.getCrawlInfo().toHeader("")));
+      LOGGER.log(Level.INFO, new StringFormat("%n%s", catalog.getCrawlInfo()));
 
       crawlSchemas();
       crawlColumnDataTypes();
