@@ -18,8 +18,6 @@ final class NeuteredLinesFilter implements Predicate<String> {
           .or(matching("database product version.*"))
           .or(matching("database version.*"))
           .or(matching("driver version.*"))
-          .or(matching("-- operating system:.*"))
-          .or(matching("-- JVM system:.*"))
           .or(matching("\\s+<schemaCrawler(Version|About|Info)>.*"))
           .or(matching(".*[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}.*")) // UUID
           .or(matching("\\s+<product(Name|Version)>.*"))
