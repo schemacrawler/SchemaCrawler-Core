@@ -1,0 +1,27 @@
+Class Word,Abbreviation,Category,Example
+amount,amt,Measurement,Payment_Amount
+average,avg,Measurement,Salary_Average
+code,cd,Label,Country_Code
+count,cnt,Measurement,Employee_Count
+date,dt,Chronology,Birth_Date
+datetime,dttm,Chronology,Created_DateTime
+description,desc,Description,Product_Description
+duration,dur,Chronology,Session_Duration
+flag,flg,Label,Active_Flag
+identifier,id,Label,Customer_Identifier
+image,img,Multimedia,Product_Image
+indicator,ind,Label,Active_Indicator
+name,nm,Label,Customer_Name
+number,num,Label,Invoice_Number
+percent,pct,Measurement,Discount_Percent
+percentage,pct,Measurement,Discount_Percentage
+quantity,qty,Measurement,Order_Quantity
+rate,rt,Measurement,Interest_Rate
+ratio,rat,Measurement,Debt_Ratio
+size,sz,Measurement,File_Size
+sound,snd,Multimedia,Alert_Sound
+status,stat,Label,Order_Status
+text,txt,Description,Comment_Text
+time,tm,Chronology,Start_Time
+type,typ,Label,Account_Type
+value,val,Measurement,Measurement_Value

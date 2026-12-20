@@ -42,11 +42,13 @@ import schemacrawler.schema.TableConstraintColumn;
 import schemacrawler.schema.TableReference;
 import schemacrawler.schema.Trigger;
 import schemacrawler.schema.TypedObject;
-import us.fatehi.utility.Utility;
 import us.fatehi.utility.UtilityMarker;
+import us.fatehi.utility.database.IgnoreSystemGeneratedNames;
 
 @UtilityMarker
 public final class MetaDataUtility {
+
+  private static final Predicate<String> SYSTEM_GENERATED_NAMES = new IgnoreSystemGeneratedNames();
 
   public enum SimpleDatabaseObjectType {
     unknown,
@@ -68,27 +70,6 @@ public final class MetaDataUtility {
     trigger,
     unknown;
   }
-
-  private static final Predicate<String> SYSTEM_GENERATED_NAME_PATTERNS =
-      Utility.patternsToPredicate(
-          "INTEG_[0-9]+", // Firebird
-          "CONSTRAINT_[A-Z0-9]+", // H2
-          "SYS_(?:[FP]K|CT)_[0-9]{5}", // HSQLDB
-          "RDB\\$[A-Z]*[0-9]+", // Firebird
-          "SQL[0-9]{15}", // DB2
-          ".+_ibfk_1", // MySQL, MariaDB
-          "\\d+", // MariaDB 12.1+
-          "SYS_C.+", // Oracle
-          ".+_[pf]key", // PostgreSQL
-          ".+_not_null", // PostgreSQL
-          "(FK__[^_]+__[^_]+__[A-Z0-9]+|PK__[^_]+__[A-Z0-9]+|IDX_[^_]+_[^_]+)", // SQL Server
-          "SCHCRWLR_[A-Z0-9]{8}_[A-Z0-9]{8}", // SchemaCrawler
-          // Columns that the database engine adds or reserves, in any letter case
-          "(?i)(rowguid|msrepl_tran_version)", // SQL Server
-          "(?i)(rowid|SYS_NC.+)", // Oracle
-          "(?i)(ctid|xmin|xmax|cmin|cmax|tableoid|oid)", // PostgreSQL
-          "(?i)(_rowid_)", // SQLite, DB2
-          "(?i)(db_row_id)"); // MySQL
 
   /**
    * Gets a comma-separated list of columns for an index.
@@ -232,14 +213,10 @@ public final class MetaDataUtility {
    * @return true if the name matches any of the patterns, false otherwise
    */
   public static boolean hasSystemGeneratedName(final DatabaseObject dbObject) {
-    if (dbObject == null || isBlank(dbObject.getName())) {
+    if (dbObject == null) {
       return false;
     }
-    final String dbObjectName = dbObject.getName();
-    if (isBlank(dbObject.getName())) {
-      return false;
-    }
-    return SYSTEM_GENERATED_NAME_PATTERNS.test(dbObjectName);
+    return SYSTEM_GENERATED_NAMES.test(dbObject.getName());
   }
 
   public static String inclusionRuleString(final InclusionRule inclusionRule) {
