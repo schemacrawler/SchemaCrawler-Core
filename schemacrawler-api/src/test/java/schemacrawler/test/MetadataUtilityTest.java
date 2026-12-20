@@ -29,6 +29,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import schemacrawler.inclusionrule.ExcludeAll;
 import schemacrawler.inclusionrule.IncludeAll;
 import schemacrawler.inclusionrule.InclusionRule;
@@ -243,7 +244,7 @@ public class MetadataUtilityTest {
         continue;
       }
       final DatabaseObject dbObject = mock(DatabaseObject.class);
-      when(dbObject.getName()).thenReturn(fkExample);
+      when(dbObject.getName()).thenReturn(name);
       assertThat(
           "%s: Database object name <%s> should be system-generated".formatted(database, name),
           MetaDataUtility.hasSystemGeneratedName(dbObject),
@@ -254,6 +255,64 @@ public class MetadataUtilityTest {
   @Test
   public void systemGeneratedName_nullArg() {
     assertThat(MetaDataUtility.hasSystemGeneratedName(null), is(false));
+  }
+
+  @Test
+  public void systemGeneratedName_blankName() {
+    assertThat(hasSystemGeneratedName(""), is(false));
+    assertThat(hasSystemGeneratedName("  "), is(false));
+    assertThat(hasSystemGeneratedName(null), is(false));
+  }
+
+  @ParameterizedTest(
+      name = "[{index}] {0}: PostgreSQL not-null constraint name is system-generated")
+  @ValueSource(strings = {"2200_16386_1_not_null", "employee_businessentityid_not_null"})
+  public void systemGeneratedName_notNull(final String name) {
+    assertThat(hasSystemGeneratedName(name), is(true));
+  }
+
+  @ParameterizedTest(name = "[{index}] {0}: Engine-added column name is system-generated")
+  @ValueSource(
+      strings = {
+        "rowguid",
+        "RowGuid",
+        "ROWGUID",
+        "msrepl_tran_version",
+        "ctid",
+        "ROWID",
+        "SYS_NC00012$",
+        "xmin",
+        "tableoid",
+        "_ROWID_",
+        "DB_ROW_ID"
+      })
+  public void systemGeneratedName_engineColumns(final String name) {
+    assertThat(hasSystemGeneratedName(name), is(true));
+  }
+
+  @ParameterizedTest(name = "[{index}] {0}: User-chosen name is not system-generated")
+  @ValueSource(
+      strings = {
+        "fk_order_customer",
+        "customer_id",
+        "modified_date",
+        "not_null_reason",
+        "row_guid"
+      })
+  public void systemGeneratedName_userChosen(final String name) {
+    assertThat(hasSystemGeneratedName(name), is(false));
+  }
+
+  @ParameterizedTest(name = "[{index}] {0}: Existing generated-name patterns still apply")
+  @ValueSource(strings = {"SYS_C008753", "publishers_pkey", "PK__Publishe__3214EC071D6AAAD3"})
+  public void systemGeneratedName_existingPatterns(final String name) {
+    assertThat(hasSystemGeneratedName(name), is(true));
+  }
+
+  private static boolean hasSystemGeneratedName(final String name) {
+    final DatabaseObject dbObject = mock(DatabaseObject.class);
+    when(dbObject.getName()).thenReturn(name);
+    return MetaDataUtility.hasSystemGeneratedName(dbObject);
   }
 
   @Test

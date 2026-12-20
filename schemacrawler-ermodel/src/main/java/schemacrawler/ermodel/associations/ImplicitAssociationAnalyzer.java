@@ -9,6 +9,7 @@
 package schemacrawler.ermodel.associations;
 
 import static java.util.Objects.requireNonNull;
+import static schemacrawler.utility.MetaDataUtility.hasSystemGeneratedName;
 import static schemacrawler.utility.MetaDataUtility.isPartial;
 
 import java.util.ArrayList;
@@ -72,6 +73,10 @@ public final class ImplicitAssociationAnalyzer {
       final TableCandidateKeys candidateKeys = new TableCandidateKeys(table);
       LOGGER.log(Level.FINER, new StringFormat("Table candidate keys <%s>", candidateKeys));
       for (final KeyColumn candidateKey : candidateKeys.getCandidateKeys()) {
+        // Columns that the database engine adds or reserves are not keys that others refer to
+        if (hasSystemGeneratedName(candidateKey)) {
+          continue;
+        }
         final Set<String> fkColumnMatchKeys = new HashSet<>();
         // Look for all columns matching this table match key
         if (!candidateKey.isPartial()
@@ -127,7 +132,9 @@ public final class ImplicitAssociationAnalyzer {
     if (fkColumn == null
         || pkColumn == null
         || pkColumn.equals(fkColumn)
-        || fkColumn.isPartOfForeignKey()) {
+        || fkColumn.isPartOfForeignKey()
+        || hasSystemGeneratedName(fkColumn)
+        || hasSystemGeneratedName(pkColumn)) {
       return false;
     }
 
