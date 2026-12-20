@@ -21,11 +21,10 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
-import java.util.logging.Handler;
-import java.util.logging.LogRecord;
-import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import us.fatehi.test.utility.extensions.CaptureLogs;
+import us.fatehi.test.utility.extensions.CapturedLogs;
 import us.fatehi.utility.SQLRuntimeException;
 import us.fatehi.utility.jdbc.driver.JdbcDriverRegistry;
 import us.fatehi.utility.jdbc.serverfingerprint.DatabaseServerFingerprintBuilder;
@@ -64,7 +63,9 @@ public class ConnectionDiagnosticsTest {
   }
 
   @Test
-  public void connectionFailureUsesFingerprintAndPreservesDriverInputs() throws Exception {
+  @CaptureLogs
+  public void connectionFailureUsesFingerprintAndPreservesDriverInputs(final CapturedLogs logs)
+      throws Exception {
     final String url = "jdbc:postgresql://private-host/books?password=URL_SECRET";
     final String internalUrl = url.replace("private-host", "db.internal");
     final Properties properties = new Properties();
@@ -73,22 +74,6 @@ public class ConnectionDiagnosticsTest {
     final SQLException cause = new SQLException("DRIVER_SECRET");
     final JdbcDriverRegistry registry = mock(JdbcDriverRegistry.class);
     when(registry.createConnection(internalUrl, properties)).thenThrow(cause);
-    final List<String> messages = new ArrayList<>();
-    final Handler handler =
-        new Handler() {
-          @Override
-          public void publish(final LogRecord record) {
-            messages.add(record.getMessage());
-          }
-
-          @Override
-          public void flush() {}
-
-          @Override
-          public void close() {}
-        };
-    final Logger logger = Logger.getLogger(AbstractDatabaseConnectionSource.class.getName());
-    logger.addHandler(handler);
     try (final MockedStatic<JdbcDriverRegistry> registryAccess =
         mockStatic(JdbcDriverRegistry.class)) {
       registryAccess.when(JdbcDriverRegistry::getRegistry).thenReturn(registry);
@@ -100,6 +85,8 @@ public class ConnectionDiagnosticsTest {
       assertThat(failure.getMessage().contains("schemacrawler -T"), is(true));
       assertThat(properties.getProperty("password"), is(" PASSWORD_SECRET "));
       verify(registry).createConnection(internalUrl, properties);
+      final List<String> messages =
+          new ArrayList<>(logs.forLogger(AbstractDatabaseConnectionSource.class).messages());
       messages.add(failure.getMessage());
       final String hash =
           DatabaseServerFingerprintBuilder.builder(internalUrl).build().fingerprint();
@@ -114,8 +101,6 @@ public class ConnectionDiagnosticsTest {
           assertThat(message.contains(secret), is(false));
         }
       }
-    } finally {
-      logger.removeHandler(handler);
     }
   }
 }
