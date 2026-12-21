@@ -31,7 +31,6 @@ import schemacrawler.schema.JavaSqlTypeGroup;
 import schemacrawler.schema.KeyColumn;
 import schemacrawler.schema.NamedObject;
 import schemacrawler.schema.PartialDatabaseObject;
-import schemacrawler.schema.Privilege;
 import schemacrawler.schema.Procedure;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Sequence;
@@ -66,7 +65,6 @@ public final class MetaDataUtility {
     index,
     table_reference,
     table_constraint,
-    privilege,
     trigger,
     unknown;
   }
@@ -147,9 +145,6 @@ public final class MetaDataUtility {
     }
     if (dependantObject instanceof TableConstraint) {
       return SimpleDependantObjectType.table_constraint;
-    }
-    if (dependantObject instanceof Privilege<?>) {
-      return SimpleDependantObjectType.privilege;
     }
     if (dependantObject instanceof Trigger) {
       return SimpleDependantObjectType.trigger;

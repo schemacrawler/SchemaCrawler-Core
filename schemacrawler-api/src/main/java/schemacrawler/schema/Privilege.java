@@ -11,7 +11,14 @@ package schemacrawler.schema;
 import java.util.Collection;
 
 /** Represents a privilege of a table or column. */
-public interface Privilege<D extends DatabaseObject> extends NamedObject, DependantObject<D> {
+public interface Privilege<D extends DatabaseObject> extends NamedObject, ContainedObject<D> {
 
   Collection<Grant<D>> getGrants();
+
+  /**
+   * Gets the privilege type, which is the same as the name of the privilege.
+   *
+   * @return Privilege type
+   */
+  String getPrivilegeType();
 }

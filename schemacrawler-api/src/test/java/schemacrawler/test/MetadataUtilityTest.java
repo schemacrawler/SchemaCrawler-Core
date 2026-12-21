@@ -45,7 +45,6 @@ import schemacrawler.schema.Index;
 import schemacrawler.schema.KeyColumn;
 import schemacrawler.schema.NamedObject;
 import schemacrawler.schema.PrimaryKey;
-import schemacrawler.schema.Privilege;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Sequence;
 import schemacrawler.schema.Table;
@@ -208,7 +207,6 @@ public class MetadataUtilityTest {
             new LightIndex(table, "index"),
             new LightForeignKey("foreign_key", table, other),
             new LightPrimaryKey(column),
-            mock(Privilege.class),
             new LightTrigger(table, "trigger"));
     final List<MetaDataUtility.SimpleDependantObjectType> expectedTypes =
         List.of(
@@ -218,7 +216,6 @@ public class MetadataUtilityTest {
             MetaDataUtility.SimpleDependantObjectType.index,
             MetaDataUtility.SimpleDependantObjectType.table_reference,
             MetaDataUtility.SimpleDependantObjectType.table_constraint,
-            MetaDataUtility.SimpleDependantObjectType.privilege,
             MetaDataUtility.SimpleDependantObjectType.trigger);
 
     for (int index = 0; index < dependants.size(); index++) {

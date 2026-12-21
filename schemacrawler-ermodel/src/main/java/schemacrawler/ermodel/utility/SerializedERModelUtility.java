@@ -26,6 +26,7 @@ public final class SerializedERModelUtility {
           "us\\.fatehi\\.utility\\.property\\.[A-Z].*",
           "us\\.fatehi\\.utility\\.database\\.[A-Z].*",
           "us\\.fatehi\\.utility\\.Multimap",
+          "us\\.fatehi\\.utility\\.OptionalBoolean",
           "schemacrawler\\.(schema(crawler)?|crawl)\\.[A-Z].*",
           "schemacrawler\\.namedobject\\.[A-Z].*",
           "schemacrawler\\.ermodel\\.model\\.[A-Z].*",

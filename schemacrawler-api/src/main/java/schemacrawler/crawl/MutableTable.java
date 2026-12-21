@@ -26,6 +26,7 @@ import java.util.Optional;
 import java.util.Set;
 import schemacrawler.namedobject.BuildableDatabaseObjectIndex;
 import schemacrawler.namedobject.BuildableDependantObjectIndex;
+import schemacrawler.namedobject.BuildableNamedObjectIndex;
 import schemacrawler.namedobject.NamedObjectComparators;
 import schemacrawler.namedobject.NamedObjectIndex;
 import schemacrawler.namedobject.NamedObjectIndexes;
@@ -35,6 +36,7 @@ import schemacrawler.schema.DatabaseObject;
 import schemacrawler.schema.ForeignKey;
 import schemacrawler.schema.Index;
 import schemacrawler.schema.NamedObject;
+import schemacrawler.schema.NamedObjectKey;
 import schemacrawler.schema.Privilege;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Table;
@@ -64,7 +66,7 @@ sealed class MutableTable extends AbstractDatabaseObject implements Table permit
   private final BuildableDependantObjectIndex<MutableForeignKey, Table> foreignKeys;
   private final BuildableDependantObjectIndex<MutableColumn, Table> hiddenColumns;
   private final BuildableDependantObjectIndex<MutableIndex, Table> indexes;
-  private final BuildableDependantObjectIndex<MutablePrivilege<Table>, Table> privileges;
+  private final BuildableNamedObjectIndex<MutablePrivilege<Table>> privileges;
   private final BuildableDependantObjectIndex<MutableTrigger, Table> triggers;
   private final BuildableDatabaseObjectIndex<DatabaseObject> usedByObjects;
   private MutablePrimaryKey primaryKey;
@@ -82,7 +84,7 @@ sealed class MutableTable extends AbstractDatabaseObject implements Table permit
     foreignKeys = NamedObjectIndexes.newBuildableDependantObjectIndex();
     hiddenColumns = NamedObjectIndexes.newBuildableDependantObjectIndex();
     indexes = NamedObjectIndexes.newBuildableDependantObjectIndex();
-    privileges = NamedObjectIndexes.newBuildableDependantObjectIndex();
+    privileges = NamedObjectIndexes.newBuildableNamedObjectIndex();
     triggers = NamedObjectIndexes.newBuildableDependantObjectIndex();
     usedByObjects = NamedObjectIndexes.newBuildableDatabaseObjectIndex();
 
@@ -298,7 +300,10 @@ sealed class MutableTable extends AbstractDatabaseObject implements Table permit
   /** {@inheritDoc} */
   @Override
   public Optional<MutablePrivilege<Table>> lookupPrivilege(final String name) {
-    return privileges.lookup(this, name);
+    if (isBlank(name)) {
+      return Optional.empty();
+    }
+    return privileges.lookup(new NamedObjectKey(name));
   }
 
   /** {@inheritDoc} */

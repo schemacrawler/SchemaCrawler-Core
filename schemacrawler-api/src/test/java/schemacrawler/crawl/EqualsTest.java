@@ -98,7 +98,7 @@ public class EqualsTest {
   public void privilege() {
 
     EqualsVerifier.forClass(MutablePrivilege.class)
-        .withIgnoredFields("key", "grants", "attributeMap")
+        .withIgnoredFields("key", "grants")
         .withNonnullFields("parent")
         .withPrefabValues(
             DatabaseObjectReference.class, new TablePointer(table1), new TablePointer(table2))

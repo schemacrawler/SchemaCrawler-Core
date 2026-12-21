@@ -9,6 +9,7 @@
 package schemacrawler.crawl;
 
 import static java.util.Comparator.naturalOrder;
+import static java.util.Objects.requireNonNull;
 import static us.fatehi.utility.Utility.isBlank;
 import static us.fatehi.utility.Utility.trimToEmpty;
 
@@ -20,25 +21,28 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import schemacrawler.namedobject.AbstractNamedObject;
 import schemacrawler.schema.DatabaseObject;
 import schemacrawler.schema.Grant;
 import schemacrawler.schema.Privilege;
+import us.fatehi.utility.OptionalBoolean;
 
 /** Represents a privilege of a table or column. */
-final class MutablePrivilege<D extends DatabaseObject> extends AbstractDependantObject<D>
+final class MutablePrivilege<D extends DatabaseObject> extends AbstractNamedObject
     implements Privilege<D> {
 
   final class PrivilegeGrant implements Grant<D> {
 
     @Serial private static final long serialVersionUID = 356151825191631484L;
+
     private final String grantee;
     private final String grantor;
-    private final boolean isGrantable;
+    private final OptionalBoolean grantable;
 
-    PrivilegeGrant(final String grantor, final String grantee, final boolean isGrantable) {
-      this.grantor = grantor;
-      this.grantee = grantee;
-      this.isGrantable = isGrantable;
+    PrivilegeGrant(final String grantor, final String grantee, final OptionalBoolean grantable) {
+      this.grantor = trimToEmpty(grantor);
+      this.grantee = trimToEmpty(grantee);
+      this.grantable = requireNonNull(grantable, "Grantable not provided");
     }
 
     /**
@@ -71,7 +75,19 @@ final class MutablePrivilege<D extends DatabaseObject> extends AbstractDependant
       return Objects.equals(getParent(), other.getParent())
           && Objects.equals(grantor, other.grantor)
           && Objects.equals(grantee, other.grantee)
-          && isGrantable == other.isGrantable;
+          && grantable == other.grantable;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public OptionalBoolean getGrantable() {
+      return grantable;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public D getGrantedOn() {
+      return getParent().getParent();
     }
 
     /** {@inheritDoc} */
@@ -91,21 +107,30 @@ final class MutablePrivilege<D extends DatabaseObject> extends AbstractDependant
       return MutablePrivilege.this;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    public String getPrivilegeType() {
+      return getParent().getPrivilegeType();
+    }
+
     @Override
     public int hashCode() {
-      return Objects.hash(getParent(), grantee, grantor, isGrantable);
+      return Objects.hash(getParent(), grantee, grantor, grantable);
     }
 
     /** {@inheritDoc} */
     @Override
     public boolean isGrantable() {
-      return isGrantable;
+      return grantable.toBoolean(false);
     }
 
     @Override
     public String toString() {
       return "%s --> %s%s"
-          .formatted(trimToEmpty(grantor), trimToEmpty(grantee), isGrantable ? " (grantable)" : "");
+          .formatted(
+              trimToEmpty(grantor),
+              trimToEmpty(grantee),
+              grantable == OptionalBoolean.true_value ? " (grantable)" : "");
     }
   }
 
@@ -113,17 +138,37 @@ final class MutablePrivilege<D extends DatabaseObject> extends AbstractDependant
 
   private static final Comparator<Grant<?>> GRANT_COMPARATOR =
       Comparator.comparing(
-              (Grant<?> grant) -> grant.getGrantor(),
+              (final Grant<?> grant) -> grant.getPrivilegeType(),
               Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER))
+          .thenComparing(grant -> grant.getGrantedOn())
+          .thenComparing(Grant::getGrantor, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER))
           .thenComparing(Grant::getGrantee, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER))
-          .thenComparing(grant -> grant.getParent().key())
-          .thenComparing(Grant::isGrantable);
+          .thenComparing(Grant::isGrantable)
+          .thenComparing(Grant::getGrantable);
 
+  private final DatabaseObjectReference<D> parent;
   private final Set<Grant<D>> grants;
 
   MutablePrivilege(final DatabaseObjectReference<D> parent, final String name) {
-    super(parent, name);
+    super(name);
+    this.parent = requireNonNull(parent, "Parent of privilege not provided");
     grants = ConcurrentHashMap.newKeySet();
+  }
+
+  @Override
+  public boolean equals(final Object obj) {
+    if (this == obj) {
+      return true;
+    }
+    if (!super.equals(obj) || !(obj instanceof MutablePrivilege)) {
+      return false;
+    }
+    return Objects.equals(parent, ((MutablePrivilege<?>) obj).getParent());
+  }
+
+  @Override
+  public String getFullName() {
+    return getName();
   }
 
   @Override
@@ -133,9 +178,24 @@ final class MutablePrivilege<D extends DatabaseObject> extends AbstractDependant
     return values;
   }
 
-  void addGrant(final String grantor, final String grantee, final boolean isGrantable) {
-    if ((!isBlank(grantor) || !isBlank(grantee))) {
-      grants.add(new PrivilegeGrant(grantor, grantee, isGrantable));
+  @Override
+  public D getParent() {
+    return parent.get();
+  }
+
+  @Override
+  public String getPrivilegeType() {
+    return getName();
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(super.hashCode(), parent);
+  }
+
+  void addGrant(final String grantor, final String grantee, final OptionalBoolean grantable) {
+    if (!isBlank(grantor) || !isBlank(grantee)) {
+      grants.add(new PrivilegeGrant(grantor, grantee, grantable));
     }
   }
 }
