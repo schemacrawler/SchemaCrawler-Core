@@ -32,6 +32,7 @@ import schemacrawler.schema.ResultsColumn;
 import schemacrawler.schema.ResultsColumns;
 import schemacrawler.schemacrawler.Query;
 import us.fatehi.utility.IdentifiedEnum;
+import us.fatehi.utility.OptionalBoolean;
 import us.fatehi.utility.database.AbstractDataResultSet;
 import us.fatehi.utility.string.StringFormat;
 
@@ -250,6 +251,31 @@ final class MetadataResultSet extends AbstractDataResultSet {
       }
     }
     return value;
+  }
+
+  /**
+   * Checks if the value of a column from the result set evaluates to true, false, or is unknown.
+   *
+   * @param columnName Column name to check
+   * @return True or false for recognized values, and unknown for NULL or unrecognized values
+   */
+  public OptionalBoolean getOptionalBoolean(final String columnName) {
+    if (!useColumn(columnName)) {
+      return OptionalBoolean.unknown;
+    }
+    try {
+      final Object booleanValue = results.getObject(columnName);
+      if (results.wasNull() || booleanValue == null) {
+        return OptionalBoolean.unknown;
+      }
+      return OptionalBoolean.fromBoolean(getBoolean(columnName));
+    } catch (final SQLException e) {
+      LOGGER.log(
+          Level.WARNING,
+          e,
+          new StringFormat("Could not read boolean value for column <%s>", columnName));
+      return OptionalBoolean.unknown;
+    }
   }
 
   /**

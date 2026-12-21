@@ -25,6 +25,7 @@ import schemacrawler.schemacrawler.CrawlOptions;
 import schemacrawler.schemacrawler.InformationSchemaViews;
 import schemacrawler.schemacrawler.Query;
 import schemacrawler.schemacrawler.exceptions.ExecutionRuntimeException;
+import us.fatehi.utility.OptionalBoolean;
 
 /** A retriever uses database metadata to get the extended details about the database tables. */
 final class TablePrivilegeRetriever extends AbstractRetriever {
@@ -104,7 +105,7 @@ final class TablePrivilegeRetriever extends AbstractRetriever {
       final String privilegeName = results.getString("PRIVILEGE");
       final String grantor = results.getString("GRANTOR");
       final String grantee = results.getString("GRANTEE");
-      final boolean isGrantable = results.getBoolean("IS_GRANTABLE");
+      final OptionalBoolean grantable = results.getOptionalBoolean("IS_GRANTABLE");
 
       final MutablePrivilege<?> privilege;
       if (privilegesForColumn) {
@@ -120,9 +121,7 @@ final class TablePrivilegeRetriever extends AbstractRetriever {
             privilegeOptional.orElse(
                 new MutablePrivilege<>(new TablePointer(table), privilegeName));
       }
-      privilege.withQuoting(getRetrieverConnection().getIdentifiers());
-
-      privilege.addGrant(grantor, grantee, isGrantable);
+      privilege.addGrant(grantor, grantee, grantable);
 
       if (privilegesForColumn) {
         column.addPrivilege((MutablePrivilege<Column>) privilege);

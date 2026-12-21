@@ -8,13 +8,16 @@
 
 package schemacrawler.crawl;
 
+import static us.fatehi.utility.Utility.isBlank;
+
 import java.io.Serial;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import schemacrawler.namedobject.BuildableDependantObjectIndex;
+import schemacrawler.namedobject.BuildableNamedObjectIndex;
 import schemacrawler.namedobject.NamedObjectIndexes;
 import schemacrawler.schema.Column;
+import schemacrawler.schema.NamedObjectKey;
 import schemacrawler.schema.Privilege;
 import schemacrawler.schema.Table;
 
@@ -26,8 +29,7 @@ final class MutableColumn extends AbstractColumn<Table> implements Column {
 
   @Serial private static final long serialVersionUID = 6205183471957261804L;
 
-  private final BuildableDependantObjectIndex<MutablePrivilege<Column>, Column> privileges =
-      NamedObjectIndexes.newBuildableDependantObjectIndex();
+  private final BuildableNamedObjectIndex<MutablePrivilege<Column>> privileges;
   private String defaultValue;
   private boolean isAutoIncremented;
   private boolean isGenerated;
@@ -41,6 +43,7 @@ final class MutableColumn extends AbstractColumn<Table> implements Column {
 
   MutableColumn(final Table parent, final String name) {
     super(new TablePointer(parent), name);
+    privileges = NamedObjectIndexes.newBuildableNamedObjectIndex();
   }
 
   /** {@inheritDoc} */
@@ -113,7 +116,10 @@ final class MutableColumn extends AbstractColumn<Table> implements Column {
   /** {@inheritDoc} */
   @Override
   public Optional<MutablePrivilege<Column>> lookupPrivilege(final String name) {
-    return privileges.lookup(this, name);
+    if (isBlank(name)) {
+      return Optional.empty();
+    }
+    return privileges.lookup(new NamedObjectKey(name));
   }
 
   void addPrivilege(final MutablePrivilege<Column> privilege) {
