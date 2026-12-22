@@ -107,7 +107,7 @@ public class ConceptualObjectTypeTest {
             ConceptualObjectType.check_constraint, "check constraint",
             ConceptualObjectType.foreign_key, "referential constraint",
             ConceptualObjectType.routine, "SQL-invoked routine",
-            ConceptualObjectType.procedure, "SQL-invoked procedure",
+            ConceptualObjectType.procedure, "SQL-invoked stored procedure",
             ConceptualObjectType.function, "SQL-invoked function",
             ConceptualObjectType.sequence, "sequence generator");
     final Map<ConceptualObjectType, List<String>> alternate =
