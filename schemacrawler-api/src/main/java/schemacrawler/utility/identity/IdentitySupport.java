@@ -10,6 +10,7 @@ package schemacrawler.utility.identity;
 
 import static java.util.Objects.requireNonNull;
 import static us.fatehi.utility.Utility.isBlank;
+import static us.fatehi.utility.Utility.trimToEmpty;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,17 +27,14 @@ final class IdentitySupport {
     return List.copyOf(segments);
   }
 
-  /** The segment that stands for a blank catalog name, schema name or specific name. */
-  static final String BLANK_SEGMENT = "_";
-
   /**
    * Gets the path of an object of a schema: the catalog name, the schema name and the names. A name
-   * that is blank is {@code _}, so each part keeps its position.
+   * that is blank is the empty string, so each part keeps its position.
    */
   static List<String> path(final SchemaId schema, final String... names) {
     final List<String> path = new ArrayList<>(schema.path());
     for (final String name : names) {
-      path.add(isBlank(name) ? BLANK_SEGMENT : name);
+      path.add(trimToEmpty(name));
     }
     return List.copyOf(path);
   }

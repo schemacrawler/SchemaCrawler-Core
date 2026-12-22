@@ -18,9 +18,12 @@ import static schemacrawler.test.utility.DatabaseTestUtility.schemaCrawlerOption
 
 import java.net.URI;
 import java.sql.Connection;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -38,6 +41,7 @@ import schemacrawler.schema.TableConstraint;
 import schemacrawler.schema.TableConstraintColumn;
 import schemacrawler.schema.Trigger;
 import schemacrawler.test.utility.WithTestDatabase;
+import schemacrawler.utility.identity.KeyId;
 import schemacrawler.utility.identity.ObjectId;
 import schemacrawler.utility.identity.ObjectIds;
 
@@ -127,6 +131,95 @@ public class ObjectIdsCatalogTest {
   public void schemaIdentifiers() {
     for (final Schema schema : catalog.getSchemas()) {
       assertThat(ObjectIds.of(schema).isPresent(), is(true));
+    }
+  }
+
+  @Test
+  @DisplayName("Every identifier follows the grammar of the dbcatalog URN specification")
+  public void identifiersFollowTheGrammar() {
+    final String name = "(?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2})+";
+    final String optional = "(?:_|" + name + ")";
+    final String schemaPath = optional + "/" + optional;
+    final String keyTypes =
+        "primary_key|unique_key|foreign_key|check_constraint|table_constraint|index";
+    final Pattern grammar =
+        Pattern.compile(
+            "urn:dbcatalog:v1:_:(?:"
+                + "schema:"
+                + optional
+                + "/"
+                + optional
+                + "|(?:table|sequence|synonym):"
+                + schemaPath
+                + "/"
+                + name
+                + "|(?:procedure|function|routine):"
+                + schemaPath
+                + "/"
+                + name
+                + "/"
+                + optional
+                + "|(?:column|trigger|"
+                + keyTypes
+                + "):"
+                + schemaPath
+                + "/"
+                + name
+                + "/"
+                + name
+                + "|(?:"
+                + keyTypes
+                + "):key_column:"
+                + schemaPath
+                + "/"
+                + name
+                + "/"
+                + name
+                + "/"
+                + name
+                + ")");
+
+    final List<ObjectId> ids = new ArrayList<>();
+    for (final Schema schema : catalog.getSchemas()) {
+      ObjectIds.of(schema).ifPresent(ids::add);
+    }
+    final List<DatabaseObject> objects = new ArrayList<>();
+    objects.addAll(catalog.getRoutines());
+    objects.addAll(catalog.getSequences());
+    objects.addAll(catalog.getSynonyms());
+    for (final Table table : catalog.getTables()) {
+      objects.add(table);
+      objects.addAll(table.getColumns());
+      objects.addAll(table.getTableConstraints());
+      objects.addAll(table.getForeignKeys());
+      objects.addAll(table.getIndexes());
+      objects.addAll(table.getTriggers());
+    }
+    for (final DatabaseObject object : objects) {
+      final Optional<ObjectId> id = ObjectIds.of(object);
+      id.ifPresent(ids::add);
+      if (id.isPresent() && id.get() instanceof final KeyId keyId) {
+        final List<String> columnNames = new ArrayList<>();
+        if (object instanceof final TableConstraint constraint) {
+          constraint.getConstrainedColumns().forEach(column -> columnNames.add(column.getName()));
+        } else if (object instanceof final Index index) {
+          index.getColumns().forEach(column -> columnNames.add(column.getName()));
+        } else if (object instanceof final ForeignKey foreignKey) {
+          foreignKey
+              .getColumnReferences()
+              .forEach(reference -> columnNames.add(reference.getForeignKeyColumn().getName()));
+        }
+        for (final String columnName : columnNames) {
+          ObjectIds.keyColumn(keyId, columnName).ifPresent(ids::add);
+        }
+      }
+    }
+
+    assertThat(ids.size() > 0, is(true));
+    for (final ObjectId id : ids) {
+      final String uri = id.toUri().toString();
+      assertThat("Not a valid identifier: " + uri, grammar.matcher(uri).matches(), is(true));
+      assertThat(id.toUri().toASCIIString(), is(uri));
     }
   }
 

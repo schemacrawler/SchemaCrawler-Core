@@ -17,10 +17,11 @@ import schemacrawler.schema.ConceptualObjectType;
 
 /**
  * Durable identifier of a database object. An identifier holds only the constituent names of the
- * object, and converts to a {@code urn:schemacrawler:<type>:<path>} URI when asked. It depends on
- * nothing but the JDK and the object types of Core, so it can be adapted to the IRI type of any
- * library. Identifiers are local to the catalog described, and do not say which database an object
- * belongs to.
+ * object, and converts to a {@code urn:dbcatalog:v1:_:<type>:<path>} URI when asked, as the {@code
+ * dbcatalog} URN specification defines. It depends on nothing but the JDK and the object types of
+ * Core, so it can be adapted to the IRI type of any library. The scope is the placeholder, so
+ * identifiers are local to the description that contains them, and do not say which database an
+ * object belongs to.
  */
 public sealed interface ObjectId extends Serializable
     permits SchemaId,
@@ -36,16 +37,26 @@ public sealed interface ObjectId extends Serializable
   /** The marker of a key column identifier, which follows the type of its key. */
   String KEY_COLUMN = "key_column";
 
+  /** The segment that stands for a catalog name, schema name or specific name that is blank. */
+  String PLACEHOLDER = "_";
+
   /** The namespace identifier of every identifier. */
-  String NAMESPACE = "schemacrawler";
+  String NAMESPACE = "dbcatalog";
+
+  /** The scope of every identifier, which is the placeholder for an unavailable scope. */
+  String SCOPE = PLACEHOLDER;
+
+  /** The version of the {@code dbcatalog} syntax. */
+  String VERSION = "v1";
 
   /** The URI scheme of every identifier. */
   String SCHEME = "urn";
 
   /**
    * Gets the raw, unencoded path segments of the identifier: the schema path, then the names of the
-   * object and of its ancestors below the schema. A routine's specific name is the last segment
-   * when it is not blank and differs from the name.
+   * object and of its ancestors below the schema. A catalog name, a schema name or a routine's
+   * specific name that is blank is the empty string, which {@code toUri()} writes as the
+   * placeholder {@code _}.
    *
    * @return Path segments, never empty
    */
@@ -59,12 +70,16 @@ public sealed interface ObjectId extends Serializable
    */
   default URI toUri() {
     final NameEncoder encoder = new SegmentEncoder();
-    final String path = segments().stream().map(encoder).collect(Collectors.joining("/"));
+    final String path =
+        segments().stream()
+            .map(segment -> segment.isEmpty() ? PLACEHOLDER : encoder.apply(segment))
+            .collect(Collectors.joining("/"));
     final String type =
         this instanceof final KeyColumnId keyColumn
             ? keyColumn.key().type().name() + ":" + KEY_COLUMN
             : type().name();
-    final String uri = SCHEME + ":" + NAMESPACE + ":" + type + ":" + path;
+    final String uri =
+        SCHEME + ":" + NAMESPACE + ":" + VERSION + ":" + SCOPE + ":" + type + ":" + path;
     try {
       return new URI(uri);
     } catch (final URISyntaxException e) {

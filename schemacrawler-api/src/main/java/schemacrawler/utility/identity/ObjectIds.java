@@ -26,8 +26,8 @@ import us.fatehi.utility.UtilityMarker;
 
 /**
  * Creates identifiers from SchemaCrawler's metadata objects. An identifier is not created for a
- * null object, for an object of a kind that has no identifier, or for an object with no name, and
- * nothing is logged in these cases.
+ * null object, for an object of a kind that has no identifier, for an object with no name (except a
+ * schema), or for a name that is not well-formed Unicode, and nothing is logged in these cases.
  */
 @UtilityMarker
 public final class ObjectIds {
@@ -43,7 +43,7 @@ public final class ObjectIds {
     if (key == null || isBlank(columnName)) {
       return Optional.empty();
     }
-    return Optional.of(new KeyColumnId(key, columnName));
+    return wellFormed(new KeyColumnId(key, columnName));
   }
 
   /**
@@ -58,7 +58,7 @@ public final class ObjectIds {
       return Optional.empty();
     }
     if (databaseObject instanceof final DependantObject<?> dependantObject) {
-      return ofDependant(dependantObject);
+      return ofDependant(dependantObject).flatMap(ObjectIds::wellFormed);
     }
 
     final SchemaId schemaId = schemaIdOf(databaseObject.getSchema());
@@ -67,27 +67,29 @@ public final class ObjectIds {
     if (objectType.isEmpty()) {
       return Optional.empty();
     }
-    return switch (IdentifierTypes.of(objectType.get())) {
-      case table -> Optional.of(new TableId(schemaId, name));
-      case routine ->
-          Optional.of(new RoutineId(schemaId, name, ((Routine) databaseObject).getSpecificName()));
-      case sequence -> Optional.of(new SequenceId(schemaId, name));
-      case synonym -> Optional.of(new SynonymId(schemaId, name));
-      default -> Optional.empty();
-    };
+    final ConceptualObjectType type = IdentifierTypes.of(objectType.get());
+    return wellFormed(
+        switch (type) {
+          case table -> new TableId(schemaId, name);
+          case procedure, function, routine ->
+              new RoutineId(schemaId, name, ((Routine) databaseObject).getSpecificName(), type);
+          case sequence -> new SequenceId(schemaId, name);
+          case synonym -> new SynonymId(schemaId, name);
+          default -> null;
+        });
   }
 
   /**
    * Creates the identifier of a schema.
    *
    * @param schema Schema, may be null
-   * @return Identifier, or empty if the schema has no name
+   * @return Identifier, or empty if the schema is null. A schema with no name has an identifier
    */
   public static Optional<SchemaId> of(final Schema schema) {
-    if (schema == null || isBlank(schema.getName())) {
+    if (schema == null) {
       return Optional.empty();
     }
-    return Optional.of(new SchemaId(schema.getCatalogName(), schema.getName()));
+    return wellFormed(new SchemaId(schema.getCatalogName(), schema.getName()));
   }
 
   /** Creates the identifier of a foreign key, with its columns in key sequence order. */
@@ -144,6 +146,14 @@ public final class ObjectIds {
       return SchemaId.NO_SCHEMA;
     }
     return new SchemaId(schema.getCatalogName(), schema.getName());
+  }
+
+  /** Gives the identifier only if every name in its path is well-formed Unicode. */
+  private static <T extends ObjectId> Optional<T> wellFormed(final T id) {
+    if (id == null || !id.segments().stream().allMatch(SegmentEncoder::isWellFormed)) {
+      return Optional.empty();
+    }
+    return Optional.of(id);
   }
 
   private ObjectIds() {

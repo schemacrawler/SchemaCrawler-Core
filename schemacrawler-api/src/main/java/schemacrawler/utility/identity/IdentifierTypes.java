@@ -17,16 +17,18 @@ final class IdentifierTypes {
 
   /**
    * Finds the identifier type: the top concept that the object type descends from, except that an
-   * object type below {@code table_constraint} keeps its own name.
+   * object type below {@code table_constraint} or {@code routine} keeps its own name.
    *
    * @param objectType Object type, never null
-   * @return Identifier type, such as {@code table} for a view or {@code primary_key}
+   * @return Identifier type, such as {@code table} for a view, {@code primary_key} or {@code
+   *     function}
    */
   static ConceptualObjectType of(final ConceptualObjectType objectType) {
     ConceptualObjectType type = objectType;
     while (type.broader().isPresent()) {
       final ConceptualObjectType broader = type.broader().get();
-      if (broader == ConceptualObjectType.table_constraint) {
+      if (broader == ConceptualObjectType.table_constraint
+          || broader == ConceptualObjectType.routine) {
         return type;
       }
       type = broader;

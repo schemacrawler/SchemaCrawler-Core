@@ -10,6 +10,7 @@ package schemacrawler.test;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -22,50 +23,66 @@ public class SegmentEncoderTest {
   private static final SegmentEncoder ENCODER = new SegmentEncoder();
 
   @Test
-  @DisplayName("Encodes ASCII characters that are not legal in a path segment")
-  public void asciiCharacters() {
+  @DisplayName("Keeps only the unreserved characters")
+  public void unreservedCharacters() {
     assertThat(ENCODER.apply("BOOKS"), is("BOOKS"));
-    assertThat(ENCODER.apply("PUBLIC.BOOKS.order details"), is("PUBLIC.BOOKS.order%20details"));
+    assertThat(ENCODER.apply("aZ09-._~"), is("aZ09-._~"));
+    assertThat(ENCODER.apply("_id"), is("_id"));
+    assertThat(ENCODER.apply("a.b"), is("a.b"));
+    assertThat(ENCODER.apply("..."), is("..."));
+  }
+
+  @Test
+  @DisplayName("Encodes every other ASCII character in uppercase hexadecimal")
+  public void asciiCharacters() {
+    assertThat(ENCODER.apply("order details"), is("order%20details"));
+    assertThat(ENCODER.apply(" padded "), is("%20padded%20"));
     assertThat(ENCODER.apply("a/b"), is("a%2Fb"));
+    assertThat(ENCODER.apply("a:b"), is("a%3Ab"));
     assertThat(ENCODER.apply("100%?#"), is("100%25%3F%23"));
-    assertThat(ENCODER.apply("a\"b<c>d"), is("a%22b%3Cc%3Ed"));
-    assertThat(ENCODER.apply("a\\b^c`d{e|f}g[h]i"), is("a%5Cb%5Ec%60d%7Be%7Cf%7Dg%5Bh%5Di"));
+    assertThat(ENCODER.apply("ORDER$ITEMS"), is("ORDER%24ITEMS"));
+    assertThat(ENCODER.apply("PRICE@2"), is("PRICE%402"));
+    assertThat(ENCODER.apply("a+b"), is("a%2Bb"));
+    assertThat(ENCODER.apply("\"quoted\""), is("%22quoted%22"));
+    assertThat(ENCODER.apply("[x]"), is("%5Bx%5D"));
     assertThat(ENCODER.apply("a\tb\nc"), is("a%09b%0Ac"));
   }
 
   @Test
-  @DisplayName("Keeps characters that are legal in a path segment")
-  public void legalCharacters() {
-    assertThat(ENCODER.apply("ORDER$ITEMS"), is("ORDER$ITEMS"));
-    assertThat(ENCODER.apply("PRICE@2"), is("PRICE@2"));
-    assertThat(ENCODER.apply("a;b=c,d+e&f'(g)*:h-i._~!j"), is("a;b=c,d+e&f'(g)*:h-i._~!j"));
-  }
-
-  @Test
-  @DisplayName("Keeps non-ASCII letters and encodes invisible characters")
+  @DisplayName("Encodes non-ASCII characters as UTF-8 bytes")
   public void nonAsciiCharacters() {
-    assertThat(ENCODER.apply("注文"), is("注文"));
-    assertThat(ENCODER.apply("café"), is("café"));
-    assertThat(ENCODER.apply("a‮b c"), is("a%E2%80%AEb%C2%A0c"));
-    assertThat(ENCODER.apply("a b\u0085c"), is("a%E2%80%A8b%C2%85c"));
+    assertThat(ENCODER.apply("\u6CE8\u6587"), is("%E6%B3%A8%E6%96%87"));
+    assertThat(ENCODER.apply("caf\u00E9"), is("caf%C3%A9"));
+    assertThat(ENCODER.apply("a\u202Eb\u00A0c"), is("a%E2%80%AEb%C2%A0c"));
+    assertThat(ENCODER.apply("a\uE000b"), is("a%EE%80%80b"));
+    assertThat(ENCODER.apply(new String(Character.toChars(0x1F600))), is("%F0%9F%98%80"));
   }
 
   @Test
-  @DisplayName("Encodes characters that an IRI does not allow")
-  public void notAllowedInAnIri() {
-    assertThat(ENCODER.apply("ab"), is("a%EE%80%80b"));
-    assertThat(ENCODER.apply("a￾b"), is("a%EF%BF%BEb"));
-    assertThat(ENCODER.apply("a\uD800b"), is("a%EF%BF%BDb"));
-    assertThat(ENCODER.apply("a\uDC00"), is("a%EF%BF%BD"));
+  @DisplayName("Names that are encoded in full")
+  public void namesEncodedInFull() {
+    assertThat(ENCODER.apply("_"), is("%5F"));
+    assertThat(ENCODER.apply("."), is("%2E"));
+    assertThat(ENCODER.apply(".."), is("%2E%2E"));
+    assertThat(ENCODER.apply("__"), is("__"));
   }
 
   @Test
-  @DisplayName("Keeps characters outside the basic plane unless they are noncharacters")
-  public void supplementaryCharacters() {
-    final String emoji = new String(Character.toChars(0x1F600));
-    assertThat(ENCODER.apply(emoji), is(emoji));
-    final String noncharacter = new String(Character.toChars(0x1FFFE));
-    assertThat(ENCODER.apply(noncharacter), is("%F0%9F%BF%BE"));
+  @DisplayName("Does not apply Unicode normalization")
+  public void noNormalization() {
+    assertThat(ENCODER.apply("e\u0301"), is("e%CC%81"));
+    assertThat(ENCODER.apply("\u00E9"), is("%C3%A9"));
+  }
+
+  @Test
+  @DisplayName("Rejects a name that is not well-formed Unicode")
+  public void unpairedSurrogates() {
+    for (final String name : new String[] {"\uD800", "\uDC00", "a\uD800", "\uDC00b"}) {
+      assertThat(SegmentEncoder.isWellFormed(name), is(false));
+      assertThrows(IllegalArgumentException.class, () -> ENCODER.apply(name));
+    }
+    assertThat(SegmentEncoder.isWellFormed(null), is(true));
+    assertThat(SegmentEncoder.isWellFormed("a\uD83D\uDE00b"), is(true));
   }
 
   @Test
@@ -75,19 +92,17 @@ public class SegmentEncoderTest {
   }
 
   @Test
-  @DisplayName("Every encoded code point gives a valid URI")
+  @DisplayName("Every encoded code point gives an ASCII, valid URI")
   public void everyResultParses() throws URISyntaxException {
     for (int codePoint = 0; codePoint <= 0x10FFFF; codePoint++) {
       if (codePoint >= 0xD800 && codePoint <= 0xDFFF) {
         continue;
       }
       final String name = "a" + new String(Character.toChars(codePoint)) + "b";
+      final String encoded = ENCODER.apply(name);
+      assertThat(encoded.matches("[A-Za-z0-9._~%-]+"), is(true));
       // Throws if the encoder lets through anything that java.net.URI rejects
-      final URI uri = new URI("urn:schemacrawler:table:" + ENCODER.apply(name));
-      assertThat(uri.isOpaque() && uri.getRawFragment() == null, is(true));
-    }
-    for (final String name : new String[] {"\uD800", "\uDC00", "a\uD800", "\uDC00b"}) {
-      final URI uri = new URI("urn:schemacrawler:table:" + ENCODER.apply(name));
+      final URI uri = new URI("urn:dbcatalog:v1:_:table:" + encoded);
       assertThat(uri.isOpaque() && uri.getRawFragment() == null, is(true));
     }
   }

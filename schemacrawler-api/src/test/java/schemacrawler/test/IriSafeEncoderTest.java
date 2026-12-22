@@ -107,8 +107,8 @@ public class IriSafeEncoderTest {
     assertThat(IRI_SAFE.apply("\uffff"), is("%EF%BF%BF"));
     assertThat(IRI_SAFE.apply("a\ud800b"), is("a%EF%BF%BDb"));
 
-    // SegmentEncoder keeps characters that are legal in a path segment
-    assertThat(SEGMENT.apply("a;b"), is("a;b"));
-    assertThat(IRI_SAFE.apply("a;b"), is("a%3Bb"));
+    // SegmentEncoder is ASCII only, but this encoder keeps the non-ASCII characters of an IRI
+    assertThat(SEGMENT.apply("caf\u00E9"), is("caf%C3%A9"));
+    assertThat(IRI_SAFE.apply("caf\u00E9"), is("caf\u00E9"));
   }
 }
