@@ -8,24 +8,23 @@
 
 package schemacrawler.utility.identity;
 
-import static schemacrawler.utility.identity.IdentitySupport.joinParts;
+import static schemacrawler.schema.ConceptualObjectType.schema;
+import static schemacrawler.utility.identity.IdentitySupport.BLANK_SEGMENT;
 
 import java.util.List;
+import schemacrawler.schema.ConceptualObjectType;
 import us.fatehi.utility.Utility;
 
 /**
  * Identifier of a schema, made of its catalog and name. Either may be null, as some databases have
  * only catalogs and some have only schemas. Some databases have neither, and the identifier of
  * their objects holds {@link #NO_SCHEMA}. That identifier is blank, and is not the identifier of an
- * object itself, so it has no segments and no URI.
+ * object itself, so it has no segments and no URI, although it has a {@linkplain #path() path}.
  *
  * @param catalog Catalog name, may be null
  * @param name Schema name, may be null
  */
 public record SchemaId(String catalog, String name) implements ObjectId {
-
-  /** Authority of schema identifiers. */
-  public static final String AUTHORITY = "schemas";
 
   /** The schema of an object that has neither a catalog nor a schema. */
   public static final SchemaId NO_SCHEMA = new SchemaId(null, null);
@@ -40,17 +39,15 @@ public record SchemaId(String catalog, String name) implements ObjectId {
   }
 
   /**
-   * Gets the catalog and schema names joined with a dot, leaving out the one that is missing.
+   * Gets the path of the schema, which starts the path of every object in it: the catalog name and
+   * the schema name, each {@code _} when it is blank.
    *
-   * @return Joined name, empty for a blank schema
+   * @return Path segments, the catalog name then the schema name
    */
-  public String fullName() {
-    return joinParts(catalog, name);
-  }
-
-  @Override
-  public String authority() {
-    return AUTHORITY;
+  public List<String> path() {
+    return List.of(
+        Utility.isBlank(catalog) ? BLANK_SEGMENT : catalog,
+        Utility.isBlank(name) ? BLANK_SEGMENT : name);
   }
 
   @Override
@@ -58,6 +55,11 @@ public record SchemaId(String catalog, String name) implements ObjectId {
     if (isBlank()) {
       throw new IllegalStateException("A blank schema has no identifier");
     }
-    return List.of(fullName());
+    return path();
+  }
+
+  @Override
+  public ConceptualObjectType type() {
+    return IdentifierTypes.of(schema);
   }
 }

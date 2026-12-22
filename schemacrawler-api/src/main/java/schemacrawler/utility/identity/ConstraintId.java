@@ -13,31 +13,45 @@ import static schemacrawler.utility.identity.IdentitySupport.requireName;
 import static schemacrawler.utility.identity.IdentitySupport.requireParent;
 
 import java.util.List;
+import java.util.Set;
+import schemacrawler.schema.ConceptualObjectType;
 
 /**
- * Identifier of a constraint, made of the identifier of its table and its name.
+ * Identifier of a constraint, made of the identifier of its table, its name and its kind. The kind
+ * is the object type of the constraint, and gives the type of the identifier.
  *
  * @param table Identifier of the table, never null
  * @param name Name, never blank
+ * @param kind Object type of the constraint: {@code primary_key}, {@code unique_key}, {@code
+ *     check_constraint}, {@code foreign_key}, or {@code table_constraint} for any other kind
  */
-public record ConstraintId(TableId table, String name) implements KeyId {
+public record ConstraintId(TableId table, String name, ConceptualObjectType kind) implements KeyId {
 
-  /** Collection word of a constraint identifiers. */
-  public static final String COLLECTION = "constraints";
+  private static final Set<ConceptualObjectType> KINDS =
+      Set.of(
+          ConceptualObjectType.primary_key,
+          ConceptualObjectType.unique_key,
+          ConceptualObjectType.check_constraint,
+          ConceptualObjectType.foreign_key,
+          ConceptualObjectType.table_constraint);
 
-  /** Validates the table and the name. */
+  /** Validates the table, the name and the kind. */
   public ConstraintId {
     requireParent(table, "table identifier");
     requireName(name, "a constraint name");
-  }
-
-  @Override
-  public String authority() {
-    return table.authority();
+    requireParent(kind, "constraint kind");
+    if (!KINDS.contains(kind)) {
+      throw new IllegalArgumentException("<%s> is not the kind of a constraint".formatted(kind));
+    }
   }
 
   @Override
   public List<String> segments() {
-    return child(table, COLLECTION, name);
+    return child(table, name);
+  }
+
+  @Override
+  public ConceptualObjectType type() {
+    return IdentifierTypes.of(kind);
   }
 }

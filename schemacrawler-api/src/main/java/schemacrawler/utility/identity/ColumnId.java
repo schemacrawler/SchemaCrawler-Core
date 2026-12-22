@@ -8,11 +8,13 @@
 
 package schemacrawler.utility.identity;
 
+import static schemacrawler.schema.ConceptualObjectType.column;
 import static schemacrawler.utility.identity.IdentitySupport.child;
 import static schemacrawler.utility.identity.IdentitySupport.requireName;
 import static schemacrawler.utility.identity.IdentitySupport.requireParent;
 
 import java.util.List;
+import schemacrawler.schema.ConceptualObjectType;
 
 /**
  * Identifier of a column, made of the identifier of its table and its name.
@@ -22,9 +24,6 @@ import java.util.List;
  */
 public record ColumnId(TableId table, String name) implements ObjectId {
 
-  /** Collection word of a column identifiers. */
-  public static final String COLLECTION = "columns";
-
   /** Validates the table and the name. */
   public ColumnId {
     requireParent(table, "table identifier");
@@ -32,12 +31,12 @@ public record ColumnId(TableId table, String name) implements ObjectId {
   }
 
   @Override
-  public String authority() {
-    return table.authority();
+  public List<String> segments() {
+    return child(table, name);
   }
 
   @Override
-  public List<String> segments() {
-    return child(table, COLLECTION, name);
+  public ConceptualObjectType type() {
+    return IdentifierTypes.of(column);
   }
 }

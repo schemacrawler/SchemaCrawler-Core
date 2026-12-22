@@ -83,12 +83,12 @@ public class SegmentEncoderTest {
       }
       final String name = "a" + new String(Character.toChars(codePoint)) + "b";
       // Throws if the encoder lets through anything that java.net.URI rejects
-      final URI uri = new URI("catalog://tables/" + ENCODER.apply(name));
-      assertThat(uri.getRawPath().startsWith("/"), is(true));
+      final URI uri = new URI("urn:schemacrawler:table:" + ENCODER.apply(name));
+      assertThat(uri.isOpaque() && uri.getRawFragment() == null, is(true));
     }
     for (final String name : new String[] {"\uD800", "\uDC00", "a\uD800", "\uDC00b"}) {
-      final URI uri = new URI("catalog://tables/" + ENCODER.apply(name));
-      assertThat(uri.getRawPath().startsWith("/"), is(true));
+      final URI uri = new URI("urn:schemacrawler:table:" + ENCODER.apply(name));
+      assertThat(uri.isOpaque() && uri.getRawFragment() == null, is(true));
     }
   }
 }

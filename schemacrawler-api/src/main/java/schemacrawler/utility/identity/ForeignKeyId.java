@@ -9,27 +9,26 @@
 package schemacrawler.utility.identity;
 
 import static java.util.Objects.requireNonNull;
+import static schemacrawler.schema.ConceptualObjectType.foreign_key;
 import static schemacrawler.utility.identity.IdentitySupport.child;
 import static schemacrawler.utility.identity.IdentitySupport.requireName;
 import static schemacrawler.utility.identity.IdentitySupport.requireParent;
 
 import java.util.List;
+import schemacrawler.schema.ConceptualObjectType;
 
 /**
  * Identifier of a foreign key, made of the identifier of its table and its name, which
  * SchemaCrawler always provides. The identifier also holds the identifiers of the columns of the
  * foreign key table that make up the foreign key, in key sequence order. The columns are not part
- * of the URI, which is the same as that of a {@link ConstraintId} with the same name, but they let
- * the identifier be adapted to other naming schemes that are based on the columns.
+ * of the URI, but they let the identifier be adapted to other naming schemes that are based on the
+ * columns.
  *
  * @param table Identifier of the table that holds the foreign key, never null
  * @param name Name, never blank
  * @param columns Identifiers of the columns of the table, in key sequence order, never empty
  */
 public record ForeignKeyId(TableId table, String name, List<ColumnId> columns) implements KeyId {
-
-  /** Collection word of a foreign key identifiers, the same as for other constraints. */
-  public static final String COLLECTION = ConstraintId.COLLECTION;
 
   /** Validates the table, the name and the columns, and copies the columns. */
   public ForeignKeyId {
@@ -49,12 +48,12 @@ public record ForeignKeyId(TableId table, String name, List<ColumnId> columns) i
   }
 
   @Override
-  public String authority() {
-    return table.authority();
+  public List<String> segments() {
+    return child(table, name);
   }
 
   @Override
-  public List<String> segments() {
-    return child(table, COLLECTION, name);
+  public ConceptualObjectType type() {
+    return IdentifierTypes.of(foreign_key);
   }
 }

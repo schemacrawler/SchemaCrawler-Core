@@ -13,14 +13,15 @@ import static us.fatehi.utility.Utility.isBlank;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import schemacrawler.schema.Catalog;
 import schemacrawler.schema.ColumnReference;
+import schemacrawler.schema.ConceptualObjectType;
 import schemacrawler.schema.DatabaseObject;
 import schemacrawler.schema.DependantObject;
 import schemacrawler.schema.ForeignKey;
+import schemacrawler.schema.Routine;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Table;
-import schemacrawler.utility.MetaDataUtility;
+import schemacrawler.schema.TableReference;
 import us.fatehi.utility.UtilityMarker;
 
 /**
@@ -35,27 +36,14 @@ public final class ObjectIds {
    * Creates the identifier of a column of a constraint or index.
    *
    * @param key Identifier of the constraint or index, may be null
-   * @param position Position of the column in the key, counting from 1
-   * @return Identifier, or empty if there is no key or the position is below 1
+   * @param columnName Name of the column, may be null
+   * @return Identifier, or empty if there is no key or the column has no name
    */
-  public static Optional<KeyColumnId> keyColumn(final KeyId key, final int position) {
-    if (key == null || position < 1) {
+  public static Optional<KeyColumnId> keyColumn(final KeyId key, final String columnName) {
+    if (key == null || isBlank(columnName)) {
       return Optional.empty();
     }
-    return Optional.of(new KeyColumnId(key, position));
-  }
-
-  /**
-   * Creates the identifier of a catalog.
-   *
-   * @param catalog Catalog, may be null
-   * @return Identifier, or empty if the catalog has no name
-   */
-  public static Optional<CatalogId> of(final Catalog catalog) {
-    if (catalog == null || isBlank(catalog.getName())) {
-      return Optional.empty();
-    }
-    return Optional.of(new CatalogId(catalog.getName()));
+    return Optional.of(new KeyColumnId(key, columnName));
   }
 
   /**
@@ -75,9 +63,14 @@ public final class ObjectIds {
 
     final SchemaId schemaId = schemaIdOf(databaseObject.getSchema());
     final String name = databaseObject.getName();
-    return switch (MetaDataUtility.getSimpleTypeName(databaseObject)) {
-      case table, view -> Optional.of(new TableId(schemaId, name));
-      case procedure, function -> Optional.of(new RoutineId(schemaId, name));
+    final Optional<ConceptualObjectType> objectType = ConceptualObjectType.of(databaseObject);
+    if (objectType.isEmpty()) {
+      return Optional.empty();
+    }
+    return switch (IdentifierTypes.of(objectType.get())) {
+      case table -> Optional.of(new TableId(schemaId, name));
+      case routine ->
+          Optional.of(new RoutineId(schemaId, name, ((Routine) databaseObject).getSpecificName()));
       case sequence -> Optional.of(new SequenceId(schemaId, name));
       case synonym -> Optional.of(new SynonymId(schemaId, name));
       default -> Optional.empty();
@@ -109,7 +102,7 @@ public final class ObjectIds {
             .toList();
     if (columns.isEmpty()) {
       // A foreign key with no named columns can only be identified by its name
-      return Optional.<ObjectId>of(new ConstraintId(table, name));
+      return Optional.<ObjectId>of(new ConstraintId(table, name, ConceptualObjectType.foreign_key));
     }
     return Optional.<ObjectId>of(new ForeignKeyId(table, name, columns));
   }
@@ -121,13 +114,21 @@ public final class ObjectIds {
     }
     final TableId table = new TableId(schemaIdOf(parent.getSchema()), parent.getName());
     final String name = dependantObject.getName();
-    return switch (MetaDataUtility.getSimpleDependantObjectType(dependantObject)) {
+    final Optional<ConceptualObjectType> objectType = ConceptualObjectType.of(dependantObject);
+    if (objectType.isEmpty()) {
+      // An inferred table reference is identified as a constraint of an unknown kind
+      return dependantObject instanceof TableReference
+          ? Optional.of(new ConstraintId(table, name, ConceptualObjectType.table_constraint))
+          : Optional.empty();
+    }
+    return switch (objectType.get()) {
       case column -> Optional.of(new ColumnId(table, name));
-      case table_reference ->
+      case foreign_key ->
           dependantObject instanceof final ForeignKey foreignKey
               ? foreignKeyId(table, name, foreignKey)
-              : Optional.<ObjectId>of(new ConstraintId(table, name));
-      case table_constraint -> Optional.of(new ConstraintId(table, name));
+              : Optional.of(new ConstraintId(table, name, ConceptualObjectType.foreign_key));
+      case primary_key, unique_key, check_constraint, table_constraint ->
+          Optional.of(new ConstraintId(table, name, objectType.get()));
       case index -> Optional.of(new IndexId(table, name));
       case trigger -> Optional.of(new TriggerId(table, name));
       default -> Optional.empty();

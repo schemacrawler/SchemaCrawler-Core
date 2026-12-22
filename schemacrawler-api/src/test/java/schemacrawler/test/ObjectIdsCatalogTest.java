@@ -93,7 +93,7 @@ public class ObjectIdsCatalogTest {
       for (final ForeignKey foreignKey : table.getImportedForeignKeys()) {
         assertThat(
             ObjectIds.of(foreignKey).get().toUri().toString(),
-            startsWith(tableUri + "/constraints/"));
+            startsWith(tableUri.replace(":table:", ":foreign_key:") + "/"));
         checked++;
       }
     }
