@@ -11,83 +11,81 @@ package schemacrawler.utility.identity;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 /**
- * Encodes a name as one path segment of an IRI, following RFC 3987. Non-ASCII characters that an
- * IRI path segment may contain are kept as they are, and everything else that is not legal is
- * percent-encoded as UTF-8.
+ * Encodes a name as one segment of a {@code dbcatalog} URN, as section 5 of the specification says.
+ * The characters {@code A-Z a-z 0-9 - . _ ~} are kept, and every other byte of the UTF-8 form of
+ * the name is written as {@code %} and two uppercase hexadecimal digits, so the result is ASCII.
+ * The names {@code _}, {@code .} and {@code ..} are written in full, since an unencoded underscore
+ * is the placeholder.
  */
 public final class SegmentEncoder implements NameEncoder {
 
-  private static final String ASCII_ALLOWED = "-._~!$&'()*+,;=:@";
+  /**
+   * Checks that a name is well-formed Unicode, so that it has an encoding. A name with an unpaired
+   * surrogate is not.
+   *
+   * @param name Name to check, may be null
+   * @return True if the name is null or well-formed
+   */
+  public static boolean isWellFormed(final String name) {
+    if (name == null) {
+      return true;
+    }
+    int index = 0;
+    while (index < name.length()) {
+      final char character = name.charAt(index);
+      if (Character.isHighSurrogate(character)) {
+        if (index + 1 >= name.length() || !Character.isLowSurrogate(name.charAt(index + 1))) {
+          return false;
+        }
+        index++;
+      } else if (Character.isLowSurrogate(character)) {
+        return false;
+      }
+      index++;
+    }
+    return true;
+  }
 
   /**
-   * Encodes a name as one path segment. The characters {@code / ? # %}, ASCII characters that are
-   * not legal in a path segment, controls, whitespace, invisible formatting characters, characters
-   * outside the RFC 3987 {@code ucschar} ranges and unpaired surrogates are percent-encoded.
+   * Encodes a name as one segment.
    *
-   * @param name Name to encode
+   * @param name Name to encode, which must be well-formed
    * @return Encoded segment, empty for null
+   * @throws IllegalArgumentException If the name has an unpaired surrogate
    */
   @Override
   public String apply(final String name) {
     if (name == null) {
       return "";
     }
+    if (!isWellFormed(name)) {
+      throw new IllegalArgumentException("The name is not well-formed Unicode");
+    }
     final StringBuilder buffer = new StringBuilder(name.length() + 16);
-    int index = 0;
-    while (index < name.length()) {
-      final int codePoint = name.codePointAt(index);
-      index += Character.charCount(codePoint);
-      if (isKept(codePoint)) {
-        buffer.appendCodePoint(codePoint);
+    for (final byte b : name.getBytes(UTF_8)) {
+      final int value = b & 0xFF;
+      if (isUnreserved(value)) {
+        buffer.append((char) value);
       } else {
-        percentEncode(buffer, codePoint);
+        buffer.append('%').append("%02X".formatted(value));
       }
     }
-    return buffer.toString();
-  }
-
-  private boolean isKept(final int codePoint) {
-    if (codePoint < 0x80) {
-      return codePoint >= 'a' && codePoint <= 'z'
-          || codePoint >= 'A' && codePoint <= 'Z'
-          || codePoint >= '0' && codePoint <= '9'
-          || ASCII_ALLOWED.indexOf(codePoint) >= 0;
-    }
-    if (!isUcschar(codePoint)) {
-      return false;
-    }
-    return switch (Character.getType(codePoint)) {
-      case Character.SPACE_SEPARATOR,
-          Character.LINE_SEPARATOR,
-          Character.PARAGRAPH_SEPARATOR,
-          Character.CONTROL,
-          Character.FORMAT ->
-          false;
-      default -> true;
+    final String encoded = buffer.toString();
+    return switch (encoded) {
+      case "_" -> "%5F";
+      case "." -> "%2E";
+      case ".." -> "%2E%2E";
+      default -> encoded;
     };
   }
 
-  /** Checks the {@code ucschar} ranges of RFC 3987. */
-  private boolean isUcschar(final int codePoint) {
-    if (codePoint >= 0xA0 && codePoint <= 0xD7FF || codePoint >= 0xF900 && codePoint <= 0xFDCF) {
-      return true;
-    }
-    if (codePoint >= 0xFDF0 && codePoint <= 0xFFEF) {
-      return true;
-    }
-    if (codePoint >= 0x10000 && codePoint <= 0xDFFFD) {
-      // Each plane ends with two noncharacters, U+xFFFE and U+xFFFF
-      return (codePoint & 0xFFFF) < 0xFFFE;
-    }
-    return codePoint >= 0xE1000 && codePoint <= 0xEFFFD && (codePoint & 0xFFFF) < 0xFFFE;
-  }
-
-  private void percentEncode(final StringBuilder buffer, final int codePoint) {
-    final int toEncode =
-        Character.isSurrogate((char) codePoint) && codePoint < 0x10000 ? 0xFFFD : codePoint;
-    final byte[] bytes = new String(Character.toChars(toEncode)).getBytes(UTF_8);
-    for (final byte b : bytes) {
-      buffer.append('%').append("%02X".formatted(b & 0xFF));
-    }
+  private boolean isUnreserved(final int value) {
+    return value >= 'a' && value <= 'z'
+        || value >= 'A' && value <= 'Z'
+        || value >= '0' && value <= '9'
+        || value == '-'
+        || value == '.'
+        || value == '_'
+        || value == '~';
   }
 }

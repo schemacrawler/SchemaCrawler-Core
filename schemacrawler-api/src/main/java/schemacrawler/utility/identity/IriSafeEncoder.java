@@ -13,9 +13,9 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 /**
  * Encodes a name for use in an IRI in the IRI-safe form of R2RML (section 7.3), which the W3C
  * Direct Mapping uses: every character outside the {@code iunreserved} production of RFC 3987 is
- * percent-encoded as UTF-8 octets. This is stricter than {@link SegmentEncoder}, which keeps
- * characters such as {@code !$&'()*+,;=:@} that are legal in a path segment. No Unicode
- * normalization is applied; names are encoded as stored.
+ * percent-encoded as UTF-8 octets. Unlike {@link SegmentEncoder}, it keeps the non-ASCII characters
+ * that an IRI allows, so its result is not always ASCII. No Unicode normalization is applied; names
+ * are encoded as stored.
  */
 public final class IriSafeEncoder implements NameEncoder {
 

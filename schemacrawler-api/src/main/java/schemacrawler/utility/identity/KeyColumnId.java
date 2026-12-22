@@ -8,37 +8,38 @@
 
 package schemacrawler.utility.identity;
 
+import static schemacrawler.utility.identity.IdentitySupport.child;
+import static schemacrawler.utility.identity.IdentitySupport.requireName;
 import static schemacrawler.utility.identity.IdentitySupport.requireParent;
 
-import java.util.ArrayList;
 import java.util.List;
+import schemacrawler.schema.ConceptualObjectType;
 
 /**
- * Identifier of a column of a constraint or index, made of the identifier of the key and the
- * position of the column in the key, counting from 1.
+ * Identifier of a column of a constraint or index, made of the identifier of the key and the name
+ * of the column. Its type is {@code key_column}, and its URI has the type of the key in front of
+ * the marker {@link ObjectId#KEY_COLUMN}, so that a constraint and an index of one name keep their
+ * key columns apart. For a foreign key the name is that of the referencing column. The position of
+ * the column in the key is not part of the identifier.
  *
  * @param key Identifier of the constraint or index, never null
- * @param position Position of the column in the key, at least 1
+ * @param name Name of the column, never blank
  */
-public record KeyColumnId(KeyId key, int position) implements ObjectId {
+public record KeyColumnId(KeyId key, String name) implements ObjectId {
 
-  /** Validates the key and the position. */
+  /** Validates the key and the name. */
   public KeyColumnId {
     requireParent(key, "key identifier");
-    if (position < 1) {
-      throw new IllegalArgumentException("Key column position <%d> is below 1".formatted(position));
-    }
-  }
-
-  @Override
-  public String authority() {
-    return key.authority();
+    requireName(name, "a key column name");
   }
 
   @Override
   public List<String> segments() {
-    final List<String> segments = new ArrayList<>(key.segments());
-    segments.add(String.valueOf(position));
-    return List.copyOf(segments);
+    return child(key, name);
+  }
+
+  @Override
+  public ConceptualObjectType type() {
+    return ConceptualObjectType.key_column;
   }
 }

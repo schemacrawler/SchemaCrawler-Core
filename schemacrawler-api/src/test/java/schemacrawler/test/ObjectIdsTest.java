@@ -14,15 +14,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import schemacrawler.schema.Catalog;
+import schemacrawler.schema.ConceptualObjectType;
 import schemacrawler.schema.DatabaseObject;
 import schemacrawler.schema.Index;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Table;
+import schemacrawler.schema.TableConstraint;
+import schemacrawler.schema.TableConstraintType;
 import schemacrawler.schema.TableType;
 import schemacrawler.schemacrawler.SchemaReference;
 import schemacrawler.test.utility.crawl.LightColumn;
@@ -36,7 +39,6 @@ import schemacrawler.test.utility.crawl.LightSequence;
 import schemacrawler.test.utility.crawl.LightSynonym;
 import schemacrawler.test.utility.crawl.LightTable;
 import schemacrawler.test.utility.crawl.LightTrigger;
-import schemacrawler.utility.identity.CatalogId;
 import schemacrawler.utility.identity.ColumnId;
 import schemacrawler.utility.identity.ConstraintId;
 import schemacrawler.utility.identity.ForeignKeyId;
@@ -53,78 +55,135 @@ import schemacrawler.utility.identity.TriggerId;
 
 public class ObjectIdsTest {
 
+  private static LightTable table(final String name) {
+    return new LightTable(new SchemaReference(null, "PUBLIC"), name);
+  }
+
+  private static TableConstraint constraint(
+      final LightTable table, final String name, final TableConstraintType type) {
+    final TableConstraint constraint = mock(TableConstraint.class);
+    when(constraint.getName()).thenReturn(name);
+    when(constraint.getParent()).thenReturn(table);
+    when(constraint.getType()).thenReturn(type);
+    return constraint;
+  }
+
   private static String uriOf(final DatabaseObject databaseObject) {
     final Optional<ObjectId> id = ObjectIds.of(databaseObject);
     assertThat("No identifier for <" + databaseObject + ">", id.isPresent(), is(true));
     return id.get().toUri().toString();
   }
 
-  private static LightTable table(final String name) {
-    return new LightTable(new SchemaReference(null, "PUBLIC"), name);
-  }
-
   @Test
-  @DisplayName("Tables and views are identified by their full name")
+  @DisplayName("Tables and views are identified by the type table, the schema path and the name")
   public void tablesAndViews() {
     final Schema schema = new SchemaReference("PUBLIC", "BOOKS");
     assertThat(
         uriOf(new LightTable(schema, "order details")),
-        is("catalog://tables/PUBLIC.BOOKS.order%20details"));
-    assertThat(uriOf(table("BOOKS")), is("catalog://tables/PUBLIC.BOOKS"));
-    assertThat(uriOf(new LightTable("BOOKS")), is("catalog://tables/BOOKS"));
+        is("urn:dbcatalog:v1:_:table:PUBLIC/BOOKS/order%20details"));
+    assertThat(uriOf(table("BOOKS")), is("urn:dbcatalog:v1:_:table:_/PUBLIC/BOOKS"));
+    assertThat(uriOf(new LightTable("BOOKS")), is("urn:dbcatalog:v1:_:table:_/_/BOOKS"));
 
     final Table view = mock(Table.class);
     when(view.getName()).thenReturn("BOOK_TITLES");
     when(view.getSchema()).thenReturn(new SchemaReference(null, "PUBLIC"));
     when(view.getTableType()).thenReturn(new TableType("view"));
-    assertThat(uriOf(view), is("catalog://tables/PUBLIC.BOOK_TITLES"));
+    assertThat(uriOf(view), is("urn:dbcatalog:v1:_:table:_/PUBLIC/BOOK_TITLES"));
   }
 
   @Test
   @DisplayName("A schema may have only a catalog or only a name")
   public void catalogOnlySchema() {
     final LightTable mysqlTable = new LightTable(new SchemaReference("db", null), "t");
-    assertThat(uriOf(mysqlTable), is("catalog://tables/db.t"));
-    assertThat(uriOf(mysqlTable.addColumn("c")), is("catalog://tables/db.t/columns/c"));
-    assertThat(new SchemaId("db", null).segments(), is(List.of("db")));
-    assertThat(new SchemaId(null, "PUBLIC").segments(), is(List.of("PUBLIC")));
+    assertThat(uriOf(mysqlTable), is("urn:dbcatalog:v1:_:table:db/_/t"));
+    assertThat(uriOf(mysqlTable.addColumn("c")), is("urn:dbcatalog:v1:_:column:db/_/t/c"));
+    assertThat(new SchemaId("db", null).segments(), is(List.of("db", "")));
+    assertThat(new SchemaId(null, "PUBLIC").segments(), is(List.of("", "PUBLIC")));
+    assertThat(
+        uriOf(new LightTable(new SchemaReference(null, "HR"), "EMP")),
+        is("urn:dbcatalog:v1:_:table:_/HR/EMP"));
+    assertThat(
+        uriOf(new LightTable(new SchemaReference("shop", null), "ORDERS")),
+        is("urn:dbcatalog:v1:_:table:shop/_/ORDERS"));
+  }
+
+  @Test
+  @DisplayName("A dot in a name stays in its segment")
+  public void dotInName() {
+    assertThat(uriOf(table("a.b")), is("urn:dbcatalog:v1:_:table:_/PUBLIC/a.b"));
   }
 
   @Test
   @DisplayName("Names that need encoding give valid URIs")
   public void encodedNames() {
-    assertThat(uriOf(table("a/b")), is("catalog://tables/PUBLIC.a%2Fb"));
+    assertThat(uriOf(table("a/b")), is("urn:dbcatalog:v1:_:table:_/PUBLIC/a%2Fb"));
+    assertThat(uriOf(table("a:b")), is("urn:dbcatalog:v1:_:table:_/PUBLIC/a%3Ab"));
     assertThat(
         uriOf(new LightTable(new SchemaReference(null, "SALES"), "Order Details/2025")),
-        is("catalog://tables/SALES.Order%20Details%2F2025"));
-    assertThat(uriOf(table("ORDER$ITEMS")), is("catalog://tables/PUBLIC.ORDER$ITEMS"));
+        is("urn:dbcatalog:v1:_:table:_/SALES/Order%20Details%2F2025"));
+    assertThat(uriOf(table("ORDER$ITEMS")), is("urn:dbcatalog:v1:_:table:_/PUBLIC/ORDER%24ITEMS"));
+    assertThat(
+        uriOf(table("BOOKS").addColumn("100%?#")),
+        is("urn:dbcatalog:v1:_:column:_/PUBLIC/BOOKS/100%25%3F%23"));
 
     final Table kanji = new LightTable(new SchemaReference(null, "SALES"), "注文");
     final ObjectId id = ObjectIds.of(kanji).get();
-    assertThat(id.toUri().toString(), is("catalog://tables/SALES.注文"));
-    assertThat(id.toUri().toASCIIString(), is("catalog://tables/SALES.%E6%B3%A8%E6%96%87"));
+    assertThat(id.toUri().toString(), is("urn:dbcatalog:v1:_:table:_/SALES/%E6%B3%A8%E6%96%87"));
+    assertThat(id.toUri().toASCIIString(), is(id.toUri().toString()));
   }
 
   @Test
-  @DisplayName("Columns, constraints, indexes and triggers are identified below their table")
+  @DisplayName("The URI of an identifier is opaque, with the scheme urn")
+  public void opaqueUri() {
+    final URI uri = ObjectIds.of(table("BOOKS")).get().toUri();
+    assertThat(uri.isOpaque(), is(true));
+    assertThat(uri.getScheme(), is("urn"));
+    assertThat(uri.getSchemeSpecificPart().startsWith("dbcatalog:v1:_:table:"), is(true));
+    assertThat(uri.getQuery(), is((String) null));
+    assertThat(uri.getFragment(), is((String) null));
+  }
+
+  @Test
+  @DisplayName("Columns, indexes and triggers are identified below their table")
   public void dependantObjects() {
     final LightTable table = table("BOOKS");
     final LightColumn column = table.addColumn("TITLE");
-    assertThat(uriOf(column), is("catalog://tables/PUBLIC.BOOKS/columns/TITLE"));
-    assertThat(uriOf(table.addColumn("A/B")), is("catalog://tables/PUBLIC.BOOKS/columns/A%2FB"));
-
+    assertThat(uriOf(column), is("urn:dbcatalog:v1:_:column:_/PUBLIC/BOOKS/TITLE"));
+    assertThat(uriOf(table.addColumn("A/B")), is("urn:dbcatalog:v1:_:column:_/PUBLIC/BOOKS/A%2FB"));
     assertThat(
         uriOf(new LightIndex(table, "IDX_TITLE")),
-        is("catalog://tables/PUBLIC.BOOKS/indexes/IDX_TITLE"));
+        is("urn:dbcatalog:v1:_:index:_/PUBLIC/BOOKS/IDX_TITLE"));
     assertThat(
         uriOf(new LightTrigger(table, "TRG_AUDIT")),
-        is("catalog://tables/PUBLIC.BOOKS/triggers/TRG_AUDIT"));
+        is("urn:dbcatalog:v1:_:trigger:_/PUBLIC/BOOKS/TRG_AUDIT"));
+  }
+
+  @Test
+  @DisplayName("Each kind of constraint keeps its own type")
+  public void constraints() {
+    final LightTable table = table("BOOKS");
+    final LightColumn column = table.addColumn("TITLE");
     assertThat(
-        uriOf(new LightPrimaryKey(column)),
-        is("catalog://tables/PUBLIC.BOOKS/constraints/PRIMARY_KEY"));
+        uriOf(new LightPrimaryKey("PK_BOOKS", column)),
+        is("urn:dbcatalog:v1:_:primary_key:_/PUBLIC/BOOKS/PK_BOOKS"));
     assertThat(
         uriOf(new LightForeignKey("FK_BOOKS_AUTHORS", table, table("AUTHORS"))),
-        is("catalog://tables/PUBLIC.BOOKS/constraints/FK_BOOKS_AUTHORS"));
+        is("urn:dbcatalog:v1:_:foreign_key:_/PUBLIC/BOOKS/FK_BOOKS_AUTHORS"));
+    assertThat(
+        uriOf(constraint(table, "UQ_BOOKS_ISBN", TableConstraintType.unique)),
+        is("urn:dbcatalog:v1:_:unique_key:_/PUBLIC/BOOKS/UQ_BOOKS_ISBN"));
+    assertThat(
+        uriOf(constraint(table, "AK_BOOKS", TableConstraintType.alternate_key)),
+        is("urn:dbcatalog:v1:_:unique_key:_/PUBLIC/BOOKS/AK_BOOKS"));
+    assertThat(
+        uriOf(constraint(table, "CK_PRICE_POSITIVE", TableConstraintType.check)),
+        is("urn:dbcatalog:v1:_:check_constraint:_/PUBLIC/BOOKS/CK_PRICE_POSITIVE"));
+    assertThat(
+        uriOf(constraint(table, "X_BOOKS", TableConstraintType.unknown)),
+        is("urn:dbcatalog:v1:_:table_constraint:_/PUBLIC/BOOKS/X_BOOKS"));
+    assertThat(
+        uriOf(constraint(table, "X_NONE", null)),
+        is("urn:dbcatalog:v1:_:table_constraint:_/PUBLIC/BOOKS/X_NONE"));
   }
 
   @Test
@@ -132,79 +191,134 @@ public class ObjectIdsTest {
   public void constraintAndIndexWithOneName() {
     final LightTable table = table("BOOKS");
     final ObjectId index = ObjectIds.of(new LightIndex(table, "BOOKS_PKEY")).get();
-    final ObjectId constraint =
-        ObjectIds.of(new LightForeignKey("BOOKS_PKEY", table, table("AUTHORS"))).get();
-    assertThat(index.toUri().toString(), is("catalog://tables/PUBLIC.BOOKS/indexes/BOOKS_PKEY"));
+    final ObjectId key =
+        ObjectIds.of(new LightPrimaryKey("BOOKS_PKEY", table.addColumn("ID"))).get();
+    assertThat(index.toUri().toString(), is("urn:dbcatalog:v1:_:index:_/PUBLIC/BOOKS/BOOKS_PKEY"));
     assertThat(
-        constraint.toUri().toString(), is("catalog://tables/PUBLIC.BOOKS/constraints/BOOKS_PKEY"));
+        key.toUri().toString(), is("urn:dbcatalog:v1:_:primary_key:_/PUBLIC/BOOKS/BOOKS_PKEY"));
   }
 
   @Test
-  @DisplayName("Routines, sequences and synonyms keep their forms")
+  @DisplayName("Routines, sequences and synonyms are identified below their schema")
   public void otherRootObjects() {
     final Schema schema = new SchemaReference("PUBLIC", "BOOKS");
     assertThat(
-        uriOf(new LightProcedure(schema, "find order")),
-        is("catalog://routines/PUBLIC.BOOKS.find%20order"));
+        uriOf(new LightProcedure(schema, "find order", "find order")),
+        is("urn:dbcatalog:v1:_:procedure:PUBLIC/BOOKS/find%20order/_"));
     assertThat(
-        uriOf(new LightFunction(schema, "total")), is("catalog://routines/PUBLIC.BOOKS.total"));
+        uriOf(new LightFunction(schema, "total", "")),
+        is("urn:dbcatalog:v1:_:function:PUBLIC/BOOKS/total/_"));
+    assertThat(
+        uriOf(new LightProcedure(new SchemaReference(), "find", null)),
+        is("urn:dbcatalog:v1:_:procedure:_/_/find/_"));
     assertThat(
         uriOf(new LightSequence(new SchemaReference(null, "PUBLIC"), "ORDER_ID_SEQ")),
-        is("catalog://sequences/PUBLIC.ORDER_ID_SEQ"));
+        is("urn:dbcatalog:v1:_:sequence:_/PUBLIC/ORDER_ID_SEQ"));
     assertThat(
         uriOf(new LightSynonym(new SchemaReference(null, "PUBLIC"), "BOOK_ALIAS")),
-        is("catalog://synonyms/PUBLIC.BOOK_ALIAS"));
+        is("urn:dbcatalog:v1:_:synonym:_/PUBLIC/BOOK_ALIAS"));
   }
 
   @Test
-  @DisplayName("Schemas and catalogs are identified by name")
-  public void schemasAndCatalogs() {
+  @DisplayName("A specific name ends the path of a routine, and tells overloads apart")
+  public void specificNames() {
+    final Schema schema = new SchemaReference(null, "PUBLIC");
+    assertThat(
+        uriOf(new LightFunction(schema, "find_order", "find_order_16423")),
+        is("urn:dbcatalog:v1:_:function:_/PUBLIC/find_order/find_order_16423"));
+
+    final String first = uriOf(new LightProcedure(schema, "find_order", "find_order_1"));
+    final String second = uriOf(new LightProcedure(schema, "find_order", "find_order_2"));
+    assertThat(first, is("urn:dbcatalog:v1:_:procedure:_/PUBLIC/find_order/find_order_1"));
+    assertThat(second, is("urn:dbcatalog:v1:_:procedure:_/PUBLIC/find_order/find_order_2"));
+
+    // A specific name equal to the name, or a blank one, is the placeholder
+    final SchemaId schemaId = new SchemaId(null, "PUBLIC");
+    assertThat(
+        new RoutineId(schemaId, "find", "find", ConceptualObjectType.procedure).toUri().toString(),
+        is("urn:dbcatalog:v1:_:procedure:_/PUBLIC/find/_"));
+    assertThat(
+        new RoutineId(schemaId, "find", "FIND", ConceptualObjectType.procedure).toUri().toString(),
+        is("urn:dbcatalog:v1:_:procedure:_/PUBLIC/find/FIND"));
+    assertThat(
+        new RoutineId(schemaId, "find", " ", ConceptualObjectType.procedure),
+        is(new RoutineId(schemaId, "find", null, ConceptualObjectType.procedure)));
+    assertThat(
+        new RoutineId(schemaId, "any", null, ConceptualObjectType.routine).toUri().toString(),
+        is("urn:dbcatalog:v1:_:routine:_/PUBLIC/any/_"));
+  }
+
+  @Test
+  @DisplayName("Schemas are identified by their path, and catalogs have no identifier")
+  public void schemas() {
     assertThat(
         ObjectIds.of(new SchemaReference(null, "PUBLIC")).get().toUri().toString(),
-        is("catalog://schemas/PUBLIC"));
+        is("urn:dbcatalog:v1:_:schema:_/PUBLIC"));
     assertThat(
         ObjectIds.of(new SchemaReference("PUBLIC", "BOOKS")).get().toUri().toString(),
-        is("catalog://schemas/PUBLIC.BOOKS"));
-    assertThat(ObjectIds.of(new SchemaReference()).isPresent(), is(false));
+        is("urn:dbcatalog:v1:_:schema:PUBLIC/BOOKS"));
+    assertThat(
+        ObjectIds.of(new SchemaReference("shop", null)).get().toUri().toString(),
+        is("urn:dbcatalog:v1:_:schema:shop/_"));
+    assertThat(
+        ObjectIds.of(new SchemaReference()).get().toUri().toString(),
+        is("urn:dbcatalog:v1:_:schema:_/_"));
     assertThat(ObjectIds.of((Schema) null).isPresent(), is(false));
-
-    final Catalog catalog = mock(Catalog.class);
-    when(catalog.getName()).thenReturn("SHOP");
-    assertThat(ObjectIds.of(catalog).get().toUri().toString(), is("catalog://catalogs/SHOP"));
-    when(catalog.getName()).thenReturn(" ");
-    assertThat(ObjectIds.of(catalog).isPresent(), is(false));
-    assertThat(ObjectIds.of((Catalog) null).isPresent(), is(false));
   }
 
   @Test
-  @DisplayName("Key columns append their position to the key")
+  @DisplayName("Key columns are named by the column, with the type of the key")
   public void keyColumns() {
     final TableId table = new TableId(new SchemaId(null, "PUBLIC"), "ORDER_LINES");
-    final ConstraintId primaryKey = new ConstraintId(table, "PK_LINES");
+    final ConstraintId primaryKey =
+        new ConstraintId(table, "PK_LINES", ConceptualObjectType.primary_key);
     assertThat(
-        ObjectIds.keyColumn(primaryKey, 1).get().toUri().toString(),
-        is("catalog://tables/PUBLIC.ORDER_LINES/constraints/PK_LINES/1"));
+        ObjectIds.keyColumn(primaryKey, "ORDER_ID").get().toUri().toString(),
+        is("urn:dbcatalog:v1:_:primary_key:key_column:_/PUBLIC/ORDER_LINES/PK_LINES/ORDER_ID"));
     assertThat(
-        ObjectIds.keyColumn(primaryKey, 2).get().toUri().toString(),
-        is("catalog://tables/PUBLIC.ORDER_LINES/constraints/PK_LINES/2"));
+        ObjectIds.keyColumn(primaryKey, "LINE_NO").get().toUri().toString(),
+        is("urn:dbcatalog:v1:_:primary_key:key_column:_/PUBLIC/ORDER_LINES/PK_LINES/LINE_NO"));
     assertThat(
-        ObjectIds.keyColumn(new IndexId(table, "IDX_TITLE"), 1).get().toUri().toString(),
-        is("catalog://tables/PUBLIC.ORDER_LINES/indexes/IDX_TITLE/1"));
-    assertThat(
-        ObjectIds.keyColumn(new ConstraintId(table, "A/1"), 1).get().toUri().toString(),
-        is("catalog://tables/PUBLIC.ORDER_LINES/constraints/A%2F1/1"));
+        ObjectIds.keyColumn(new IndexId(table, "IDX_TITLE"), "TITLE").get().toUri().toString(),
+        is("urn:dbcatalog:v1:_:index:key_column:_/PUBLIC/ORDER_LINES/IDX_TITLE/TITLE"));
 
+    final ForeignKeyId foreignKey =
+        new ForeignKeyId(table, "FK_LINES_ORDERS", List.of(new ColumnId(table, "ORDER_ID")));
+    final String prefix = "urn:dbcatalog:v1:_:foreign_key:key_column:_/PUBLIC/ORDER_LINES/";
     assertThat(
-        ObjectIds.keyColumn(
-                new ConstraintId(new TableId(new SchemaId(null, "PUBLIC"), "BOOKS"), "PK_BOOKS"), 1)
-            .get()
-            .toUri()
-            .toString(),
-        is("catalog://tables/PUBLIC.BOOKS/constraints/PK_BOOKS/1"));
+        ObjectIds.keyColumn(foreignKey, "ORDER_ID").get().toUri().toString(),
+        is(prefix + "FK_LINES_ORDERS/ORDER_ID"));
 
-    assertThat(ObjectIds.keyColumn(primaryKey, 0).isPresent(), is(false));
-    assertThat(ObjectIds.keyColumn(primaryKey, -1).isPresent(), is(false));
-    assertThat(ObjectIds.keyColumn(null, 1).isPresent(), is(false));
+    // A name cannot hide a path segment
+    final ConstraintId slashKey = new ConstraintId(table, "A/1", ConceptualObjectType.primary_key);
+    assertThat(
+        ObjectIds.keyColumn(slashKey, "B/2").get().toUri().toString(),
+        is("urn:dbcatalog:v1:_:primary_key:key_column:_/PUBLIC/ORDER_LINES/A%2F1/B%2F2"));
+
+    assertThat(ObjectIds.keyColumn(primaryKey, null).isPresent(), is(false));
+    assertThat(ObjectIds.keyColumn(primaryKey, " ").isPresent(), is(false));
+    assertThat(ObjectIds.keyColumn(null, "ID").isPresent(), is(false));
+  }
+
+  @Test
+  @DisplayName("A key column differs from the key of the same name and from a plain column")
+  public void keyColumnsOfOneName() {
+    final TableId table = new TableId(new SchemaId(null, "PUBLIC"), "BOOKS");
+    final ConstraintId key =
+        new ConstraintId(table, "BOOKS_PKEY", ConceptualObjectType.primary_key);
+    final KeyColumnId ofKey = new KeyColumnId(key, "ID");
+    final KeyColumnId ofIndex = new KeyColumnId(new IndexId(table, "BOOKS_PKEY"), "ID");
+    assertThat(
+        ofKey.toUri().toString(),
+        is("urn:dbcatalog:v1:_:primary_key:key_column:_/PUBLIC/BOOKS/BOOKS_PKEY/ID"));
+    assertThat(
+        ofIndex.toUri().toString(),
+        is("urn:dbcatalog:v1:_:index:key_column:_/PUBLIC/BOOKS/BOOKS_PKEY/ID"));
+    assertThat(ofKey.type(), is(ConceptualObjectType.key_column));
+    assertThat(ofKey.toUri().equals(ofIndex.toUri()), is(false));
+    assertThat(
+        new ColumnId(table, "ID").toUri().toString(),
+        is("urn:dbcatalog:v1:_:column:_/PUBLIC/BOOKS/ID"));
   }
 
   @Test
@@ -231,6 +345,20 @@ public class ObjectIdsTest {
   }
 
   @Test
+  @DisplayName("Names that are encoded in full, and names that are not well-formed")
+  public void specialNames() {
+    assertThat(uriOf(table("_")), is("urn:dbcatalog:v1:_:table:_/PUBLIC/%5F"));
+    assertThat(uriOf(table(".")), is("urn:dbcatalog:v1:_:table:_/PUBLIC/%2E"));
+    assertThat(uriOf(table("..")), is("urn:dbcatalog:v1:_:table:_/PUBLIC/%2E%2E"));
+    assertThat(uriOf(table("_id")), is("urn:dbcatalog:v1:_:table:_/PUBLIC/_id"));
+    assertThat(uriOf(table("a b")), is("urn:dbcatalog:v1:_:table:_/PUBLIC/a%20b"));
+
+    final DatabaseObject broken = table("a\uD800b");
+    assertThat(ObjectIds.of(broken).isPresent(), is(false));
+    assertThat(ObjectIds.of(table("BOOKS").addColumn("c\uDC00")).isPresent(), is(false));
+  }
+
+  @Test
   @DisplayName("Records hold constituent names and compare by value")
   public void recordsAreValues() {
     final TableId table = new TableId(new SchemaId("SHOP", "PUBLIC"), "BOOKS");
@@ -238,38 +366,53 @@ public class ObjectIdsTest {
     assertThat(table.schema().catalog(), is("SHOP"));
     assertThat(table.schema().name(), is("PUBLIC"));
     assertThat(table.name(), is("BOOKS"));
-    assertThat(table.authority(), is("tables"));
-    assertThat(table.segments(), is(List.of("SHOP.PUBLIC.BOOKS")));
-    assertThat(table.toUri().toString(), is("catalog://tables/SHOP.PUBLIC.BOOKS"));
+    assertThat(table.type(), is(ConceptualObjectType.table));
+    assertThat(table.segments(), is(List.of("SHOP", "PUBLIC", "BOOKS")));
+    assertThat(table.toUri().toString(), is("urn:dbcatalog:v1:_:table:SHOP/PUBLIC/BOOKS"));
 
     final ColumnId column = new ColumnId(table, "TITLE");
     assertThat(column.table(), is(table));
-    assertThat(column.segments(), is(List.of("SHOP.PUBLIC.BOOKS", "columns", "TITLE")));
-    assertThat(column.toUri().toString().startsWith(table.toUri().toString() + "/"), is(true));
-    assertThat(new TriggerId(table, "T").segments().get(1), is("triggers"));
+    assertThat(column.type(), is(ConceptualObjectType.column));
+    assertThat(column.segments(), is(List.of("SHOP", "PUBLIC", "BOOKS", "TITLE")));
+    assertThat(column.segments().subList(0, 3), is(table.segments()));
+    assertThat(new TriggerId(table, "T").type(), is(ConceptualObjectType.trigger));
+    assertThat(new SequenceId(table.schema(), "S").type(), is(ConceptualObjectType.sequence));
+    assertThat(new SynonymId(table.schema(), "S").type(), is(ConceptualObjectType.synonym));
+    assertThat(
+        new RoutineId(table.schema(), "R", null, ConceptualObjectType.function).type(),
+        is(ConceptualObjectType.function));
+    assertThat(table.schema().type(), is(ConceptualObjectType.schema));
 
     assertThat(new TableId(new SchemaId("SHOP", "PUBLIC"), "BOOKS"), is(table));
     assertThat(
         new TableId(new SchemaId("SHOP", "PUBLIC"), "BOOKS").hashCode(), is(table.hashCode()));
-    assertThat(new SchemaId("SHOP", "PUBLIC").segments(), is(List.of("SHOP.PUBLIC")));
-    assertThat(new CatalogId("SHOP").segments(), is(List.of("SHOP")));
+    assertThat(new SchemaId("SHOP", "PUBLIC").segments(), is(List.of("SHOP", "PUBLIC")));
   }
 
   @Test
-  @DisplayName("Records reject names and positions that cannot identify an object")
+  @DisplayName("Records reject names and kinds that cannot identify an object")
   public void recordsValidate() {
     final SchemaId schema = new SchemaId(null, "PUBLIC");
     assertThrows(IllegalArgumentException.class, () -> new TableId(schema, null));
     assertThrows(IllegalArgumentException.class, () -> new TableId(schema, " "));
     assertThrows(NullPointerException.class, () -> new TableId(null, "BOOKS"));
-    assertThrows(NullPointerException.class, () -> new RoutineId(null, "FIND"));
+    assertThrows(
+        NullPointerException.class,
+        () -> new RoutineId(null, "FIND", null, ConceptualObjectType.procedure));
     assertThrows(NullPointerException.class, () -> new SequenceId(null, "SEQ"));
     assertThrows(NullPointerException.class, () -> new SynonymId(null, "ALIAS"));
-    assertThrows(IllegalArgumentException.class, () -> new CatalogId(null));
     final TableId table = new TableId(schema, "BOOKS");
     assertThrows(IllegalArgumentException.class, () -> new ColumnId(table, ""));
     assertThrows(NullPointerException.class, () -> new ColumnId(null, "TITLE"));
-    assertThrows(IllegalArgumentException.class, () -> new KeyColumnId(new IndexId(table, "I"), 0));
+    assertThrows(
+        IllegalArgumentException.class, () -> new KeyColumnId(new IndexId(table, "I"), " "));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new ConstraintId(table, "C", ConceptualObjectType.index));
+    assertThrows(NullPointerException.class, () -> new ConstraintId(table, "C", null));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new RoutineId(schema, "R", null, ConceptualObjectType.table));
   }
 
   @Test
@@ -278,12 +421,18 @@ public class ObjectIdsTest {
     assertThat(SchemaId.NO_SCHEMA.isBlank(), is(true));
     assertThat(new SchemaId(" ", "").isBlank(), is(true));
     assertThat(new SchemaId("db", null).isBlank(), is(false));
-    assertThrows(IllegalStateException.class, () -> SchemaId.NO_SCHEMA.segments());
+    assertThat(SchemaId.NO_SCHEMA.path(), is(List.of("", "")));
+    assertThat(SchemaId.NO_SCHEMA.toUri().toString(), is("urn:dbcatalog:v1:_:schema:_/_"));
 
     final Table table = new LightTable(new SchemaReference(), "BOOKS");
     final ObjectId id = ObjectIds.of(table).get();
     assertThat(id, is(new TableId(SchemaId.NO_SCHEMA, "BOOKS")));
-    assertThat(id.toUri().toString(), is("catalog://tables/BOOKS"));
+    assertThat(id.toUri().toString(), is("urn:dbcatalog:v1:_:table:_/_/BOOKS"));
+
+    // A schema named underscore is written in full, so it differs from the placeholder
+    assertThat(
+        new TableId(new SchemaId(null, "_"), "BOOKS").toUri().toString(),
+        is("urn:dbcatalog:v1:_:table:_/%5F/BOOKS"));
   }
 
   @Test
@@ -300,15 +449,13 @@ public class ObjectIdsTest {
         foreignKey,
         is(new ForeignKeyId(tableId, "FK_AUTHOR", List.of(new ColumnId(tableId, "AUTHOR_ID")))));
     assertThat(
-        foreignKey.toUri().toString(), is("catalog://tables/PUBLIC.BOOKS/constraints/FK_AUTHOR"));
+        foreignKey.toUri().toString(),
+        is("urn:dbcatalog:v1:_:foreign_key:_/PUBLIC/BOOKS/FK_AUTHOR"));
 
-    // The URI is the same as for a constraint of the same name
-    assertThat(foreignKey.toUri(), is(new ConstraintId(tableId, "FK_AUTHOR").toUri()));
-
-    // A foreign key with no column references is identified as a constraint
-    assertThat(
-        ObjectIds.of(new LightForeignKey("FK_NONE", table, authors)).get(),
-        is(new ConstraintId(tableId, "FK_NONE")));
+    // A foreign key with no column references is identified as a constraint of that kind
+    final ObjectId none = ObjectIds.of(new LightForeignKey("FK_NONE", table, authors)).get();
+    assertThat(none, is(new ConstraintId(tableId, "FK_NONE", ConceptualObjectType.foreign_key)));
+    assertThat(none.type(), is(ConceptualObjectType.foreign_key));
   }
 
   @Test
@@ -325,14 +472,5 @@ public class ObjectIdsTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> new ForeignKeyId(table, "FK", List.of(new ColumnId(other, "ID"))));
-  }
-
-  @Test
-  @DisplayName("Dotted parts of an ordinary name equal the SchemaCrawler full name")
-  public void sameAsFullName() {
-    final LightTable table =
-        new LightTable(new SchemaReference("PUBLIC", "BOOKS"), "order details");
-    final ObjectId id = ObjectIds.of(table).get();
-    assertThat(id.segments().get(0), is(table.getFullName()));
   }
 }
