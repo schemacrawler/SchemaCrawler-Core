@@ -8,17 +8,26 @@
 
 package schemacrawler.utility.identity;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.requireNonNull;
 import static us.fatehi.utility.Utility.isBlank;
 import static us.fatehi.utility.Utility.trimToEmpty;
 
+import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import us.fatehi.utility.UtilityMarker;
 
 /** Helpers shared by the identifier records. */
 @UtilityMarker
 final class IdentitySupport {
+
+  private static final Pattern UUID_SCOPE =
+      Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+  private static final Pattern DOMAIN_SCOPE =
+      Pattern.compile("[a-z0-9-]+(?:\\.[a-z0-9-]+)+/((?:[A-Za-z0-9._~-]|%[0-9A-F]{2})+)");
 
   /** Appends a name to the segments of a parent identifier. */
   static List<String> child(final ObjectId parent, final String name) {
@@ -48,6 +57,34 @@ final class IdentitySupport {
 
   static <T> T requireParent(final T parent, final String description) {
     return requireNonNull(parent, "No %s provided".formatted(description));
+  }
+
+  static String requireScope(final String databaseScope) {
+    if (!isScope(databaseScope)) {
+      throw new IllegalArgumentException(
+          "Invalid scope <%s>: it must be _, a lower-case UUID, or domain/name, such as example.com/books"
+              .formatted(databaseScope));
+    }
+    return databaseScope;
+  }
+
+  private static boolean isScope(final String databaseScope) {
+    if (databaseScope == null) {
+      return false;
+    }
+    if (ObjectId.PLACEHOLDER.equals(databaseScope)
+        || UUID_SCOPE.matcher(databaseScope).matches()) {
+      return true;
+    }
+    final Matcher domainScope = DOMAIN_SCOPE.matcher(databaseScope);
+    if (!domainScope.matches()) {
+      return false;
+    }
+    // The name part has exactly one encoding, and an unencoded underscore is the
+    // placeholder
+    final String name = domainScope.group(1);
+    return !ObjectId.PLACEHOLDER.equals(name)
+        && new SegmentEncoder().apply(URLDecoder.decode(name, UTF_8)).equals(name);
   }
 
   private IdentitySupport() {
