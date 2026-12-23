@@ -17,11 +17,11 @@ import schemacrawler.schema.ConceptualObjectType;
 
 /**
  * Durable identifier of a database object. An identifier holds only the constituent names of the
- * object, and converts to a {@code urn:dbcatalog:v1:_:<type>:<path>} URI when asked, as the {@code
- * dbcatalog} URN specification defines. It depends on nothing but the JDK and the object types of
- * Core, so it can be adapted to the IRI type of any library. The scope is the placeholder, so
- * identifiers are local to the description that contains them, and do not say which database an
- * object belongs to.
+ * object, and converts to a {@code urn:dbcatalog:v1:<scope>:<type>:<path>} URI when asked, as the
+ * {@code dbcatalog} URN specification defines. It depends on nothing but the JDK and the object
+ * types of Core, so it can be adapted to the IRI type of any library. The scope is the caller's, or
+ * else the placeholder. With the placeholder, an identifier is local to the description that
+ * contains it, and does not say which database the object belongs to.
  */
 public sealed interface ObjectId extends Serializable
     permits SchemaId,
@@ -43,7 +43,7 @@ public sealed interface ObjectId extends Serializable
   /** The namespace identifier of every identifier. */
   String NAMESPACE = "dbcatalog";
 
-  /** The scope of every identifier, which is the placeholder for an unavailable scope. */
+  /** The default scope, which is the placeholder for an unavailable scope. */
   String SCOPE = PLACEHOLDER;
 
   /** The version of the {@code dbcatalog} syntax. */
@@ -51,6 +51,19 @@ public sealed interface ObjectId extends Serializable
 
   /** The URI scheme of every identifier. */
   String SCHEME = "urn";
+
+  /**
+   * Checks that a scope is valid, as the {@code dbcatalog} URN specification defines it: the
+   * placeholder {@code _}, a lower-case UUID, or {@code domain/name}, with a lower-case domain and
+   * a name encoded as a path segment is. The scope is not re-encoded.
+   *
+   * @param databaseScope Scope to check
+   * @return The scope, unchanged
+   * @throws IllegalArgumentException If the scope is not valid
+   */
+  static String requireScope(final String databaseScope) {
+    return IdentitySupport.requireScope(databaseScope);
+  }
 
   /**
    * Gets the raw, unencoded path segments of the identifier: the schema path, then the names of the
@@ -63,12 +76,25 @@ public sealed interface ObjectId extends Serializable
   List<String> segments();
 
   /**
-   * Converts the identifier to a URI. Non-ASCII characters are kept; use {@link
-   * URI#toASCIIString()} for the percent-encoded ASCII form.
+   * Converts the identifier to a URI with the placeholder scope {@link #SCOPE}. Non-ASCII
+   * characters are kept; use {@link URI#toASCIIString()} for the percent-encoded ASCII form.
    *
    * @return URI of the identifier
    */
   default URI toUri() {
+    return toUri(SCOPE);
+  }
+
+  /**
+   * Converts the identifier to a URI with a given scope, which says which database the object
+   * belongs to. The scope is not part of the identifier.
+   *
+   * @param databaseScope Scope, as {@link #requireScope(String)} accepts it
+   * @return URI of the identifier
+   * @throws IllegalArgumentException If the scope is not valid
+   */
+  default URI toUri(final String databaseScope) {
+    requireScope(databaseScope);
     final NameEncoder encoder = new SegmentEncoder();
     final String path =
         segments().stream()
@@ -79,7 +105,7 @@ public sealed interface ObjectId extends Serializable
             ? keyColumn.key().type().name() + ":" + KEY_COLUMN
             : type().name();
     final String uri =
-        SCHEME + ":" + NAMESPACE + ":" + VERSION + ":" + SCOPE + ":" + type + ":" + path;
+        SCHEME + ":" + NAMESPACE + ":" + VERSION + ":" + databaseScope + ":" + type + ":" + path;
     try {
       return new URI(uri);
     } catch (final URISyntaxException e) {

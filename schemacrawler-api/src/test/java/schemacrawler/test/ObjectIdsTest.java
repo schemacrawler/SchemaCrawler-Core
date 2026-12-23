@@ -9,6 +9,7 @@
 package schemacrawler.test;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -19,6 +20,9 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import schemacrawler.schema.ConceptualObjectType;
 import schemacrawler.schema.DatabaseObject;
 import schemacrawler.schema.Index;
@@ -72,6 +76,58 @@ public class ObjectIdsTest {
     final Optional<ObjectId> id = ObjectIds.of(databaseObject);
     assertThat("No identifier for <" + databaseObject + ">", id.isPresent(), is(true));
     return id.get().toUri().toString();
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "_",
+        "example.com/books",
+        "data.example.co.uk/My%20Books",
+        "example.com/%5F",
+        "example.com/%2E",
+        "example.com/%2E%2E",
+        "example.com/_books",
+        "0b9f4c1e-6a2d-4f7b-9c31-5e8a2d4b7f10"
+      })
+  @DisplayName("A valid scope is written into the URI as given")
+  public void givenScope(final String databaseScope) {
+    final ObjectId id = ObjectIds.of(table("BOOKS")).orElseThrow();
+
+    assertThat(
+        id.toUri(databaseScope).toString(),
+        is("urn:dbcatalog:v1:" + databaseScope + ":table:_/PUBLIC/BOOKS"));
+    assertThat(id, is(ObjectIds.of(table("BOOKS")).orElseThrow()));
+  }
+
+  @ParameterizedTest
+  @NullAndEmptySource
+  @ValueSource(
+      strings = {
+        "books",
+        "Example.com/books",
+        "example/books",
+        "example.com./books",
+        "example.com/",
+        "example.com/my books",
+        "example.com/a/b",
+        "example.com/_",
+        "example.com/.",
+        "example.com/..",
+        "example.com/%62ooks",
+        "example.com/%c3%a9",
+        "example.com/%FF",
+        "example.com/%2",
+        "0B9F4C1E-6A2D-4F7B-9C31-5E8A2D4B7F10",
+        " _"
+      })
+  @DisplayName("An invalid scope is rejected, and the error names it")
+  public void invalidScope(final String databaseScope) {
+    final ObjectId id = ObjectIds.of(table("BOOKS")).orElseThrow();
+
+    final IllegalArgumentException e =
+        assertThrows(IllegalArgumentException.class, () -> id.toUri(databaseScope));
+    assertThat(e.getMessage(), containsString("<" + databaseScope + ">"));
   }
 
   @Test
