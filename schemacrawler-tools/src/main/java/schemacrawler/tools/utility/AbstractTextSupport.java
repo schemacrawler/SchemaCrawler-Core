@@ -319,24 +319,6 @@ public abstract class AbstractTextSupport extends AbstractExecutionState {
   }
 
   /**
-   * Gets the first foreign key, in name order, that a column participates in, from the perspective
-   * of the foreign-key column.
-   *
-   * @param column Column
-   * @return Foreign key, or {@code null} when the column is not part of a foreign key
-   * @deprecated A column can be part of more than one foreign key. Use {@link
-   *     #tableReferences(Column)}.
-   */
-  @Deprecated(since = "18.1.0")
-  public TableReference tableReference(final Column column) {
-    final List<TableReference> tableReferences = tableReferences(column);
-    if (tableReferences.isEmpty()) {
-      return null;
-    }
-    return tableReferences.get(0);
-  }
-
-  /**
    * Gets the foreign keys that a column participates in, from the perspective of the foreign-key
    * column, ordered by foreign key name.
    *

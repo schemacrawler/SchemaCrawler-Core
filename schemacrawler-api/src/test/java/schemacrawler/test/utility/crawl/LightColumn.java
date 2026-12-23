@@ -8,6 +8,7 @@
 
 package schemacrawler.test.utility.crawl;
 
+import static java.util.Objects.requireNonNull;
 import static schemacrawler.test.utility.crawl.LightColumnDataTypeUtility.columnDataType;
 import static schemacrawler.test.utility.crawl.LightColumnDataTypeUtility.enumColumnDataType;
 
@@ -15,9 +16,6 @@ import java.io.Serial;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-
-import static java.util.Objects.requireNonNull;
-
 import schemacrawler.schema.Column;
 import schemacrawler.schema.ColumnDataType;
 import schemacrawler.schema.Identifiers;
@@ -123,13 +121,6 @@ public class LightColumn extends AbstractLightDatabaseObject implements Column {
   @Override
   public Collection<Privilege<Column>> getPrivileges() {
     return List.of();
-  }
-
-  @Override
-  @Deprecated(since = "18.1.0", forRemoval = true)
-  @SuppressWarnings("removal")
-  public Column getReferencedColumn() {
-    return null;
   }
 
   @Override

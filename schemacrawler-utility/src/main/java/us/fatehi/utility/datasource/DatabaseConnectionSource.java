@@ -16,12 +16,5 @@ public interface DatabaseConnectionSource extends AutoCloseable, Supplier<Connec
 
   boolean releaseConnection(Connection connection);
 
-  default void withConnectionInitializer(Consumer<Connection> connectionInitializer) {
-    setFirstConnectionInitializer(connectionInitializer);
-  }
-
-  @Deprecated(forRemoval = true)
-  default void setFirstConnectionInitializer(Consumer<Connection> connectionInitializer) {
-    throw new UnsupportedOperationException("Deprecated for removal");
-  }
+  void withConnectionInitializer(Consumer<Connection> connectionInitializer);
 }

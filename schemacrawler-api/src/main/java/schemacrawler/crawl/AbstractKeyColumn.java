@@ -99,14 +99,6 @@ abstract sealed class AbstractKeyColumn extends AbstractDependantObject<Table> i
 
   /** {@inheritDoc} */
   @Override
-  @Deprecated(since = "18.1.0", forRemoval = true)
-  @SuppressWarnings("removal")
-  public Column getReferencedColumn() {
-    return column.getReferencedColumn();
-  }
-
-  /** {@inheritDoc} */
-  @Override
   public int getSize() {
     return column.getSize();
   }
