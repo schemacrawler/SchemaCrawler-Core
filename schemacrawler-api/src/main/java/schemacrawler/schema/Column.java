@@ -29,20 +29,6 @@ public interface Column extends BaseColumn<Table> {
   Collection<Privilege<Column>> getPrivileges();
 
   /**
-   * Referenced column if this column is part of a foreign key, null otherwise. A column can be part
-   * of more than one foreign key, in which case this is the referenced column of one of them, the
-   * last one retrieved.
-   *
-   * @return Referenced column
-   * @deprecated A column can reference more than one column, by being part of more than one foreign
-   *     key. Use {@link schemacrawler.utility.MetaDataUtility#getImportedForeignKeys(Column)}, or
-   *     {@link Table#getImportedForeignKeys()} with {@link ColumnReference}, for the foreign key
-   *     column mappings.
-   */
-  @Deprecated(since = "18.1.0", forRemoval = true)
-  Column getReferencedColumn();
-
-  /**
    * Checks whether there is a default data value for the column.
    *
    * @return Whether there is a default data value

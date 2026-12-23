@@ -82,7 +82,6 @@ public class PartialsTest {
     assertThat(columnPartial.getAttributes(), is(column.getAttributes()));
 
     assertThat(columnPartial.getParent(), is(table));
-    assertThat(columnPartial.getReferencedColumn(), is(columnReferenced));
   }
 
   @Test

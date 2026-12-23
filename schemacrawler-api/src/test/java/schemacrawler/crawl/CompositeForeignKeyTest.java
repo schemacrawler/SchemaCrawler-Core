@@ -76,19 +76,6 @@ public class CompositeForeignKeyTest {
   }
 
   @Test
-  @SuppressWarnings("removal")
-  public void columnInTwoForeignKeys() {
-    final Column bookId = chapters.lookupColumn("BOOKID").orElseThrow();
-
-    assertThat(bookId.isPartOfPrimaryKey(), is(true));
-    assertThat(bookId.isPartOfForeignKey(), is(true));
-
-    // The deprecated accessor holds a single referenced column, although BOOKID is in two foreign
-    // keys. This records the current behavior, and is not a statement about what it should be.
-    assertThat(bookId.getReferencedColumn().getFullName(), is("PUBLIC.BOOKS.BOOKS.ID"));
-  }
-
-  @Test
   public void importedForeignKeysOfColumn() {
     final Column bookId = chapters.lookupColumn("BOOKID").orElseThrow();
     assertThat(

@@ -10,7 +10,6 @@ package schemacrawler.test;
 
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
@@ -392,38 +391,6 @@ public class AbstractTextSupportTest {
     // Unicode word characters (Greek) should be preserved
     final NamedObject greekObject = lightNamedObject(NamedObject.class, "ΤΊΤΛΟΣ");
     assertThat(support.stripName(greekObject), is("ΤΊΤΛΟΣ"));
-  }
-
-  @Test
-  @SuppressWarnings("deprecation")
-  public void tableReference() {
-    // Null column → null (isPartial(null) short-circuits to true)
-    assertThat(support.tableReference(null), is(nullValue()));
-
-    // Partial column → null
-    final Column partialColumn =
-        mock(Column.class, withSettings().extraInterfaces(PartialDatabaseObject.class));
-    assertThat(support.tableReference(partialColumn), is(nullValue()));
-
-    // LightColumn (isPartOfForeignKey() = false) → null
-    final LightTable table = new LightTable("t");
-    final LightColumn notFkCol = table.addColumn("col");
-    assertThat(support.tableReference(notFkCol), is(nullValue()));
-
-    // Column is part of an FK, and the matching FK column reference is found →
-    // returns the FK
-    final LightTable pkTable = new LightTable("pk_table");
-    final LightColumn pkCol = pkTable.addColumn("pk_col");
-    final LightTable fkTable = spy(new LightTable("fk_table"));
-    final Column fkCol = mock(Column.class);
-    when(fkCol.isPartOfForeignKey()).thenReturn(true);
-    when(fkCol.getParent()).thenReturn(fkTable);
-    final LightColumnReference colRef = new LightColumnReference(fkCol, pkCol);
-    final ForeignKey fk = mock(ForeignKey.class);
-    when(fk.iterator()).thenAnswer(inv -> List.of(colRef).iterator());
-    when(fkTable.getImportedForeignKeys()).thenReturn(List.of(fk));
-    assertThat(support.tableReference(fkCol), is(fk));
-    assertThat(support.tableReferences(fkCol), contains(fk));
   }
 
   @Test

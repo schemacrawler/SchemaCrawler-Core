@@ -100,13 +100,6 @@ final class LightIndexColumn extends AbstractLightDatabaseObject implements Inde
   }
 
   @Override
-  @Deprecated(since = "18.1.0", forRemoval = true)
-  @SuppressWarnings("removal")
-  public Column getReferencedColumn() {
-    return column.getReferencedColumn();
-  }
-
-  @Override
   public String getRemarks() {
     return column.getRemarks();
   }
