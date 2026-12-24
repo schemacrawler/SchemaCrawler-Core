@@ -14,20 +14,38 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import schemacrawler.schema.NamedObjectKey;
 
 /**
  * Drops a generic word: one used in the column names of a large share of tables, such as {@code
  * created}, that is never part of a table or routine name. A word in a table or routine name is
- * never generic, which protects domain words in small schemas.
+ * never generic, which protects domain words in small schemas. The same rule applies to composites,
+ * each of which is judged as a whole, whatever its words are.
  */
 final class GenericWordFilter implements UnaryOperator<Set<String>> {
 
   private final Names names;
   private final VocabularyThresholds thresholds;
 
+  private final Function<NamedItem, Set<String>> termsOf;
+
+  /** Filters single words. */
   GenericWordFilter(final Names names, final VocabularyThresholds thresholds) {
+    this(names, thresholds, NamedItem::stems);
+  }
+
+  /**
+   * Filters the terms that are read from each name.
+   *
+   * @param termsOf Terms in a name, such as its stems or its composites
+   */
+  GenericWordFilter(
+      final Names names,
+      final VocabularyThresholds thresholds,
+      final Function<NamedItem, Set<String>> termsOf) {
+    this.termsOf = requireNonNull(termsOf, "No terms provided");
     this.names = requireNonNull(names, "No names provided");
     this.thresholds = requireNonNull(thresholds, "No thresholds provided");
   }
@@ -65,7 +83,7 @@ final class GenericWordFilter implements UnaryOperator<Set<String>> {
     final Set<String> namingStems = new HashSet<>();
     for (final NamedItem item : names.items()) {
       if (item.kind() == ObjectKind.TABLE || item.kind() == ObjectKind.ROUTINE) {
-        namingStems.addAll(item.stems());
+        namingStems.addAll(termsOf.apply(item));
       }
     }
     return namingStems;
@@ -76,7 +94,7 @@ final class GenericWordFilter implements UnaryOperator<Set<String>> {
     final Map<String, Set<NamedObjectKey>> tablesByColumnStem = new HashMap<>();
     for (final NamedItem item : names.items()) {
       if (item.kind() == ObjectKind.COLUMN) {
-        for (final String stem : item.stems()) {
+        for (final String stem : termsOf.apply(item)) {
           final NamedObjectKey tableKey = item.parentKey();
           tablesByColumnStem.computeIfAbsent(stem, key -> new HashSet<>()).add(tableKey);
         }

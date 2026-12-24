@@ -20,12 +20,17 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import schemacrawler.schema.NamedObjectKey;
+import schemacrawler.vocabulary.CompositeTermDetector.Pair;
 
 /**
  * Counts the distinct top-level objects using each kept word, drops rare words, and sorts by count
  * descending and then alphabetically by stem. A word is used by a table or routine when it is in
  * the name of the table or routine, or in the name of anything it contains, such as a column or a
  * parameter. A word that is used in many columns of one table still counts once.
+ *
+ * <p>A composite of two words is counted in the same way. It is its own stem and shown word. A word
+ * of a composite that is used by no more objects than the composite is dropped, because it never
+ * occurs without the composite.
  *
  * <p>Each term shows one word for its stem: the alphabetically first word that differs from the
  * stem, which is usually the plural, or the stem itself when that is the only word written. The
@@ -54,14 +59,18 @@ final class TermRanker {
    *
    * @param names Names to read the words from
    * @param stems Stems to keep, and to rank
+   * @param composites Composites to rank along with the stems
    * @return Vocabulary of terms sorted by count descending and then by stem, without rare words,
    *     which also has the terms used by each owner. It is not trusted yet.
    */
-  Vocabulary rank(final Names names, final Set<String> stems) {
+  Vocabulary rank(final Names names, final Set<String> stems, final Set<String> composites) {
     requireNonNull(names, "No names provided");
     requireNonNull(stems, "No stems provided");
+    requireNonNull(composites, "No composites provided");
 
     final Map<String, Set<NamedObjectKey>> ownersByStem = findOwnersByStem(names, stems);
+    final Set<String> redundantStems = addCompositeOwners(names, composites, ownersByStem);
+    ownersByStem.keySet().removeAll(redundantStems);
     final Map<String, Set<String>> wordsByStem = findWordsByStem(names, stems);
 
     final List<VocabularyTerm> terms = rankTerms(ownersByStem, wordsByStem);
@@ -69,6 +78,45 @@ final class TermRanker {
         groupTermsByOwner(terms, ownersByStem);
 
     return new Vocabulary(terms, termsByOwner, false);
+  }
+
+  /**
+   * Adds the distinct owners that use each composite. A composite can have a word whose stem is not
+   * ranked, so the words of a name are paired whatever their stems are.
+   *
+   * @return Stems of the words that are used by no more owners than a composite that contains them
+   */
+  private Set<String> addCompositeOwners(
+      final Names names,
+      final Set<String> composites,
+      final Map<String, Set<NamedObjectKey>> ownersByStem) {
+    final Map<String, Set<String>> stemsByComposite = new HashMap<>();
+    for (final NamedItem item : names.items()) {
+      for (final Pair pair : CompositeTermDetector.adjacentPairs(item, item.stems())) {
+        if (composites.contains(pair.composite())) {
+          ownersByStem
+              .computeIfAbsent(pair.composite(), key -> new HashSet<>())
+              .add(item.parentKey());
+          stemsByComposite
+              .computeIfAbsent(pair.composite(), key -> new HashSet<>())
+              .addAll(List.of(pair.firstStem(), pair.secondStem()));
+        }
+      }
+    }
+
+    // The owners of a composite also own its words, so equal counts mean equal
+    // owners
+    final Set<String> redundantStems = new HashSet<>();
+    for (final Map.Entry<String, Set<String>> entry : stemsByComposite.entrySet()) {
+      final int compositeCount = ownersByStem.get(entry.getKey()).size();
+      for (final String stem : entry.getValue()) {
+        final Set<NamedObjectKey> owners = ownersByStem.get(stem);
+        if (owners != null && owners.size() == compositeCount) {
+          redundantStems.add(stem);
+        }
+      }
+    }
+    return redundantStems;
   }
 
   /**
@@ -132,7 +180,7 @@ final class TermRanker {
       final String stem = entry.getKey();
       final int objectCount = entry.getValue().size();
       if (objectCount >= thresholds.minObjectCount()) {
-        final String word = shownWord(stem, wordsByStem.get(stem));
+        final String word = shownWord(stem, wordsByStem.getOrDefault(stem, Set.of()));
         terms.add(new VocabularyTerm(word, stem, objectCount));
       }
     }

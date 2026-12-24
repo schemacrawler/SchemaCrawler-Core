@@ -11,17 +11,23 @@ package schemacrawler.vocabulary;
 import static java.util.Objects.requireNonNull;
 
 import java.util.Set;
-import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import schemacrawler.schema.Catalog;
+import us.fatehi.utility.database.IgnoreSystemWords;
 import us.fatehi.utility.string.StringFormat;
 
 /**
  * Analyzes the names of the objects in a catalog to find its {@link Vocabulary}, with no dictionary
- * and no knowledge of any language. The filters decide which words are kept. They are independent
- * of each other: each reads the names and only removes words, so the order in which they run does
- * not matter. Ranking and trust come after them, in this order:
+ * and no knowledge of any language. Composites, such as {@code business entity}, are pairs of words
+ * that almost always occur together. They are found first, among the words that pass the credit and
+ * prefix filters and are not system words, so that a word which is dropped on its own, such as
+ * {@code name} or {@code number}, can still be part of a composite. A composite is then dropped if
+ * it is generic as a whole, such as {@code modified date} in the columns of many tables.
+ *
+ * <p>The filters then decide which single words are kept. They are independent of each other: each
+ * reads the names and only removes words, so the order in which they run does not matter. Ranking
+ * and trust come after them, in this order:
  *
  * <ol>
  *   <li>Credit: keep a word only if it appears inside a name with two or more segments.
@@ -31,7 +37,8 @@ import us.fatehi.utility.string.StringFormat;
  *   <li>Ignored: drop a system word that carries no meaning, such as {@code null} or {@code
  *       rowguid}, and a class word that names the kind of value, such as {@code number} or {@code
  *       type}, or its standard abbreviation.
- *   <li>Rank: count the distinct objects using each remaining word, and drop rare words.
+ *   <li>Rank: count the distinct objects using each remaining word and composite, and drop rare
+ *       ones, and words that never occur without one of their composites.
  *   <li>Trust: trust the result only if enough words survive and they cover enough tables.
  * </ol>
  */
@@ -85,16 +92,20 @@ final class CatalogVocabularyAnalyzer {
   }
 
   private Vocabulary vocabulary() {
-    final UnaryOperator<Set<String>> stemFilters =
-        set ->
-            new CreditFilter(names)
-                .andThen(new PrefixFilter(names, thresholds))
-                .andThen(new GenericWordFilter(names, thresholds))
-                .andThen(new IgnoredWordFilter())
-                .apply(set);
-    final Set<String> stems = stemFilters.apply(names.allStems());
+    final Set<String> namedStems =
+        new CreditFilter(names)
+            .andThen(new PrefixFilter(names, thresholds))
+            .apply(names.allStems());
 
-    final Vocabulary ranked = new TermRanker(thresholds).rank(names, stems);
+    final Set<String> detected =
+        new CompositeTermDetector(names)
+            .detect(new IgnoredWordFilter(new IgnoreSystemWords()).apply(namedStems));
+    final Set<String> composites =
+        new GenericWordFilter(names, thresholds, CompositeTermDetector::composites).apply(detected);
+    final Set<String> stems =
+        new GenericWordFilter(names, thresholds).andThen(new IgnoredWordFilter()).apply(namedStems);
+
+    final Vocabulary ranked = new TermRanker(thresholds).rank(names, stems, composites);
     final int termCount = ranked.size();
     final double coverage = tableCoverage(names, ranked);
     final boolean trusted =
