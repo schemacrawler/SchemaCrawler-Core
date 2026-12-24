@@ -60,7 +60,7 @@ public class CompositeTermVocabularyTest {
   }
 
   @Test
-  public void wordsKeepTheirCounts() {
+  public void onlyWordsUsedElsewhereAreKept() {
     final TestCatalogBuilder builder = new TestCatalogBuilder();
     addRoutines(builder, "business_entity", 27);
     addRoutines(builder, "business_phone", 1);
@@ -69,7 +69,19 @@ public class CompositeTermVocabularyTest {
 
     assertThat(counts, hasEntry("business entity", 27));
     assertThat(counts, hasEntry("business", 28));
-    assertThat(counts, hasEntry("entity", 27));
+    assertThat(counts, not(hasKey("entity")));
+  }
+
+  @Test
+  public void wordsThatNeverOccurAloneAreDropped() {
+    final TestCatalogBuilder builder = new TestCatalogBuilder();
+    addRoutines(builder, "country_region", 5);
+
+    final Map<String, Integer> counts = counts(builder);
+
+    assertThat(counts, hasEntry("country region", 5));
+    assertThat(counts, not(hasKey("country")));
+    assertThat(counts, not(hasKey("region")));
   }
 
   @Test
@@ -81,6 +93,7 @@ public class CompositeTermVocabularyTest {
 
     assertThat(counts, hasEntry("business entity", 5));
     assertThat(counts, hasEntry("entity type", 5));
+    assertThat(counts, not(hasKey("entity")));
     // "type" is a class word
     assertThat(counts, not(hasKey("type")));
   }
@@ -141,7 +154,9 @@ public class CompositeTermVocabularyTest {
             .map(VocabularyTerm::word)
             .toList();
 
-    assertThat(terms, hasItems("business entity", "business", "entity"));
+    assertThat(terms, hasItems("business entity", "address"));
+    assertThat(terms, not(hasItems("business")));
+    assertThat(terms, not(hasItems("entity")));
     assertThat(terms.indexOf("business entity"), lessThan(terms.indexOf("address")));
   }
 }

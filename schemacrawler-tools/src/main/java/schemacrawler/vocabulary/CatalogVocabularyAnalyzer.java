@@ -38,7 +38,7 @@ import us.fatehi.utility.string.StringFormat;
  *       rowguid}, and a class word that names the kind of value, such as {@code number} or {@code
  *       type}, or its standard abbreviation.
  *   <li>Rank: count the distinct objects using each remaining word and composite, and drop rare
- *       ones.
+ *       ones, and words that never occur without one of their composites.
  *   <li>Trust: trust the result only if enough words survive and they cover enough tables.
  * </ol>
  */

@@ -28,8 +28,9 @@ import schemacrawler.vocabulary.CompositeTermDetector.Pair;
  * the name of the table or routine, or in the name of anything it contains, such as a column or a
  * parameter. A word that is used in many columns of one table still counts once.
  *
- * <p>A composite of two words is counted in the same way, in addition to its words. It is its own
- * stem and shown word.
+ * <p>A composite of two words is counted in the same way. It is its own stem and shown word. A word
+ * of a composite that is used by no more objects than the composite is dropped, because it never
+ * occurs without the composite.
  *
  * <p>Each term shows one word for its stem: the alphabetically first word that differs from the
  * stem, which is usually the plural, or the stem itself when that is the only word written. The
@@ -68,7 +69,8 @@ final class TermRanker {
     requireNonNull(composites, "No composites provided");
 
     final Map<String, Set<NamedObjectKey>> ownersByStem = findOwnersByStem(names, stems);
-    addCompositeOwners(names, composites, ownersByStem);
+    final Set<String> redundantStems = addCompositeOwners(names, composites, ownersByStem);
+    ownersByStem.keySet().removeAll(redundantStems);
     final Map<String, Set<String>> wordsByStem = findWordsByStem(names, stems);
 
     final List<VocabularyTerm> terms = rankTerms(ownersByStem, wordsByStem);
@@ -81,20 +83,40 @@ final class TermRanker {
   /**
    * Adds the distinct owners that use each composite. A composite can have a word whose stem is not
    * ranked, so the words of a name are paired whatever their stems are.
+   *
+   * @return Stems of the words that are used by no more owners than a composite that contains them
    */
-  private void addCompositeOwners(
+  private Set<String> addCompositeOwners(
       final Names names,
       final Set<String> composites,
       final Map<String, Set<NamedObjectKey>> ownersByStem) {
+    final Map<String, Set<String>> stemsByComposite = new HashMap<>();
     for (final NamedItem item : names.items()) {
       for (final Pair pair : CompositeTermDetector.adjacentPairs(item, item.stems())) {
         if (composites.contains(pair.composite())) {
           ownersByStem
               .computeIfAbsent(pair.composite(), key -> new HashSet<>())
               .add(item.parentKey());
+          stemsByComposite
+              .computeIfAbsent(pair.composite(), key -> new HashSet<>())
+              .addAll(List.of(pair.firstStem(), pair.secondStem()));
         }
       }
     }
+
+    // The owners of a composite also own its words, so equal counts mean equal
+    // owners
+    final Set<String> redundantStems = new HashSet<>();
+    for (final Map.Entry<String, Set<String>> entry : stemsByComposite.entrySet()) {
+      final int compositeCount = ownersByStem.get(entry.getKey()).size();
+      for (final String stem : entry.getValue()) {
+        final Set<NamedObjectKey> owners = ownersByStem.get(stem);
+        if (owners != null && owners.size() == compositeCount) {
+          redundantStems.add(stem);
+        }
+      }
+    }
+    return redundantStems;
   }
 
   /**

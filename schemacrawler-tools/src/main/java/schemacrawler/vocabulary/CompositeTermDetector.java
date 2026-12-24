@@ -28,7 +28,15 @@ import schemacrawler.schema.NamedObjectKey;
 final class CompositeTermDetector {
 
   /** A composite of two words of a name. */
-  record Pair(String first, String second) {
+  record Pair(String first, String second, String firstStem, String secondStem) {
+
+    Pair(final Token first, final Token second) {
+      this(
+          requireNonNull(first, "No first token provided").word(),
+          requireNonNull(first, "No first token provided").word(),
+          first.stem(),
+          second.stem());
+    }
 
     String composite() {
       return first + " " + second;
@@ -55,7 +63,7 @@ final class CompositeTermDetector {
       if (second.segment() == first.segment() + 1
           && stems.contains(first.stem())
           && stems.contains(second.stem())) {
-        pairs.add(new Pair(first.word(), second.word()));
+        pairs.add(new Pair(first, second));
       }
     }
     return pairs;
