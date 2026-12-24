@@ -18,9 +18,11 @@ import schemacrawler.schema.ConceptualObjectType;
 import schemacrawler.schema.DatabaseObject;
 import schemacrawler.schema.DependantObject;
 import schemacrawler.schema.ForeignKey;
+import schemacrawler.schema.IndexColumn;
 import schemacrawler.schema.Routine;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Table;
+import schemacrawler.schema.TableConstraintColumn;
 import schemacrawler.schema.TableReference;
 import us.fatehi.utility.UtilityMarker;
 
@@ -110,6 +112,12 @@ public final class ObjectIds {
   }
 
   private static Optional<ObjectId> ofDependant(final DependantObject<?> dependantObject) {
+    if (dependantObject instanceof final IndexColumn indexColumn) {
+      return keyColumnId(indexColumn.getIndex(), dependantObject.getName());
+    }
+    if (dependantObject instanceof final TableConstraintColumn tableConstraintColumn) {
+      return keyColumnId(tableConstraintColumn.getTableConstraint(), dependantObject.getName());
+    }
     // Routine parameters and other children of routines have no identifier
     if (!(dependantObject.getParent() instanceof final Table parent)) {
       return Optional.empty();
@@ -135,6 +143,13 @@ public final class ObjectIds {
       case trigger -> Optional.of(new TriggerId(table, name));
       default -> Optional.empty();
     };
+  }
+
+  private static Optional<ObjectId> keyColumnId(final DatabaseObject key, final String columnName) {
+    return of(key)
+        .filter(KeyId.class::isInstance)
+        .map(KeyId.class::cast)
+        .flatMap(keyId -> keyColumn(keyId, columnName).map(ObjectId.class::cast));
   }
 
   /**

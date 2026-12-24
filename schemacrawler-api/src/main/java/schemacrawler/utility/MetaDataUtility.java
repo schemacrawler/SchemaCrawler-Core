@@ -20,6 +20,7 @@ import schemacrawler.inclusionrule.InclusionRuleWithRegularExpression;
 import schemacrawler.schema.BaseColumn;
 import schemacrawler.schema.Column;
 import schemacrawler.schema.ColumnReference;
+import schemacrawler.schema.ConceptualObjectType;
 import schemacrawler.schema.DatabaseObject;
 import schemacrawler.schema.DependantObject;
 import schemacrawler.schema.ForeignKey;
@@ -49,6 +50,10 @@ public final class MetaDataUtility {
 
   private static final Predicate<String> SYSTEM_GENERATED_NAMES = new IgnoreSystemGeneratedNames();
 
+  /**
+   * @deprecated Use {@link ConceptualObjectType}, or {@link #getSimpleTypeLabel} for the type text.
+   */
+  @Deprecated(since = "18.1.0", forRemoval = true)
   public enum SimpleDatabaseObjectType {
     unknown,
     table,
@@ -59,6 +64,10 @@ public final class MetaDataUtility {
     sequence;
   }
 
+  /**
+   * @deprecated Use {@link ConceptualObjectType#of}.
+   */
+  @Deprecated(since = "18.1.0", forRemoval = true)
   public enum SimpleDependantObjectType {
     key_column,
     column,
@@ -129,6 +138,14 @@ public final class MetaDataUtility {
     return foreignKeys;
   }
 
+  /**
+   * Returns the type of a dependant object.
+   *
+   * @param dependantObject Dependant object
+   * @return Simple dependant object type
+   * @deprecated Use {@link ConceptualObjectType#of}.
+   */
+  @Deprecated(since = "18.1.0", forRemoval = true)
   public static SimpleDependantObjectType getSimpleDependantObjectType(
       final DependantObject<?> dependantObject) {
     if (dependantObject instanceof KeyColumn) {
@@ -153,11 +170,31 @@ public final class MetaDataUtility {
   }
 
   /**
+   * Gets the type text of a database object that is not a dependant object.
+   *
+   * @param databaseObject Database object
+   * @return One of {@code table}, {@code view}, {@code procedure}, {@code function}, {@code
+   *     sequence} or {@code synonym}, or {@code unknown} for any other object or no object
+   */
+  public static String getSimpleTypeLabel(final DatabaseObject databaseObject) {
+    final ConceptualObjectType type = ConceptualObjectType.of(databaseObject).orElse(null);
+    if (type == null) {
+      return "unknown";
+    }
+    return switch (type) {
+      case table, view, procedure, function, sequence, synonym -> type.name();
+      default -> "unknown";
+    };
+  }
+
+  /**
    * Returns the type of database object. Does not support dependant database objects like columns.
    *
    * @param databaseObject Database object
    * @return Simple database object type
+   * @deprecated Use {@link #getSimpleTypeLabel} or {@link ConceptualObjectType#of}.
    */
+  @Deprecated(since = "18.1.0", forRemoval = true)
   public static SimpleDatabaseObjectType getSimpleTypeName(final DatabaseObject databaseObject) {
     if (databaseObject instanceof Synonym) {
       return SimpleDatabaseObjectType.synonym;
@@ -191,11 +228,11 @@ public final class MetaDataUtility {
     if (!(namedObject instanceof final DatabaseObject databaseObject)) {
       return "";
     }
-    final SimpleDatabaseObjectType simpleTypeName = getSimpleTypeName(databaseObject);
-    if (simpleTypeName == SimpleDatabaseObjectType.unknown) {
+    final String typeLabel = getSimpleTypeLabel(databaseObject);
+    if ("unknown".equals(typeLabel)) {
       return "";
     }
-    return simpleTypeName.name();
+    return typeLabel;
   }
 
   /**

@@ -22,6 +22,8 @@ import schemacrawler.schema.Column;
 import schemacrawler.schema.ConceptualObjectType;
 import schemacrawler.schema.ForeignKey;
 import schemacrawler.schema.Index;
+import schemacrawler.schema.IndexColumn;
+import schemacrawler.schema.KeyColumn;
 import schemacrawler.schema.PrimaryKey;
 import schemacrawler.schema.Routine;
 import schemacrawler.schema.RoutineType;
@@ -29,6 +31,7 @@ import schemacrawler.schema.Sequence;
 import schemacrawler.schema.Synonym;
 import schemacrawler.schema.Table;
 import schemacrawler.schema.TableConstraint;
+import schemacrawler.schema.TableConstraintColumn;
 import schemacrawler.schema.TableConstraintType;
 import schemacrawler.schema.TableReference;
 import schemacrawler.schema.TableType;
@@ -176,6 +179,19 @@ public class ConceptualObjectTypeTest {
     assertThat(
         ConceptualObjectType.of(mock(Trigger.class)),
         is(Optional.of(ConceptualObjectType.trigger)));
+  }
+
+  @Test
+  public void keyColumns() {
+    assertThat(
+        ConceptualObjectType.of(mock(IndexColumn.class)),
+        is(Optional.of(ConceptualObjectType.key_column)));
+    assertThat(
+        ConceptualObjectType.of(mock(TableConstraintColumn.class)),
+        is(Optional.of(ConceptualObjectType.key_column)));
+    assertThat(
+        ConceptualObjectType.of(mock(KeyColumn.class)),
+        is(Optional.of(ConceptualObjectType.key_column)));
   }
 
   @Test

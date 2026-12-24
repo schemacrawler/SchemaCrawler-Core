@@ -12,7 +12,6 @@ import static java.util.stream.Collectors.toList;
 import static schemacrawler.ermodel.model.RelationshipCardinality.many_many;
 import static schemacrawler.ermodel.model.RelationshipCardinality.one_many;
 import static schemacrawler.ermodel.model.RelationshipCardinality.zero_many;
-import static schemacrawler.utility.MetaDataUtility.getSimpleTypeName;
 import static schemacrawler.utility.MetaDataUtility.isPartial;
 import static us.fatehi.utility.Utility.trimToEmpty;
 
@@ -31,6 +30,7 @@ import schemacrawler.ermodel.model.RelationshipCardinality;
 import schemacrawler.ermodel.utility.ERModelUtility;
 import schemacrawler.schema.Column;
 import schemacrawler.schema.ColumnReference;
+import schemacrawler.schema.ConceptualObjectType;
 import schemacrawler.schema.DatabaseObject;
 import schemacrawler.schema.DescribedObject;
 import schemacrawler.schema.ForeignKey;
@@ -44,7 +44,6 @@ import schemacrawler.schema.Table;
 import schemacrawler.schema.TableReference;
 import schemacrawler.tools.state.AbstractExecutionState;
 import schemacrawler.utility.MetaDataUtility;
-import schemacrawler.utility.MetaDataUtility.SimpleDatabaseObjectType;
 import us.fatehi.utility.string.StringFormat;
 
 /**
@@ -181,7 +180,8 @@ public abstract class AbstractTextSupport extends AbstractExecutionState {
     final ERModel erModel = getERModel();
     final List<Entity> allEntities = new ArrayList<>(erModel.getEntities());
     for (final Table table : erModel.getUnmodeledTables()) {
-      if (isPartial(table) || getSimpleTypeName(table) == SimpleDatabaseObjectType.view) {
+      if (isPartial(table)
+          || ConceptualObjectType.of(table).orElse(null) == ConceptualObjectType.view) {
         LOGGER.log(Level.FINE, new StringFormat("Excluding table <%s>", table));
         continue;
       }
@@ -288,7 +288,7 @@ public abstract class AbstractTextSupport extends AbstractExecutionState {
    * @return Simple type name
    */
   public String simpleTypeName(final DatabaseObject dbObject) {
-    return MetaDataUtility.getSimpleTypeName(dbObject).toString();
+    return MetaDataUtility.getSimpleTypeLabel(dbObject);
   }
 
   /**

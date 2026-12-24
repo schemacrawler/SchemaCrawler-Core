@@ -29,6 +29,7 @@ import schemacrawler.schema.Index;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Table;
 import schemacrawler.schema.TableConstraint;
+import schemacrawler.schema.TableConstraintColumn;
 import schemacrawler.schema.TableConstraintType;
 import schemacrawler.schema.TableType;
 import schemacrawler.schemacrawler.SchemaReference;
@@ -375,6 +376,33 @@ public class ObjectIdsTest {
     assertThat(
         new ColumnId(table, "ID").toUri().toString(),
         is("urn:dbcatalog:v1:_:column:_/PUBLIC/BOOKS/ID"));
+  }
+
+  @Test
+  @DisplayName("Key column objects are identified by their index or table constraint")
+  public void keyColumnObjects() {
+    final LightTable table = table("BOOKS");
+    final LightColumn id = table.addColumn("ID");
+    final LightIndex index = new LightIndex(table, "IDX_BOOKS_ID").addColumn(id);
+    final LightPrimaryKey primaryKey = new LightPrimaryKey("PK_BOOKS", id);
+
+    assertThat(
+        uriOf(index.getColumns().get(0)),
+        is("urn:dbcatalog:v1:_:index:key_column:_/PUBLIC/BOOKS/IDX_BOOKS_ID/ID"));
+    assertThat(
+        uriOf(primaryKey.getConstrainedColumns().get(0)),
+        is("urn:dbcatalog:v1:_:primary_key:key_column:_/PUBLIC/BOOKS/PK_BOOKS/ID"));
+
+    final LightTable authors = table("AUTHORS");
+    final LightColumn authorId = authors.addColumn("ID");
+    final LightForeignKey foreignKey = new LightForeignKey("FK_BOOKS_AUTHORS", id, authorId);
+    final TableConstraintColumn foreignKeyColumn = mock(TableConstraintColumn.class);
+    when(foreignKeyColumn.getName()).thenReturn("ID");
+    when(foreignKeyColumn.getTableConstraint()).thenReturn(foreignKey);
+
+    assertThat(
+        uriOf(foreignKeyColumn),
+        is("urn:dbcatalog:v1:_:foreign_key:key_column:_/PUBLIC/BOOKS/FK_BOOKS_AUTHORS/ID"));
   }
 
   @Test

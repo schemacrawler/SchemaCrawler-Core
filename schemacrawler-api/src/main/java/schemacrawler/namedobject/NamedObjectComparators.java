@@ -15,14 +15,20 @@ import static us.fatehi.utility.Utility.convertForComparison;
 
 import java.util.Comparator;
 import java.util.Objects;
+import schemacrawler.schema.BaseColumn;
 import schemacrawler.schema.Catalog;
+import schemacrawler.schema.ConceptualObjectType;
 import schemacrawler.schema.DatabaseObject;
 import schemacrawler.schema.DatabaseUser;
 import schemacrawler.schema.DependantObject;
+import schemacrawler.schema.Index;
+import schemacrawler.schema.KeyColumn;
 import schemacrawler.schema.NamedObject;
 import schemacrawler.schema.Schema;
+import schemacrawler.schema.TableConstraint;
+import schemacrawler.schema.TableReference;
+import schemacrawler.schema.Trigger;
 import schemacrawler.schema.TypedObject;
-import schemacrawler.utility.MetaDataUtility;
 import us.fatehi.utility.UtilityMarker;
 
 /** Reusable comparison stages for named objects. */
@@ -83,8 +89,8 @@ public final class NamedObjectComparators {
       if (parentComparison != 0) {
         return parentComparison;
       }
-      return MetaDataUtility.getSimpleDependantObjectType(dependantObject)
-          .compareTo(MetaDataUtility.getSimpleDependantObjectType(otherDependantObject));
+      return Integer.compare(
+          dependantObjectOrder(dependantObject), dependantObjectOrder(otherDependantObject));
     }
     return 0;
   }
@@ -136,20 +142,46 @@ public final class NamedObjectComparators {
       return 6;
     }
     if (object instanceof final DatabaseObject databaseObject) {
-      return switch (MetaDataUtility.getSimpleTypeName(databaseObject)) {
+      final ConceptualObjectType type = ConceptualObjectType.of(databaseObject).orElse(null);
+      if (type == null) {
+        return 9;
+      }
+      return switch (type) {
         case table -> 2;
         case view -> 3;
         case procedure -> 4;
         case function -> 5;
         case sequence -> 7;
         case synonym -> 8;
-        case unknown -> 9;
+        default -> 9;
       };
     }
     if (object instanceof DatabaseUser) {
       return 10;
     }
     return 11;
+  }
+
+  private static int dependantObjectOrder(final DependantObject<?> dependantObject) {
+    if (dependantObject instanceof KeyColumn) {
+      return 1;
+    }
+    if (dependantObject instanceof BaseColumn<?>) {
+      return 2;
+    }
+    if (dependantObject instanceof Index) {
+      return 3;
+    }
+    if (dependantObject instanceof TableReference) {
+      return 4;
+    }
+    if (dependantObject instanceof TableConstraint) {
+      return 5;
+    }
+    if (dependantObject instanceof Trigger) {
+      return 6;
+    }
+    return 7;
   }
 
   private NamedObjectComparators() {

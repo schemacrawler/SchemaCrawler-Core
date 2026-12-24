@@ -161,8 +161,8 @@ public enum ConceptualObjectType {
   /**
    * Finds the most specific object type of a database object. A constraint of a kind that
    * SchemaCrawler does not know, such as an inferred table reference, gets the general type, and a
-   * routine of an unknown kind gets the type {@code routine}. The types of a schema, the catalog
-   * and a key column are not found here, since none of them is a database object.
+   * routine of an unknown kind gets the type {@code routine}. The types of a schema and the catalog
+   * are not found here, since neither is a database object.
    *
    * @param object Database object
    * @return Object type, or empty when the object is of no known kind
@@ -170,6 +170,9 @@ public enum ConceptualObjectType {
   public static Optional<ConceptualObjectType> of(final DatabaseObject object) {
     if (object instanceof final Table tableObject) {
       return Optional.of(tableObject.getTableType().isView() ? view : table);
+    }
+    if (object instanceof KeyColumn) {
+      return Optional.of(key_column);
     }
     if (object instanceof Column) {
       return Optional.of(column);
