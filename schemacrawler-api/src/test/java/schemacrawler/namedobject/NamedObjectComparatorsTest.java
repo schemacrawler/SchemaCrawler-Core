@@ -18,6 +18,7 @@ import static org.mockito.Mockito.when;
 import java.util.Comparator;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import schemacrawler.schema.Column;
 import schemacrawler.schema.DatabaseObject;
 import schemacrawler.schema.DatabaseUser;
 import schemacrawler.schema.Function;
@@ -25,12 +26,19 @@ import schemacrawler.schema.Index;
 import schemacrawler.schema.NamedObject;
 import schemacrawler.schema.NamedObjectKey;
 import schemacrawler.schema.Procedure;
+import schemacrawler.schema.RoutineType;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Sequence;
 import schemacrawler.schema.Synonym;
 import schemacrawler.schema.Table;
+import schemacrawler.schema.TableConstraintColumn;
+import schemacrawler.schema.TableReference;
 import schemacrawler.schema.TableType;
 import schemacrawler.schemacrawler.SchemaReference;
+import schemacrawler.test.utility.crawl.LightIndex;
+import schemacrawler.test.utility.crawl.LightPrimaryKey;
+import schemacrawler.test.utility.crawl.LightTable;
+import schemacrawler.test.utility.crawl.LightTrigger;
 
 public class NamedObjectComparatorsTest {
 
@@ -72,7 +80,9 @@ public class NamedObjectComparatorsTest {
     final Table table = table("TABLE");
     final Table view = table("VIEW");
     final Procedure procedure = mock(Procedure.class);
+    when(procedure.getRoutineType()).thenReturn(RoutineType.procedure);
     final Function function = mock(Function.class);
+    when(function.getRoutineType()).thenReturn(RoutineType.function);
     final Index index = mock(Index.class);
     final Sequence sequence = mock(Sequence.class);
     final Synonym synonym = mock(Synonym.class);
@@ -84,6 +94,53 @@ public class NamedObjectComparatorsTest {
         List.of(
             schema, table, view, procedure, function, index, sequence, synonym, unknown, user,
             other);
+    for (int firstIndex = 0; firstIndex < orderedObjects.size(); firstIndex++) {
+      for (int secondIndex = firstIndex + 1; secondIndex < orderedObjects.size(); secondIndex++) {
+        assertBefore(orderedObjects.get(firstIndex), orderedObjects.get(secondIndex));
+      }
+    }
+  }
+
+  @Test
+  public void mixedObjectsSortByDatabaseAndDependantType() {
+    final Schema schema = new SchemaReference("catalog", "schema");
+    final LightTable table = new LightTable(schema, "BOOKS");
+    final Column column = table.addColumn("ID");
+    final LightIndex index = new LightIndex(table, "IDX_BOOKS_ID").addColumn(column);
+    final LightPrimaryKey primaryKey = new LightPrimaryKey("PK_BOOKS", column);
+    final LightTrigger trigger = new LightTrigger(table, "TR_BOOKS");
+    final TableConstraintColumn keyColumn = primaryKey.getConstrainedColumns().get(0);
+
+    final Table view = table("VIEW");
+    when(view.getSchema()).thenReturn(schema);
+    final Procedure procedure = mock(Procedure.class);
+    when(procedure.getSchema()).thenReturn(schema);
+    when(procedure.getRoutineType()).thenReturn(RoutineType.procedure);
+    final Function function = mock(Function.class);
+    when(function.getSchema()).thenReturn(schema);
+    when(function.getRoutineType()).thenReturn(RoutineType.function);
+    final Sequence sequence = mock(Sequence.class);
+    when(sequence.getSchema()).thenReturn(schema);
+    final Synonym synonym = mock(Synonym.class);
+    when(synonym.getSchema()).thenReturn(schema);
+    final TableReference inferredReference = mock(TableReference.class);
+    when(inferredReference.getSchema()).thenReturn(schema);
+    when(inferredReference.getParent()).thenReturn(table);
+
+    final List<NamedObject> orderedObjects =
+        List.of(
+            table,
+            view,
+            procedure,
+            function,
+            keyColumn,
+            column,
+            index,
+            inferredReference,
+            primaryKey,
+            trigger,
+            sequence,
+            synonym);
     for (int firstIndex = 0; firstIndex < orderedObjects.size(); firstIndex++) {
       for (int secondIndex = firstIndex + 1; secondIndex < orderedObjects.size(); secondIndex++) {
         assertBefore(orderedObjects.get(firstIndex), orderedObjects.get(secondIndex));

@@ -45,6 +45,7 @@ import schemacrawler.schema.Index;
 import schemacrawler.schema.KeyColumn;
 import schemacrawler.schema.NamedObject;
 import schemacrawler.schema.PrimaryKey;
+import schemacrawler.schema.Routine;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Sequence;
 import schemacrawler.schema.Table;
@@ -158,6 +159,25 @@ public class MetadataUtilityTest {
   }
 
   @Test
+  public void simpleTypeLabel() {
+    final LightTable view = new LightTable("view");
+    view.setTableType(new TableType("view"));
+    final LightTable table = new LightTable("table");
+
+    assertThat(MetaDataUtility.getSimpleTypeLabel(table), is("table"));
+    assertThat(MetaDataUtility.getSimpleTypeLabel(view), is("view"));
+    assertThat(MetaDataUtility.getSimpleTypeLabel(new LightProcedure("p")), is("procedure"));
+    assertThat(MetaDataUtility.getSimpleTypeLabel(new LightFunction("f")), is("function"));
+    assertThat(MetaDataUtility.getSimpleTypeLabel(new LightSequence("s")), is("sequence"));
+    assertThat(MetaDataUtility.getSimpleTypeLabel(new LightSynonym("y")), is("synonym"));
+    assertThat(MetaDataUtility.getSimpleTypeLabel(mock(Routine.class)), is("unknown"));
+    assertThat(MetaDataUtility.getSimpleTypeLabel(table.addColumn("c")), is("unknown"));
+    assertThat(MetaDataUtility.getSimpleTypeLabel(mock(DatabaseObject.class)), is("unknown"));
+    assertThat(MetaDataUtility.getSimpleTypeLabel(null), is("unknown"));
+  }
+
+  @Test
+  @SuppressWarnings("removal")
   public void simpleTypeName() {
     final LightTable view = new LightTable("view");
     view.setTableType(new TableType("view"));
@@ -195,6 +215,7 @@ public class MetadataUtilityTest {
   }
 
   @Test
+  @SuppressWarnings("removal")
   public void simpleDependantObjectType() {
     final LightTable table = new LightTable("table");
     final LightColumn column = table.addColumn("column");
