@@ -61,6 +61,7 @@ module us.fatehi.schemacrawler.schemacrawler {
   exports schemacrawler.tools.options;
   exports schemacrawler.tools.state;
   exports schemacrawler.tools.utility;
+  exports schemacrawler.vocabulary;
 
   // Export public API packages from schemacrawler-loader
   exports schemacrawler.loader.catalog.model;
