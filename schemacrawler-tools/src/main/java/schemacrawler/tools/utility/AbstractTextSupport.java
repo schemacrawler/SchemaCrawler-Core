@@ -282,10 +282,13 @@ public abstract class AbstractTextSupport extends AbstractExecutionState {
   }
 
   /**
-   * Gets the simple type name of a database object (for example, {@code TABLE} or {@code VIEW}).
+   * Gets the broad category of a database object, from a fixed set of values that templates can
+   * rely on. For example, a materialized view is a {@code view}, and a global temporary table is a
+   * {@code table}. Use {@link #typeName} for the detailed type.
    *
    * @param dbObject Database object
-   * @return Simple type name
+   * @return One of {@code table}, {@code view}, {@code procedure}, {@code function}, {@code
+   *     sequence} or {@code synonym}, or {@code unknown} for any other object or no object
    */
   public String simpleTypeName(final DatabaseObject dbObject) {
     return MetaDataUtility.getSimpleTypeLabel(dbObject);
@@ -330,13 +333,15 @@ public abstract class AbstractTextSupport extends AbstractExecutionState {
   }
 
   /**
-   * Gets the type name of a database object (for example, {@code TABLE} or {@code VIEW}).
+   * Gets the detailed type of a database object, for people to read. For example, {@code
+   * materialized view}, {@code global temporary} or {@code primary key}. Use {@link
+   * #simpleTypeName} for a fixed set of values.
    *
    * @param dbObject Database object
-   * @return Simple type name
+   * @return Type name in lowercase, or an empty string when the object has no known type
    */
   public String typeName(final DatabaseObject dbObject) {
-    return MetaDataUtility.getTypeName(dbObject).toString();
+    return MetaDataUtility.getTypeName(dbObject);
   }
 
   /**
