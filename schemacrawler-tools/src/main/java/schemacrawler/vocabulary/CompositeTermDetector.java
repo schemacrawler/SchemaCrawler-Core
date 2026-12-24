@@ -33,7 +33,7 @@ final class CompositeTermDetector {
     Pair(final Token first, final Token second) {
       this(
           requireNonNull(first, "No first token provided").word(),
-          requireNonNull(first, "No first token provided").word(),
+          requireNonNull(second, "No second token provided").word(),
           first.stem(),
           second.stem());
     }
