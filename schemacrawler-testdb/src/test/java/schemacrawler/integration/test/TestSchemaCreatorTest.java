@@ -1,6 +1,7 @@
 package schemacrawler.integration.test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -51,7 +52,7 @@ public class TestSchemaCreatorTest {
               "PUBLISHER SALES",
               "SYSTEM_LOBS");
 
-      assertEquals(expectedSchemas, actualSchemas, "Schema list does not match expected values");
+      assertThat("Schema list does not match expected values", actualSchemas, is(expectedSchemas));
     }
   }
 }

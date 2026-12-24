@@ -8,11 +8,12 @@
 
 package schemacrawler.test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static com.github.npathai.hamcrestopt.OptionalMatchers.isEmpty;
+import static com.github.npathai.hamcrestopt.OptionalMatchers.isPresent;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.sameInstance;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -47,20 +48,20 @@ public class NamedObjectIndexesTest {
     final BuildableNamedObjectIndex<Schema> namedObjects =
         NamedObjectIndexes.newBuildableNamedObjectIndex();
     for (final BuildableNamedObjectIndex<Schema> index : List.of(schemas, namedObjects)) {
-      assertTrue(index.isEmpty());
+      assertThat(index.isEmpty(), is(true));
       index.add(first);
       index.add(replacement);
       index.add(distinct);
       index.add(blank);
-      assertEquals(3, index.size());
-      assertSame(replacement, index.lookup(first.key()).orElseThrow());
-      assertSame(distinct, index.lookup(distinct.key()).orElseThrow());
-      assertSame(blank, index.lookup("").orElseThrow());
-      assertSame(replacement, index.remove(first).orElseThrow());
+      assertThat(index.size(), is(3));
+      assertThat(index.lookup(first.key()).orElseThrow(), sameInstance(replacement));
+      assertThat(index.lookup(distinct.key()).orElseThrow(), sameInstance(distinct));
+      assertThat(index.lookup("").orElseThrow(), sameInstance(blank));
+      assertThat(index.remove(first).orElseThrow(), sameInstance(replacement));
     }
     schemas.remove(blank);
-    assertTrue(namedObjects.lookup("").isPresent());
-    assertTrue(NamedObjectIndexes.newBuildableSchemaIndex().isEmpty());
+    assertThat(namedObjects.lookup(""), isPresent());
+    assertThat(NamedObjectIndexes.newBuildableSchemaIndex().isEmpty(), is(true));
   }
 
   @Test
@@ -75,14 +76,14 @@ public class NamedObjectIndexesTest {
         NamedObjectIndexes.newImmutableNamedObjectIndex(source);
     source.clear();
     for (final NamedObjectIndex<Schema> index : List.of(schemas, namedObjects)) {
-      assertEquals(3, index.size());
-      assertSame(replacement, index.lookup(first.key()).orElseThrow());
-      assertSame(distinct, index.lookup(distinct.key()).orElseThrow());
-      assertSame(blank, index.lookup("").orElseThrow());
+      assertThat(index.size(), is(3));
+      assertThat(index.lookup(first.key()).orElseThrow(), sameInstance(replacement));
+      assertThat(index.lookup(distinct.key()).orElseThrow(), sameInstance(distinct));
+      assertThat(index.lookup("").orElseThrow(), sameInstance(blank));
       assertThrows(UnsupportedOperationException.class, () -> index.snapshot().clear());
     }
-    assertTrue(NamedObjectIndexes.newImmutableNamedObjectIndex(null).isEmpty());
-    assertTrue(NamedObjectIndexes.newImmutableSchemaIndex(null).isEmpty());
+    assertThat(NamedObjectIndexes.newImmutableNamedObjectIndex(null).isEmpty(), is(true));
+    assertThat(NamedObjectIndexes.newImmutableSchemaIndex(null).isEmpty(), is(true));
   }
 
   @Test
@@ -94,21 +95,21 @@ public class NamedObjectIndexesTest {
         NamedObjectIndexes.newBuildableDatabaseObjectIndex();
     mutable.add(first);
     mutable.add(replacement);
-    assertSame(replacement, mutable.lookup(schema, "TABLE").orElseThrow());
+    assertThat(mutable.lookup(schema, "TABLE").orElseThrow(), sameInstance(replacement));
 
     final List<Table> source = new ArrayList<>(List.of(first, replacement));
     final DatabaseObjectIndex<Table> immutable =
         NamedObjectIndexes.newImmutableDatabaseObjectIndex(source);
     source.clear();
-    assertSame(first, immutable.lookup(schema, "TABLE").orElseThrow());
-    assertEquals(1, immutable.size());
+    assertThat(immutable.lookup(schema, "TABLE").orElseThrow(), sameInstance(first));
+    assertThat(immutable.size(), is(1));
     assertThrows(UnsupportedOperationException.class, () -> immutable.snapshot().clear());
 
     final Routine routine = new LightProcedure(schema, "run", "specific");
     final DatabaseObjectIndex<Routine> ordinary =
         NamedObjectIndexes.newImmutableDatabaseObjectIndex(List.of(routine));
-    assertTrue(ordinary.lookup(schema, "run").isEmpty());
-    assertSame(routine, ordinary.lookup(routine.key()).orElseThrow());
+    assertThat(ordinary.lookup(schema, "run"), isEmpty());
+    assertThat(ordinary.lookup(routine.key()).orElseThrow(), sameInstance(routine));
   }
 
   @Test
@@ -117,10 +118,10 @@ public class NamedObjectIndexesTest {
     final Column column = table.addColumn("COLUMN");
     final BuildableDependantObjectIndex<Column, Table> index =
         NamedObjectIndexes.newBuildableDependantObjectIndex();
-    assertTrue(index.add(column));
-    assertSame(column, index.lookup(table, "COLUMN").orElseThrow());
-    assertSame(column, index.remove(column).orElseThrow());
-    assertTrue(index.isEmpty());
+    assertThat(index.add(column), is(true));
+    assertThat(index.lookup(table, "COLUMN").orElseThrow(), sameInstance(column));
+    assertThat(index.remove(column).orElseThrow(), sameInstance(column));
+    assertThat(index.isEmpty(), is(true));
   }
 
   @Test
@@ -160,15 +161,15 @@ public class NamedObjectIndexesTest {
       mutable.add(first);
       index = mutable;
     }
-    assertEquals(List.of(first, second), index.getObjects(schema, "run"));
-    assertSame(first, index.lookup(schema, "run").orElseThrow());
-    assertSame(second, index.lookup(second.key()).orElseThrow());
-    assertTrue(index.hasObjects(schema));
-    assertFalse(index.hasObjects(null));
+    assertThat(index.getObjects(schema, "run"), is(List.of(first, second)));
+    assertThat(index.lookup(schema, "run").orElseThrow(), sameInstance(first));
+    assertThat(index.lookup(second.key()).orElseThrow(), sameInstance(second));
+    assertThat(index.hasObjects(schema), is(true));
+    assertThat(index.hasObjects(null), is(false));
     assertThrows(
         UnsupportedOperationException.class, () -> index.getObjects(schema, "run").clear());
     final DatabaseObjectIndex<Routine> copy = SerializationUtils.clone(index);
-    assertEquals(first.key(), copy.lookup(schema, "run").orElseThrow().key());
-    assertEquals(2, copy.getObjects(schema, "run").size());
+    assertThat(copy.lookup(schema, "run").orElseThrow().key(), is(first.key()));
+    assertThat(copy.getObjects(schema, "run").size(), is(2));
   }
 }

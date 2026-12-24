@@ -20,9 +20,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -177,9 +175,9 @@ public class DataResultSetTest {
 
     try (final DataResultSet dataResults = new DataResultSet(rs)) {
       dataResults.setMaxRows(2);
-      assertTrue(dataResults.next());
-      assertTrue(dataResults.next());
-      assertFalse(dataResults.next()); // maxRows reached
+      assertThat(dataResults.next(), is(true));
+      assertThat(dataResults.next(), is(true));
+      assertThat(dataResults.next(), is(false)); // maxRows reached
     }
   }
 
@@ -198,8 +196,8 @@ public class DataResultSetTest {
     try (final DataResultSet dataResults = new DataResultSet(rs)) {
       dataResults.setMaxRows(1);
       dataResults.setMaxRows(-5); // ignored; maxRows stays 1
-      assertTrue(dataResults.next());
-      assertFalse(dataResults.next());
+      assertThat(dataResults.next(), is(true));
+      assertThat(dataResults.next(), is(false));
     }
   }
 
@@ -210,8 +208,8 @@ public class DataResultSetTest {
 
     try (final DataResultSet dataResults = new DataResultSet(rs)) {
       dataResults.setMaxRows(100);
-      assertTrue(dataResults.next());
-      assertFalse(dataResults.next());
+      assertThat(dataResults.next(), is(true));
+      assertThat(dataResults.next(), is(false));
     }
   }
 
@@ -302,7 +300,7 @@ public class DataResultSetTest {
 
     try (final DataResultSet dataResults = new DataResultSet(rs)) {
       dataResults.setMaxRows(0);
-      assertFalse(dataResults.next());
+      assertThat(dataResults.next(), is(false));
     }
   }
 }

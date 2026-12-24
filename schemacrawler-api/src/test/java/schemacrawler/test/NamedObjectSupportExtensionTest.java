@@ -8,9 +8,9 @@
 
 package schemacrawler.test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.sameInstance;
 
 import java.io.Serial;
 import java.util.List;
@@ -42,10 +42,10 @@ public class NamedObjectSupportExtensionTest {
         NamedObjectIndexes.newBuildableNamedObjectIndex();
     mutable.add(object);
     final NamedObjectIndex<ExtendedNamedObject> index = mutable;
-    assertSame(object, index.lookup(object.key()).orElseThrow());
+    assertThat(index.lookup(object.key()).orElseThrow(), sameInstance(object));
     final ExtendedNamedObject copy = SerializationUtils.clone(object);
-    assertEquals(object.key(), copy.key());
-    assertEquals("value", copy.getAttribute("attribute"));
+    assertThat(copy.key(), is(object.key()));
+    assertThat(copy.getAttribute("attribute"), is("value"));
   }
 
   @Test
@@ -56,13 +56,13 @@ public class NamedObjectSupportExtensionTest {
         NamedObjectIndexes.newBuildableDatabaseObjectIndex();
     final NamedObjectIndex<LightTable> index = mutableIndex;
 
-    assertTrue(mutableIndex.add(namedObject));
-    assertSame(namedObject, index.lookup(namedObject.key()).orElseThrow());
-    assertEquals("value", namedObject.getAttribute("attribute"));
-    assertEquals(List.of(namedObject), index.getObjects());
+    assertThat(mutableIndex.add(namedObject), is(true));
+    assertThat(index.lookup(namedObject.key()).orElseThrow(), sameInstance(namedObject));
+    assertThat(namedObject.getAttribute("attribute"), is("value"));
+    assertThat(index.getObjects(), is(List.of(namedObject)));
 
     final LightTable clonedNamedObject = SerializationUtils.clone(namedObject);
-    assertEquals(namedObject.key(), clonedNamedObject.key());
-    assertEquals("value", clonedNamedObject.getAttribute("attribute"));
+    assertThat(clonedNamedObject.key(), is(namedObject.key()));
+    assertThat(clonedNamedObject.getAttribute("attribute"), is("value"));
   }
 }

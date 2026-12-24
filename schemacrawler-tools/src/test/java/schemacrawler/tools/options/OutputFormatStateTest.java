@@ -13,9 +13,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -30,11 +28,11 @@ public class OutputFormatStateTest {
         () -> assertThat(state.getFormat(), is("html")),
         () -> assertThat(state.getDescription(), is("HTML output format")),
         () -> assertThat(state.getFormats(), contains("html", "htm", "HTML")),
-        () -> assertTrue(state.isSupportedFormat("html")),
-        () -> assertTrue(state.isSupportedFormat("htm")),
-        () -> assertTrue(state.isSupportedFormat("HTML")),
-        () -> assertTrue(state.isSupportedFormat("Html")),
-        () -> assertFalse(state.isSupportedFormat("text")),
+        () -> assertThat(state.isSupportedFormat("html"), is(true)),
+        () -> assertThat(state.isSupportedFormat("htm"), is(true)),
+        () -> assertThat(state.isSupportedFormat("HTML"), is(true)),
+        () -> assertThat(state.isSupportedFormat("Html"), is(true)),
+        () -> assertThat(state.isSupportedFormat("text"), is(false)),
         () -> assertThat(state.toString(), containsString("html")),
         () -> assertThat(state.toString(), containsString("HTML output format")));
   }
@@ -58,6 +56,6 @@ public class OutputFormatStateTest {
     assertAll(
         () -> assertThat(state.getFormat(), is("json")),
         () -> assertThat(state.getFormats(), contains("json")),
-        () -> assertTrue(state.isSupportedFormat("json")));
+        () -> assertThat(state.isSupportedFormat("json"), is(true)));
   }
 }

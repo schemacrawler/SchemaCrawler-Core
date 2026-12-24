@@ -8,8 +8,11 @@
 
 package schemacrawler.test.sort;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.instanceOf;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.lessThan;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -24,16 +27,17 @@ public class NamedObjectKeySortTest {
     final NamedObjectKey absent = new NamedObjectKey("catalog", null);
     final NamedObjectKey empty = new NamedObjectKey("catalog", "");
     final NamedObjectKey named = new NamedObjectKey("catalog", "schema");
-    assertTrue(named.compareTo(null) > 0);
-    assertTrue(empty.compareTo(absent) > 0);
-    assertTrue(absent.compareTo(empty) < 0);
-    assertTrue(named.compareTo(absent) > 0);
-    assertTrue(named.compareTo(new NamedObjectKey(null, "schema")) > 0);
-    assertTrue(new NamedObjectKey(null, "").compareTo(new NamedObjectKey(null, null)) > 0);
-    assertEquals(0, absent.compareTo(new NamedObjectKey("catalog", null)));
+    assertThat(named.compareTo(null), is(greaterThan(0)));
+    assertThat(empty.compareTo(absent), is(greaterThan(0)));
+    assertThat(absent.compareTo(empty), is(lessThan(0)));
+    assertThat(named.compareTo(absent), is(greaterThan(0)));
+    assertThat(named.compareTo(new NamedObjectKey(null, "schema")), is(greaterThan(0)));
+    assertThat(
+        new NamedObjectKey(null, "").compareTo(new NamedObjectKey(null, null)), is(greaterThan(0)));
+    assertThat(absent.compareTo(new NamedObjectKey("catalog", null)), is(0));
     final List<NamedObjectKey> keys = new ArrayList<>(List.of(absent, named, empty));
     Collections.sort(keys);
-    assertEquals(List.of(absent, empty, named), keys);
+    assertThat(keys, is(List.of(absent, empty, named)));
   }
 
   @Test
@@ -44,7 +48,8 @@ public class NamedObjectKeySortTest {
     final NamedObjectKey key4 = new NamedObjectKey("a", "b", "c");
     final NamedObjectKey key1Duplicate = new NamedObjectKey("a", "b");
 
-    assertTrue(key1 instanceof Comparable, "NamedObjectKey should implement Comparable");
+    assertThat(
+        "NamedObjectKey should implement Comparable", key1, is(instanceOf(Comparable.class)));
 
     final List<NamedObjectKey> keys = new ArrayList<>();
     keys.add(key3);
@@ -54,15 +59,15 @@ public class NamedObjectKeySortTest {
 
     Collections.sort(keys);
 
-    assertEquals(key1, keys.get(0));
-    assertEquals(key4, keys.get(1));
-    assertEquals(key2, keys.get(2));
-    assertEquals(key3, keys.get(3));
+    assertThat(keys.get(0), is(key1));
+    assertThat(keys.get(1), is(key4));
+    assertThat(keys.get(2), is(key2));
+    assertThat(keys.get(3), is(key3));
 
-    assertEquals(0, key1.compareTo(key1Duplicate), "compareTo should return 0 for equal objects");
-    assertTrue(key1.compareTo(key2) < 0);
-    assertTrue(key2.compareTo(key1) > 0);
-    assertTrue(key1.compareTo(key4) < 0);
-    assertTrue(key4.compareTo(key1) > 0);
+    assertThat("compareTo should return 0 for equal objects", key1.compareTo(key1Duplicate), is(0));
+    assertThat(key1.compareTo(key2), is(lessThan(0)));
+    assertThat(key2.compareTo(key1), is(greaterThan(0)));
+    assertThat(key1.compareTo(key4), is(lessThan(0)));
+    assertThat(key4.compareTo(key1), is(greaterThan(0)));
   }
 }

@@ -1,10 +1,11 @@
 package schemacrawler.ermodel.implementation;
 
+import static com.github.npathai.hamcrestopt.OptionalMatchers.isPresent;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.instanceOf;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static schemacrawler.test.utility.crawl.LightCatalogUtility.lightCatalog;
 
 import org.junit.jupiter.api.Test;
@@ -41,7 +42,7 @@ public class ERModelBuilderTest {
 
     final ERModelBuilder builder = ERModelBuilder.builder(catalog);
     final ERModel erModel = assertDoesNotThrow(() -> builder.build());
-    assertNotNull(erModel);
+    assertThat(erModel, is(notNullValue()));
   }
 
   @Test
@@ -64,11 +65,12 @@ public class ERModelBuilderTest {
     final ERModel erModel = ERModelBuilder.builder(catalog).build();
 
     final Entity subtypeEntity = erModel.lookupEntity(subTable).orElseThrow();
-    final EntitySubtype entitySubtype = assertInstanceOf(EntitySubtype.class, subtypeEntity);
+    assertThat(subtypeEntity, is(instanceOf(EntitySubtype.class)));
+    final EntitySubtype entitySubtype = EntitySubtype.class.cast(subtypeEntity);
     final Relationship relationship = entitySubtype.getIdentifyingRelationship();
 
-    assertNotNull(relationship);
-    assertTrue(erModel.lookupRelationship(fk).isPresent());
-    assertEquals(erModel.lookupRelationship(fk).orElseThrow(), relationship);
+    assertThat(relationship, is(notNullValue()));
+    assertThat(erModel.lookupRelationship(fk), isPresent());
+    assertThat(relationship, is(erModel.lookupRelationship(fk).orElseThrow()));
   }
 }
