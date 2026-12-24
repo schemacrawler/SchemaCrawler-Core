@@ -14,7 +14,9 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * A word used in the names of catalog objects. A term is serializable, and holds only strings and a
+ * A word used in the names of catalog objects, or a composite of two words that almost always occur
+ * together, such as {@code business entity}. For a composite, the word and the stem are both the
+ * two words as written, joined by a space. A term is serializable, and holds only strings and a
  * number.
  *
  * @param word The word shown for the stem, lowercased. It is the alphabetically first word that

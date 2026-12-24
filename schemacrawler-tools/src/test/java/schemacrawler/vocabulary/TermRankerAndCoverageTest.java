@@ -36,14 +36,14 @@ public class TermRankerAndCoverageTest {
   }
 
   private static double coverage(final Names names, final String... stems) {
-    final Vocabulary ranked = new TermRanker(LENIENT).rank(names, Set.of(stems));
+    final Vocabulary ranked = new TermRanker(LENIENT).rank(names, Set.of(stems), Set.of());
     return CatalogVocabularyAnalyzer.tableCoverage(names, ranked);
   }
 
   // Ranking
 
   private static List<VocabularyTerm> rank(final Names names) {
-    return new TermRanker(THRESHOLDS).rank(names, names.allStems()).terms();
+    return new TermRanker(THRESHOLDS).rank(names, names.allStems(), Set.of()).terms();
   }
 
   private static List<String> stems(final List<VocabularyTerm> terms) {
@@ -147,7 +147,7 @@ public class TermRankerAndCoverageTest {
 
     assertThat(rank(names).isEmpty(), is(true));
     final VocabularyThresholds lower = new VocabularyThresholds(2, 0.3, 10, 0.25, 10, 0.5);
-    assertThat(new TermRanker(lower).rank(names, names.allStems()).terms().size(), is(1));
+    assertThat(new TermRanker(lower).rank(names, names.allStems(), Set.of()).terms().size(), is(1));
   }
 
   @Test
@@ -158,7 +158,7 @@ public class TermRankerAndCoverageTest {
     final Names names = fixture.build();
 
     final List<VocabularyTerm> terms =
-        new TermRanker(THRESHOLDS).rank(names, Set.of("invoice")).terms();
+        new TermRanker(THRESHOLDS).rank(names, Set.of("invoice"), Set.of()).terms();
 
     assertThat(stems(terms), contains("invoice"));
   }
@@ -173,7 +173,7 @@ public class TermRankerAndCoverageTest {
     addRoutines(fixture, "invoice", 3);
     final Names names = fixture.build();
 
-    final Vocabulary ranked = new TermRanker(THRESHOLDS).rank(names, names.allStems());
+    final Vocabulary ranked = new TermRanker(THRESHOLDS).rank(names, names.allStems(), Set.of());
 
     // The order is the global rank, and not the order in which the table uses the
     // words
@@ -189,7 +189,7 @@ public class TermRankerAndCoverageTest {
     addRoutines(fixture, "customer", 3);
     final Names names = fixture.build();
 
-    final Vocabulary ranked = new TermRanker(THRESHOLDS).rank(names, Set.of("order"));
+    final Vocabulary ranked = new TermRanker(THRESHOLDS).rank(names, Set.of("order"), Set.of());
 
     assertThat(termsOf(ranked, table), contains("order"));
   }
@@ -203,7 +203,7 @@ public class TermRankerAndCoverageTest {
     addRoutines(fixture, "order", 3);
     final Names names = fixture.build();
 
-    final Vocabulary ranked = new TermRanker(THRESHOLDS).rank(names, names.allStems());
+    final Vocabulary ranked = new TermRanker(THRESHOLDS).rank(names, names.allStems(), Set.of());
 
     assertThat(ranked.termsOf(table).get(0) == ranked.terms().get(0), is(true));
   }
@@ -222,7 +222,8 @@ public class TermRankerAndCoverageTest {
     final Names names = fixture.build();
 
     final VocabularyThresholds lenient = new VocabularyThresholds(1, 0.3, 10, 0.25, 10, 0.5);
-    final Vocabulary ranked = new TermRanker(lenient).rank(names, Set.of("customer", "invoice"));
+    final Vocabulary ranked =
+        new TermRanker(lenient).rank(names, Set.of("customer", "invoice"), Set.of());
 
     assertThat(termsOf(ranked, withTrigger), contains("invoice"));
     assertThat(termsOf(ranked, withIndex), contains("customer"));
@@ -238,7 +239,8 @@ public class TermRankerAndCoverageTest {
     final Names names = fixture.build();
 
     final VocabularyThresholds lenient = new VocabularyThresholds(1, 0.3, 10, 0.25, 10, 0.5);
-    final Vocabulary ranked = new TermRanker(lenient).rank(names, Set.of("customer", "order"));
+    final Vocabulary ranked =
+        new TermRanker(lenient).rank(names, Set.of("customer", "order"), Set.of());
 
     assertThat(termsOf(ranked, routine), containsInAnyOrder("customer", "order"));
   }
@@ -250,7 +252,7 @@ public class TermRankerAndCoverageTest {
     addRoutines(fixture, "order", 3);
     final Names names = fixture.build();
 
-    final Vocabulary ranked = new TermRanker(THRESHOLDS).rank(names, names.allStems());
+    final Vocabulary ranked = new TermRanker(THRESHOLDS).rank(names, names.allStems(), Set.of());
 
     assertThat(ranked.termsOf(table), is(empty()));
   }
@@ -265,7 +267,7 @@ public class TermRankerAndCoverageTest {
 
     final VocabularyThresholds lenient = new VocabularyThresholds(1, 0.3, 10, 0.25, 10, 0.5);
     final List<VocabularyTerm> terms =
-        new TermRanker(lenient).rank(names, Set.of("customer")).terms();
+        new TermRanker(lenient).rank(names, Set.of("customer"), Set.of()).terms();
 
     assertThat(terms.get(0).objectCount(), is(1));
   }
@@ -310,7 +312,7 @@ public class TermRankerAndCoverageTest {
     addRoutines(fixture, "order", 3);
     final Names names = fixture.build();
 
-    final Vocabulary ranked = new TermRanker(THRESHOLDS).rank(names, names.allStems());
+    final Vocabulary ranked = new TermRanker(THRESHOLDS).rank(names, names.allStems(), Set.of());
 
     assertThat(ranked.terms(), hasSize(1));
     assertThat(ranked.isTrusted(), is(false));
@@ -398,7 +400,7 @@ public class TermRankerAndCoverageTest {
     assertThat(rank(names), is(empty()));
     final VocabularyThresholds lenient = new VocabularyThresholds(1, 0.3, 10, 0.25, 10, 0.5);
     final List<VocabularyTerm> terms =
-        new TermRanker(lenient).rank(names, Set.of("customer")).terms();
+        new TermRanker(lenient).rank(names, Set.of("customer"), Set.of()).terms();
     assertThat(terms.get(0).objectCount(), is(1));
   }
 }
