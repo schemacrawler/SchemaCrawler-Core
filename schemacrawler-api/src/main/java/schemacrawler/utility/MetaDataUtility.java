@@ -170,7 +170,9 @@ public final class MetaDataUtility {
   }
 
   /**
-   * Gets the type text of a database object that is not a dependant object.
+   * Gets the broad category of a database object, from a fixed set of values that code can rely on.
+   * For example, a materialized view is a {@code view}, and a global temporary table is a {@code
+   * table}. Use {@link #getTypeName} for the detailed type.
    *
    * @param databaseObject Database object
    * @return One of {@code table}, {@code view}, {@code procedure}, {@code function}, {@code
@@ -218,6 +220,14 @@ public final class MetaDataUtility {
     return SimpleDatabaseObjectType.unknown;
   }
 
+  /**
+   * Gets the detailed type of a named object, for people to read. For example, {@code materialized
+   * view}, {@code global temporary}, {@code primary_key} or {@code schema}. For a column, this is
+   * the name of its data type. Use {@link #getSimpleTypeLabel} for a fixed set of values.
+   *
+   * @param namedObject Named object
+   * @return Type name, or an empty string when the object has no known type
+   */
   public static String getTypeName(final NamedObject namedObject) {
     if (namedObject instanceof final TypedObject<?> typedObject) {
       return typedObject.getType().toString();

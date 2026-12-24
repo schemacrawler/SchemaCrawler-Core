@@ -334,11 +334,11 @@ public abstract class AbstractTextSupport extends AbstractExecutionState {
 
   /**
    * Gets the detailed type of a database object, for people to read. For example, {@code
-   * materialized view}, {@code global temporary} or {@code primary key}. Use {@link
-   * #simpleTypeName} for a fixed set of values.
+   * materialized view}, {@code global temporary} or {@code primary_key}. For a column, this is the
+   * name of its data type. Use {@link #simpleTypeName} for a fixed set of values.
    *
    * @param dbObject Database object
-   * @return Type name in lowercase, or an empty string when the object has no known type
+   * @return Type name, or an empty string when the object has no known type
    */
   public String typeName(final DatabaseObject dbObject) {
     return MetaDataUtility.getTypeName(dbObject);
