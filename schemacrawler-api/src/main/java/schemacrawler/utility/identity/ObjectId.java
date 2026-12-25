@@ -17,7 +17,7 @@ import schemacrawler.schema.ConceptualObjectType;
 
 /**
  * Durable identifier of a database object. An identifier holds only the constituent names of the
- * object, and converts to a {@code urn:dbcatalog:v1:<scope>:<type>:<path>} URI when asked, as the
+ * object, and converts to a {@code urn:dbcatalog:v0:<scope>:<type>:<path>} URI when asked, as the
  * {@code dbcatalog} URN specification defines. It depends on nothing but the JDK and the object
  * types of Core, so it can be adapted to the IRI type of any library. The scope is the caller's, or
  * else the placeholder. With the placeholder, an identifier is local to the description that
@@ -38,7 +38,7 @@ public sealed interface ObjectId extends Serializable
   String KEY_COLUMN = "key_column";
 
   /** The segment that stands for a catalog name, schema name or specific name that is blank. */
-  String PLACEHOLDER = "_";
+  String PLACEHOLDER = "*";
 
   /** The namespace identifier of every identifier. */
   String NAMESPACE = "dbcatalog";
@@ -46,15 +46,18 @@ public sealed interface ObjectId extends Serializable
   /** The default scope, which is the placeholder for an unavailable scope. */
   String SCOPE = PLACEHOLDER;
 
-  /** The version of the {@code dbcatalog} syntax. */
-  String VERSION = "v1";
+  /**
+   * The version of the {@code dbcatalog} syntax, which is provisional until the registration review
+   * of the namespace is complete, and then becomes {@code v1}.
+   */
+  String VERSION = "v0";
 
   /** The URI scheme of every identifier. */
   String SCHEME = "urn";
 
   /**
    * Checks that a scope is valid, as the {@code dbcatalog} URN specification defines it: the
-   * placeholder {@code _}, a lower-case UUID, or {@code domain/name}, with a lower-case domain and
+   * placeholder {@code *}, a lower-case UUID, or {@code domain/name}, with a lower-case domain and
    * a name encoded as a path segment is. The scope is not re-encoded.
    *
    * @param databaseScope Scope to check
@@ -69,7 +72,7 @@ public sealed interface ObjectId extends Serializable
    * Gets the raw, unencoded path segments of the identifier: the schema path, then the names of the
    * object and of its ancestors below the schema. A catalog name, a schema name or a routine's
    * specific name that is blank is the empty string, which {@code toUri()} writes as the
-   * placeholder {@code _}.
+   * placeholder {@code *}.
    *
    * @return Path segments, never empty
    */
