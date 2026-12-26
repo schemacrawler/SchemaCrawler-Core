@@ -53,7 +53,7 @@ public final class MetaDataUtility {
   /**
    * @deprecated Use {@link ConceptualObjectType}, or {@link #getSimpleTypeLabel} for the type text.
    */
-  @Deprecated(since = "18.1.0", forRemoval = true)
+  @Deprecated(since = "18.1.1", forRemoval = true)
   public enum SimpleDatabaseObjectType {
     unknown,
     table,
@@ -67,7 +67,7 @@ public final class MetaDataUtility {
   /**
    * @deprecated Use {@link ConceptualObjectType#of}.
    */
-  @Deprecated(since = "18.1.0", forRemoval = true)
+  @Deprecated(since = "18.1.1", forRemoval = true)
   public enum SimpleDependantObjectType {
     key_column,
     column,
@@ -145,7 +145,7 @@ public final class MetaDataUtility {
    * @return Simple dependant object type
    * @deprecated Use {@link ConceptualObjectType#of}.
    */
-  @Deprecated(since = "18.1.0", forRemoval = true)
+  @Deprecated(since = "18.1.1", forRemoval = true)
   public static SimpleDependantObjectType getSimpleDependantObjectType(
       final DependantObject<?> dependantObject) {
     if (dependantObject instanceof KeyColumn) {
@@ -196,7 +196,7 @@ public final class MetaDataUtility {
    * @return Simple database object type
    * @deprecated Use {@link #getSimpleTypeLabel} or {@link ConceptualObjectType#of}.
    */
-  @Deprecated(since = "18.1.0", forRemoval = true)
+  @Deprecated(since = "18.1.1", forRemoval = true)
   public static SimpleDatabaseObjectType getSimpleTypeName(final DatabaseObject databaseObject) {
     if (databaseObject instanceof Synonym) {
       return SimpleDatabaseObjectType.synonym;
