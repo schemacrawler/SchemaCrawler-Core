@@ -26,7 +26,9 @@ final class IdentitySupport {
   private static final Pattern UUID_SCOPE =
       Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
   private static final Pattern DOMAIN_SCOPE =
-      Pattern.compile("[a-z0-9-]+(?:\\.[a-z0-9-]+)+/((?:[A-Za-z0-9._~-]|%[0-9A-F]{2})+)");
+      Pattern.compile(
+          "%1$s(?:\\.%1$s)+/((?:[A-Za-z0-9._~-]|%%[0-9A-F]{2})+)"
+              .formatted("[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"));
 
   /** Appends a name to the segments of a parent identifier. */
   static List<String> child(final ObjectId parent, final String name) {
