@@ -14,8 +14,8 @@ import static java.nio.charset.StandardCharsets.UTF_8;
  * Encodes a name as one segment of a {@code dbcatalog} URN, as section 5 of the specification says.
  * The characters {@code A-Z a-z 0-9 - . _ ~} are kept, and every other byte of the UTF-8 form of
  * the name is written as {@code %} and two uppercase hexadecimal digits, so the result is ASCII.
- * The names {@code _}, {@code .} and {@code ..} are written in full, since an unencoded underscore
- * is the placeholder.
+ * The names {@code .} and {@code ..} are written in full, since software may read them as path
+ * steps. A name {@code *} is written as {@code %2A}, so it never equals the placeholder.
  */
 public final class SegmentEncoder implements NameEncoder {
 
@@ -72,7 +72,6 @@ public final class SegmentEncoder implements NameEncoder {
     }
     final String encoded = buffer.toString();
     return switch (encoded) {
-      case "_" -> "%5F";
       case "." -> "%2E";
       case ".." -> "%2E%2E";
       default -> encoded;

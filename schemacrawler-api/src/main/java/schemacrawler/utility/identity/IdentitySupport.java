@@ -11,7 +11,6 @@ package schemacrawler.utility.identity;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.requireNonNull;
 import static us.fatehi.utility.Utility.isBlank;
-import static us.fatehi.utility.Utility.trimToEmpty;
 
 import java.net.URLDecoder;
 import java.util.ArrayList;
@@ -43,7 +42,7 @@ final class IdentitySupport {
   static List<String> path(final SchemaId schema, final String... names) {
     final List<String> path = new ArrayList<>(schema.path());
     for (final String name : names) {
-      path.add(trimToEmpty(name));
+      path.add(segment(name));
     }
     return List.copyOf(path);
   }
@@ -62,29 +61,34 @@ final class IdentitySupport {
   static String requireScope(final String databaseScope) {
     if (!isScope(databaseScope)) {
       throw new IllegalArgumentException(
-          "Invalid scope <%s>: it must be _, a lower-case UUID, or domain/name, such as example.com/books"
+          "Invalid scope <%s>: it must be *, a lower-case UUID, or domain/name, such as example.com/books"
               .formatted(databaseScope));
     }
     return databaseScope;
+  }
+
+  /**
+   * Gets the segment for a name, which is the name as it is stored, including leading and trailing
+   * white space. A blank name is the empty string.
+   */
+  static String segment(final String name) {
+    return isBlank(name) ? "" : name;
   }
 
   private static boolean isScope(final String databaseScope) {
     if (databaseScope == null) {
       return false;
     }
-    if (ObjectId.PLACEHOLDER.equals(databaseScope)
-        || UUID_SCOPE.matcher(databaseScope).matches()) {
+    if (ObjectId.PLACEHOLDER.equals(databaseScope) || UUID_SCOPE.matcher(databaseScope).matches()) {
       return true;
     }
     final Matcher domainScope = DOMAIN_SCOPE.matcher(databaseScope);
     if (!domainScope.matches()) {
       return false;
     }
-    // The name part has exactly one encoding, and an unencoded underscore is the
-    // placeholder
+    // The name part has exactly one encoding
     final String name = domainScope.group(1);
-    return !ObjectId.PLACEHOLDER.equals(name)
-        && new SegmentEncoder().apply(URLDecoder.decode(name, UTF_8)).equals(name);
+    return new SegmentEncoder().apply(URLDecoder.decode(name, UTF_8)).equals(name);
   }
 
   private IdentitySupport() {

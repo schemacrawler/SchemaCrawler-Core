@@ -61,7 +61,8 @@ public class SegmentEncoderTest {
   @Test
   @DisplayName("Names that are encoded in full")
   public void namesEncodedInFull() {
-    assertThat(ENCODER.apply("_"), is("%5F"));
+    assertThat(ENCODER.apply("_"), is("_"));
+    assertThat(ENCODER.apply("*"), is("%2A"));
     assertThat(ENCODER.apply("."), is("%2E"));
     assertThat(ENCODER.apply(".."), is("%2E%2E"));
     assertThat(ENCODER.apply("__"), is("__"));
@@ -102,7 +103,7 @@ public class SegmentEncoderTest {
       final String encoded = ENCODER.apply(name);
       assertThat(encoded.matches("[A-Za-z0-9._~%-]+"), is(true));
       // Throws if the encoder lets through anything that java.net.URI rejects
-      final URI uri = new URI("urn:dbcatalog:v1:_:table:" + encoded);
+      final URI uri = new URI("urn:dbcatalog:v0:*:table:" + encoded);
       assertThat(uri.isOpaque() && uri.getRawFragment() == null, is(true));
     }
   }

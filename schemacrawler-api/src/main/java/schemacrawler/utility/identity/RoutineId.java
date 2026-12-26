@@ -21,7 +21,7 @@ import schemacrawler.schema.ConceptualObjectType;
  * Identifier of a procedure, function or routine of unknown kind, made of the identifier of its
  * schema, its name, its specific name and its kind. The schema is {@link SchemaId#NO_SCHEMA} for an
  * object that has neither a catalog nor a schema. The specific name ends the path, and tells
- * overloaded routines apart. It is the placeholder {@code _} when it is blank or exactly equal to
+ * overloaded routines apart. It is the placeholder {@code *} when it is blank or exactly equal to
  * the name.
  *
  * @param schema Identifier of the schema, never null

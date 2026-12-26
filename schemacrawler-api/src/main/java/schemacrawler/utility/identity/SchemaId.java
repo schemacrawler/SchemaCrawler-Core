@@ -9,7 +9,7 @@
 package schemacrawler.utility.identity;
 
 import static schemacrawler.schema.ConceptualObjectType.schema;
-import static us.fatehi.utility.Utility.trimToEmpty;
+import static schemacrawler.utility.identity.IdentitySupport.segment;
 
 import java.util.List;
 import schemacrawler.schema.ConceptualObjectType;
@@ -18,8 +18,8 @@ import us.fatehi.utility.Utility;
 /**
  * Identifier of a schema, made of its catalog and name. Either may be null, as some databases have
  * only catalogs and some have only schemas. Some databases have neither, and the identifier of
- * their objects holds {@link #NO_SCHEMA}. A blank name is the placeholder {@code _} in the URI, so
- * even a schema with no name has one, such as {@code schema:shop/_} or {@code schema:_/_}.
+ * their objects holds {@link #NO_SCHEMA}. A blank name is the placeholder {@code *} in the URI, so
+ * even a schema with no name has one, such as {@code schema:shop/*}.
  *
  * @param catalog Catalog name, may be null
  * @param name Schema name, may be null
@@ -45,7 +45,7 @@ public record SchemaId(String catalog, String name) implements ObjectId {
    * @return Path segments, the catalog name then the schema name
    */
   public List<String> path() {
-    return List.of(trimToEmpty(catalog), trimToEmpty(name));
+    return List.of(segment(catalog), segment(name));
   }
 
   @Override

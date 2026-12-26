@@ -138,13 +138,13 @@ public class ObjectIdsCatalogTest {
   @DisplayName("Every identifier follows the grammar of the dbcatalog URN specification")
   public void identifiersFollowTheGrammar() {
     final String name = "(?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2})+";
-    final String optional = "(?:_|" + name + ")";
+    final String optional = "(?:\\*|" + name + ")";
     final String schemaPath = optional + "/" + optional;
     final String keyTypes =
         "primary_key|unique_key|foreign_key|check_constraint|table_constraint|index";
     final Pattern grammar =
         Pattern.compile(
-            "urn:dbcatalog:v1:_:(?:"
+            "urn:dbcatalog:v0:\\*:(?:"
                 + "schema:"
                 + optional
                 + "/"
