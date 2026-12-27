@@ -328,9 +328,7 @@ public class MetadataUtilityTest {
   }
 
   private static boolean hasSystemGeneratedName(final String name) {
-    final DatabaseObject dbObject = mock(DatabaseObject.class);
-    when(dbObject.getName()).thenReturn(name);
-    return MetaDataUtility.hasSystemGeneratedName(dbObject);
+    return MetaDataUtility.isSystemGeneratedName(name);
   }
 
   @Test

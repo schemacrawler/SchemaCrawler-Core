@@ -390,12 +390,12 @@ public class ObjectIdsTest {
   public void keyColumnObjects() {
     final LightTable table = table("BOOKS");
     final LightColumn id = table.addColumn("ID");
-    final LightIndex index = new LightIndex(table, "IDX_BOOKS_ID").addColumn(id);
+    final LightIndex index = new LightIndex(table, "BOOKS_ID_IDX").addColumn(id);
     final LightPrimaryKey primaryKey = new LightPrimaryKey("PK_BOOKS", id);
 
     assertThat(
         uriOf(index.getColumns().get(0)),
-        is("urn:dbcatalog:v0:*:index:key_column:*/PUBLIC/BOOKS/IDX_BOOKS_ID/ID"));
+        is("urn:dbcatalog:v0:*:index:key_column:*/PUBLIC/BOOKS/BOOKS_ID_IDX/ID"));
     assertThat(
         uriOf(primaryKey.getConstrainedColumns().get(0)),
         is("urn:dbcatalog:v0:*:primary_key:key_column:*/PUBLIC/BOOKS/PK_BOOKS/ID"));
@@ -433,6 +433,23 @@ public class ObjectIdsTest {
 
     final LightProcedure procedure = new LightProcedure("find");
     assertThat(ObjectIds.of(new LightProcedureParameter(procedure, "ARG")).isPresent(), is(false));
+  }
+
+  @Test
+  @DisplayName("System-generated names do not produce identifiers")
+  public void systemGeneratedNamesHaveNoIdentifier() {
+    final String generatedName = "SYS_C008753";
+    final LightTable table = table("BOOKS");
+    final TableId tableId = new TableId(new SchemaId(null, "PUBLIC"), "BOOKS");
+
+    assertThat(ObjectIds.of(table(generatedName)).isPresent(), is(false));
+    assertThat(ObjectIds.of(new LightIndex(table, generatedName)).isPresent(), is(false));
+    assertThat(
+        ObjectIds.of(constraint(table, generatedName, TableConstraintType.check)).isPresent(),
+        is(false));
+    assertThat(ObjectIds.of(new SchemaReference(null, generatedName)).isPresent(), is(false));
+    assertThat(
+        ObjectIds.keyColumn(new IndexId(tableId, generatedName), "ID").isPresent(), is(false));
   }
 
   @Test

@@ -8,6 +8,7 @@
 
 package schemacrawler.utility.identity;
 
+import static schemacrawler.utility.MetaDataUtility.isSystemGeneratedName;
 import static us.fatehi.utility.Utility.isBlank;
 
 import java.util.Comparator;
@@ -29,7 +30,8 @@ import us.fatehi.utility.UtilityMarker;
 /**
  * Creates identifiers from SchemaCrawler's metadata objects. An identifier is not created for a
  * null object, for an object of a kind that has no identifier, for an object with no name (except a
- * schema), or for a name that is not well-formed Unicode, and nothing is logged in these cases.
+ * schema), for a system-generated name, or for a name that is not well-formed Unicode, and nothing
+ * is logged in these cases.
  */
 @UtilityMarker
 public final class ObjectIds {
@@ -39,10 +41,12 @@ public final class ObjectIds {
    *
    * @param key Identifier of the constraint or index, may be null
    * @param columnName Name of the column, may be null
-   * @return Identifier, or empty if there is no key or the column has no name
+   * @return Identifier, or empty if the key has a system-generated name or the column has no name
    */
   public static Optional<KeyColumnId> keyColumn(final KeyId key, final String columnName) {
-    if (key == null || isBlank(columnName)) {
+    if (key == null
+        || isBlank(columnName)
+        || isSystemGeneratedName(key.segments().get(key.segments().size() - 1))) {
       return Optional.empty();
     }
     return wellFormed(new KeyColumnId(key, columnName));
@@ -53,10 +57,12 @@ public final class ObjectIds {
    * or trigger.
    *
    * @param databaseObject Database object, may be null
-   * @return Identifier, or empty if the object has none
+   * @return Identifier, or empty if the object has none or its name is system generated
    */
   public static Optional<ObjectId> of(final DatabaseObject databaseObject) {
-    if (databaseObject == null || isBlank(databaseObject.getName())) {
+    if (databaseObject == null
+        || isBlank(databaseObject.getName())
+        || isSystemGeneratedName(databaseObject.getName())) {
       return Optional.empty();
     }
     if (databaseObject instanceof final DependantObject<?> dependantObject) {
@@ -85,10 +91,11 @@ public final class ObjectIds {
    * Creates the identifier of a schema.
    *
    * @param schema Schema, may be null
-   * @return Identifier, or empty if the schema is null. A schema with no name has an identifier
+   * @return Identifier, or empty if the schema is null or has a system-generated name. A schema
+   *     with no name has an identifier
    */
   public static Optional<SchemaId> of(final Schema schema) {
-    if (schema == null) {
+    if (schema == null || isSystemGeneratedName(schema.getName())) {
       return Optional.empty();
     }
     return wellFormed(new SchemaId(schema.getCatalogName(), schema.getName()));
