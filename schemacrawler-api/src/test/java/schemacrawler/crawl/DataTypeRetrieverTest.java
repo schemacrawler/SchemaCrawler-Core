@@ -39,6 +39,7 @@ import org.junit.jupiter.api.TestInstance;
 import schemacrawler.namedobject.NamedObjectSort;
 import schemacrawler.schema.Catalog;
 import schemacrawler.schema.ColumnDataType;
+import schemacrawler.schema.IdentifiersBuilder;
 import schemacrawler.schemacrawler.InformationSchemaKey;
 import schemacrawler.schemacrawler.InformationSchemaViews;
 import schemacrawler.schemacrawler.InformationSchemaViewsBuilder;
@@ -174,7 +175,9 @@ public class DataTypeRetrieverTest {
     final MutableJdbcDriverInfo jdbcDriverInfo =
         new MutableJdbcDriverInfo(connectionInfoBuilder.buildJdbcDriverInformation());
 
-    catalog = new MutableCatalog("", databaseInfo, jdbcDriverInfo);
+    catalog =
+        new MutableCatalog(
+            "", databaseInfo, jdbcDriverInfo, IdentifiersBuilder.builder().toOptions());
     assertThat(catalog.getColumnDataTypes(), is(empty()));
     assertThat(catalog.getSchemas(), is(empty()));
     assertThat(catalog.getDatabaseInfo().getServerInfo(), is(empty()));

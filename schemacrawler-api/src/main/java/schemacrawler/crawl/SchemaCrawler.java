@@ -128,7 +128,8 @@ public final class SchemaCrawler {
             new MutableCatalog(
                 options.title(),
                 new MutableDatabaseInfo(databaseInfo),
-                new MutableJdbcDriverInfo(jdbcDriverInfo));
+                new MutableJdbcDriverInfo(jdbcDriverInfo),
+                retrieverConnection.getIdentifiers());
       }
 
       final String runId = catalog.getCrawlInfo().getRunId();

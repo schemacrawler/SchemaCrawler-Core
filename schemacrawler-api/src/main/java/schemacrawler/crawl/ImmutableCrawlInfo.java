@@ -28,6 +28,7 @@ import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.SignStyle;
 import java.util.UUID;
 import schemacrawler.schema.CrawlInfo;
+import schemacrawler.schema.Identifiers;
 import schemacrawler.schemacrawler.Version;
 import us.fatehi.utility.jdbc.serverfingerprint.DatabaseServerFingerprint;
 import us.fatehi.utility.property.BaseProductVersion;
@@ -38,7 +39,7 @@ import us.fatehi.utility.property.ProductVersion;
 /** SchemaCrawler crawl information. */
 final class ImmutableCrawlInfo implements CrawlInfo {
 
-  @Serial private static final long serialVersionUID = 5982990326485881993L;
+  @Serial private static final long serialVersionUID = -2406385146023817421L;
 
   public static final DateTimeFormatter DATE_TIME_FORMATTER =
       new DateTimeFormatterBuilder()
@@ -99,25 +100,28 @@ final class ImmutableCrawlInfo implements CrawlInfo {
   private final ProductVersion jvmVersion;
   private final ProductVersion operatingSystemVersion;
   private final ProductVersion schemaCrawlerVersion;
-
   private final ProductVersion databaseVersion;
-
   private final ProductVersion jdbcDriverVersion;
-
   private final DatabaseServerFingerprint databaseServerFingerprint;
+  private final Identifiers identifiers;
 
   ImmutableCrawlInfo(
-      final String title, final ProductVersion databaseInfo, final ProductVersion jdbcDriverInfo) {
-    this(title, databaseInfo, jdbcDriverInfo, null);
+      final String title,
+      final ProductVersion databaseInfo,
+      final ProductVersion jdbcDriverInfo,
+      final Identifiers identifiers) {
+    this(title, databaseInfo, jdbcDriverInfo, identifiers, null);
   }
 
   ImmutableCrawlInfo(
       final String title,
       final ProductVersion databaseInfo,
       final ProductVersion jdbcDriverInfo,
+      final Identifiers identifiers,
       final DatabaseServerFingerprint databaseServerFingerprint) {
     requireNonNull(databaseInfo, "No database information provided");
     requireNonNull(jdbcDriverInfo, "No JDBC driver information provided");
+    this.identifiers = requireNonNull(identifiers, "No identifiers provided");
     this.title = trimToEmpty(title);
     this.databaseServerFingerprint = databaseServerFingerprint;
 
@@ -190,6 +194,11 @@ final class ImmutableCrawlInfo implements CrawlInfo {
   @Override
   public String getTitle() {
     return title;
+  }
+
+  @Override
+  public Identifiers identifiers() {
+    return identifiers;
   }
 
   /** {@inheritDoc} */

@@ -19,6 +19,7 @@ import schemacrawler.namedobject.NamedObjectIndex;
 import schemacrawler.namedobject.NamedObjectIndexes;
 import schemacrawler.schema.CrawlInfo;
 import schemacrawler.schema.DatabaseUser;
+import schemacrawler.schema.Identifiers;
 import schemacrawler.schema.NamedObjectKey;
 import schemacrawler.schema.Schema;
 import schemacrawler.schemacrawler.SchemaReference;
@@ -49,11 +50,13 @@ final class MutableCatalog
   MutableCatalog(
       final String title,
       final MutableDatabaseInfo databaseInfo,
-      final MutableJdbcDriverInfo jdbcDriverInfo) {
+      final MutableJdbcDriverInfo jdbcDriverInfo,
+      final Identifiers identifiers) {
     this(
         title,
         databaseInfo,
         jdbcDriverInfo,
+        identifiers,
         NamedObjectIndexes.newBuildableNamedObjectIndex(),
         NamedObjectIndexes.newBuildableSchemaIndex(),
         NamedObjectIndexes.newBuildableDatabaseObjectIndex(),
@@ -67,6 +70,7 @@ final class MutableCatalog
       final String title,
       final MutableDatabaseInfo databaseInfo,
       final MutableJdbcDriverInfo jdbcDriverInfo,
+      final Identifiers identifiers,
       final BuildableNamedObjectIndex<DatabaseUser> databaseUsers,
       final BuildableNamedObjectIndex<Schema> schemas,
       final BuildableDatabaseObjectIndex<MutableColumnDataType> columnDataTypes,
@@ -90,7 +94,8 @@ final class MutableCatalog
             .withDatabaseProductVersion(databaseInfo)
             .build();
     crawlInfo =
-        new ImmutableCrawlInfo(title, databaseInfo, jdbcDriverInfo, databaseServerFingerprint);
+        new ImmutableCrawlInfo(
+            title, databaseInfo, jdbcDriverInfo, identifiers, databaseServerFingerprint);
 
     this.databaseUsers = databaseUsers;
     this.schemas = schemas;

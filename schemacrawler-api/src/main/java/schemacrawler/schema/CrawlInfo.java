@@ -86,6 +86,15 @@ public interface CrawlInfo extends Serializable {
   String getTitle();
 
   /**
+   * Gets the identifier rules of the database that was crawled, so that names can be quoted the
+   * same way without a database connection. It is not named as a property, so that it is not
+   * written to JSON or YAML output.
+   *
+   * @return Identifier rules
+   */
+  Identifiers identifiers();
+
+  /**
    * Gets the standard SchemaCrawler header as a block of six comment lines, each made of the
    * comment marker, one space and a label with its value. The header carries the SchemaCrawler
    * version, the crawl time in UTC, and the database, driver, operating system and JVM versions.

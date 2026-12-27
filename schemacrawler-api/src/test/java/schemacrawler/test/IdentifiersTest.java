@@ -15,6 +15,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.util.logging.Level;
 import org.junit.jupiter.api.Test;
@@ -49,7 +50,8 @@ public class IdentifiersTest {
     final Identifiers failedIdentifiers =
         IdentifiersBuilder.builder().fromConnection(connection).toOptions();
 
-    // Connection-specific information is skipped, and the SQL 2003 reserved words remain
+    // Connection-specific information is skipped, and the SQL 2003 reserved words
+    // remain
     assertThat(failedIdentifiers.isReservedWord("SELECT"), is(true));
     assertThat(
         logs.contains(Level.WARNING, "Could not obtain connection-specific information"), is(true));
@@ -64,6 +66,22 @@ public class IdentifiersTest {
       assertThat(word, identifiers.isReservedWord(word), is(false));
       assertThat(word, identifiers.isToBeQuoted(word), is(false));
     }
+  }
+
+  @Test
+  public void fromOptionsKeepsDatabaseReservedWords() throws Exception {
+    final DatabaseMetaData metaData = mock(DatabaseMetaData.class);
+    when(metaData.getSQLKeywords()).thenReturn("databaseword");
+    final Connection connection = mock(Connection.class);
+    when(connection.getMetaData()).thenReturn(metaData);
+    final Identifiers databaseIdentifiers =
+        IdentifiersBuilder.builder().fromConnection(connection).toOptions();
+
+    final Identifiers copiedIdentifiers =
+        IdentifiersBuilder.builder().fromOptions(databaseIdentifiers).toOptions();
+
+    assertThat(copiedIdentifiers.isReservedWord("DATABASEWORD"), is(true));
+    assertThat(copiedIdentifiers.isReservedWord("SELECT"), is(true));
   }
 
   @Test

@@ -21,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import schemacrawler.namedobject.BuildableDatabaseObjectIndex;
 import schemacrawler.namedobject.NamedObjectIndexes;
 import schemacrawler.schema.Identifiers;
+import schemacrawler.schema.IdentifiersBuilder;
 import schemacrawler.schemacrawler.InformationSchemaViews;
 import schemacrawler.schemacrawler.Query;
 import schemacrawler.schemacrawler.SchemaCrawlerOptions;
@@ -60,7 +61,9 @@ public abstract class AbstractParameterRetrieverTest {
     when(retrieverConnection.getIdentifiers()).thenReturn(identifiers);
 
     // Setup Catalog and Options
-    catalog = new MutableCatalog("", databaseInfo, jdbcDriverInfo);
+    catalog =
+        new MutableCatalog(
+            "", databaseInfo, jdbcDriverInfo, IdentifiersBuilder.builder().toOptions());
     final SchemaCrawlerOptions options = SchemaCrawlerOptionsBuilder.newSchemaCrawlerOptions();
 
     // Setup InformationSchemaViews

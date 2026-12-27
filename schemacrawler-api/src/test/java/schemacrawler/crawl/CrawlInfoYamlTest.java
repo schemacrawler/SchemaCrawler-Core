@@ -17,6 +17,7 @@ import static org.hamcrest.Matchers.startsWith;
 
 import org.junit.jupiter.api.Test;
 import schemacrawler.schema.CrawlInfo;
+import schemacrawler.schema.IdentifiersBuilder;
 import tools.jackson.core.JacksonException;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 import us.fatehi.utility.property.BaseProductVersion;
@@ -27,7 +28,28 @@ public class CrawlInfoYamlTest {
     return new ImmutableCrawlInfo(
         title,
         new BaseProductVersion("TestDB", "v1.0"),
-        new BaseProductVersion("TestDB JDBC Driver", "v2.0"));
+        new BaseProductVersion("TestDB JDBC Driver", "v2.0"),
+        IdentifiersBuilder.builder().toOptions());
+  }
+
+  @Test
+  public void blankValuesAreStillWritten() {
+    final String text = crawlInfo("").toString();
+
+    assertThat(text, containsString("  title: \"\"" + lineSeparator()));
+    assertThat(text, containsString("    fingerprint: \"\"" + lineSeparator()));
+  }
+
+  @Test
+  public void controlCharacterIsEscaped() throws JacksonException {
+    final String title = "a\tb";
+    final String text = crawlInfo(title).toString();
+
+    assertThat(text, containsString("  title: \"a\\tb\"" + lineSeparator()));
+    assertThat(text, not(containsString("\t")));
+    assertThat(
+        YAMLMapper.builder().build().readTree(text).get("crawl-info").get("title").asString(),
+        is(title));
   }
 
   @Test
@@ -63,30 +85,10 @@ public class CrawlInfoYamlTest {
   }
 
   @Test
-  public void blankValuesAreStillWritten() {
-    final String text = crawlInfo("").toString();
-
-    assertThat(text, containsString("  title: \"\"" + lineSeparator()));
-    assertThat(text, containsString("    fingerprint: \"\"" + lineSeparator()));
-  }
-
-  @Test
   public void specialCharactersAreEscaped() throws JacksonException {
     final String title = "a \"quote\" \\ back: colon # hash";
     final String text = crawlInfo(title).toString();
 
-    assertThat(
-        YAMLMapper.builder().build().readTree(text).get("crawl-info").get("title").asString(),
-        is(title));
-  }
-
-  @Test
-  public void controlCharacterIsEscaped() throws JacksonException {
-    final String title = "a\tb";
-    final String text = crawlInfo(title).toString();
-
-    assertThat(text, containsString("  title: \"a\\tb\"" + lineSeparator()));
-    assertThat(text, not(containsString("\t")));
     assertThat(
         YAMLMapper.builder().build().readTree(text).get("crawl-info").get("title").asString(),
         is(title));
