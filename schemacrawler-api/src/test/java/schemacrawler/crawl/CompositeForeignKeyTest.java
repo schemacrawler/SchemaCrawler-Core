@@ -43,25 +43,6 @@ public class CompositeForeignKeyTest {
 
   private Table chapters;
 
-  @BeforeAll
-  public void loadCatalog(final Connection connection) {
-    final Catalog catalog = getCatalog(connection, schemaCrawlerOptionsWithMaximumSchemaInfoLevel);
-    chapters =
-        catalog.getTables().stream()
-            .filter(table -> table.getFullName().equals("PUBLIC.BOOKS.CHAPTERS"))
-            .findFirst()
-            .orElseThrow();
-  }
-
-  @Test
-  public void singleColumnForeignKey() {
-    final ForeignKey foreignKey = chapters.lookupForeignKey("FK_CHAPTERS_BOOK").orElseThrow();
-
-    assertThat(foreignKey.iterator().next().isSelfReferencing(), is(false));
-    assertThat(
-        mappings(foreignKey), contains("1:PUBLIC.BOOKS.CHAPTERS.BOOKID->PUBLIC.BOOKS.BOOKS.ID"));
-  }
-
   @Test
   public void compositeForeignKey() {
     final ForeignKey foreignKey = chapters.lookupForeignKey("FK_CHAPTERS_CITED").orElseThrow();
@@ -103,11 +84,30 @@ public class CompositeForeignKeyTest {
     assertThat(MetaDataUtility.getImportedForeignKeys(column), is(empty()));
   }
 
+  @BeforeAll
+  public void loadCatalog(final Connection connection) {
+    final Catalog catalog = getCatalog(connection, schemaCrawlerOptionsWithMaximumSchemaInfoLevel);
+    chapters =
+        catalog.getTables().stream()
+            .filter(table -> "PUBLIC.BOOKS.CHAPTERS".equals(table.getFullName()))
+            .findFirst()
+            .orElseThrow();
+  }
+
+  @Test
+  public void singleColumnForeignKey() {
+    final ForeignKey foreignKey = chapters.lookupForeignKey("FK_CHAPTERS_BOOK").orElseThrow();
+
+    assertThat(foreignKey.iterator().next().isSelfReferencing(), is(false));
+    assertThat(
+        mappings(foreignKey), contains("1:PUBLIC.BOOKS.CHAPTERS.BOOKID->PUBLIC.BOOKS.BOOKS.ID"));
+  }
+
   @Test
   public void tableRelationshipsListEachTableOnce() {
     final Table books =
         chapters.getImportedForeignKeys().stream()
-            .filter(foreignKey -> foreignKey.getName().equals("FK_CHAPTERS_BOOK"))
+            .filter(foreignKey -> "FK_CHAPTERS_BOOK".equals(foreignKey.getName()))
             .findFirst()
             .orElseThrow()
             .getPrimaryKeyTable();

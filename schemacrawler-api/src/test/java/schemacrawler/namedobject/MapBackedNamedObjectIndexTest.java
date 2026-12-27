@@ -38,46 +38,6 @@ import schemacrawler.schemacrawler.SchemaReference;
 public class MapBackedNamedObjectIndexTest {
 
   @Test
-  public void mutationUsesCompleteKeysAndReturnsTheActualRemovedValue() {
-    final MapBackedNamedObjectIndex<Schema> index = new MapBackedNamedObjectIndex<>();
-    final Schema first = new SchemaReference(null, "SCHEMA");
-    final Schema replacement = new SchemaReference(null, "SCHEMA");
-    final Schema distinct = new SchemaReference("", "SCHEMA");
-    index.add(first);
-    index.add(replacement);
-    index.add(distinct);
-    assertThat(index.remove(first).orElseThrow(), sameInstance(replacement));
-    assertThat(index.lookup(first.key()), is(Optional.empty()));
-    assertThat(index.remove(first), is(Optional.empty()));
-    assertThat(index.lookup(distinct.key()).orElseThrow(), sameInstance(distinct));
-    assertThat(index.remove(null), is(Optional.empty()));
-  }
-
-  @Test
-  public void immutableMembershipRejectsRemovalAndNullEntriesOrKeys() {
-    final Schema schema = new SchemaReference("CATALOG", "SCHEMA");
-    for (final MapBackedNamedObjectIndex<Schema> index :
-        List.of(
-            new MapBackedNamedObjectIndex<>(List.of(schema)),
-            new MapBackedNamedObjectIndex<Schema>(null),
-            new MapBackedNamedObjectIndex<Schema>(List.of()))) {
-      assertThrows(UnsupportedOperationException.class, () -> index.remove(schema));
-      assertThrows(UnsupportedOperationException.class, () -> index.add(schema));
-      assertThat(index.add(null), is(false));
-      assertThat(index.remove(null), is(Optional.empty()));
-    }
-    assertThrows(
-        NullPointerException.class,
-        () -> new MapBackedNamedObjectIndex<>(Arrays.asList((Schema) null)));
-    final Schema withoutKey = mock(Schema.class);
-    assertThrows(
-        NullPointerException.class, () -> new MapBackedNamedObjectIndex<>(List.of(withoutKey)));
-    final MapBackedNamedObjectIndex<Schema> mutable = new MapBackedNamedObjectIndex<>();
-    assertThrows(NullPointerException.class, () -> mutable.add(withoutKey));
-    assertThrows(NullPointerException.class, () -> mutable.remove(withoutKey));
-  }
-
-  @Test
   public void collectionConstructorCopiesMembershipAndRejectsMutation() {
     final Schema first = new SchemaReference("CATALOG", "first");
     final Schema second = new SchemaReference("CATALOG", "second");
@@ -157,6 +117,43 @@ public class MapBackedNamedObjectIndexTest {
     assertThat(index.toString(), is("CATALOG.first, CATALOG.\"second\""));
   }
 
+  @ParameterizedTest(name = "immutable={0}")
+  @ValueSource(booleans = {true, false})
+  public void fullNameLookupDoesNotCompareUnrelatedOrSingleMatchingObjects(
+      final boolean immutable) {
+    for (final String name : List.of("SCHEMA.with.dot", "\"SCHEMA\"", "", " ", "\t")) {
+      final NamedObject matching = mock(NamedObject.class);
+      final NamedObject unrelated = mock(NamedObject.class);
+      when(matching.key()).thenReturn(new NamedObjectKey("matching"));
+      when(unrelated.key()).thenReturn(new NamedObjectKey("unrelated"));
+      when(matching.getFullName()).thenReturn(name);
+      when(unrelated.getFullName()).thenReturn("unrelated");
+      when(matching.compareTo(any(NamedObject.class)))
+          .thenThrow(new AssertionError("Single match must not be compared"));
+      when(unrelated.compareTo(any(NamedObject.class)))
+          .thenThrow(new AssertionError("Unrelated object must not be compared"));
+      final MapBackedNamedObjectIndex<NamedObject> index;
+      if (immutable) {
+        index = new MapBackedNamedObjectIndex<>(List.of(unrelated, matching));
+      } else {
+        index = new MapBackedNamedObjectIndex<>();
+        index.add(unrelated);
+        index.add(matching);
+      }
+
+      assertThat(index.lookup(name).orElseThrow(), sameInstance(matching));
+      assertThat(index.lookup("missing"), is(Optional.empty()));
+      assertThat(index.lookup(name + "suffix"), is(Optional.empty()));
+      if (name.startsWith("SCHEMA")) {
+        assertThat(index.lookup("schema.with.dot"), is(Optional.empty()));
+      }
+      assertThat(index.lookup("prefix" + name), is(Optional.empty()));
+      assertThat(index.lookup((String) null), is(Optional.empty()));
+      verify(matching, never()).compareTo(any(NamedObject.class));
+      verify(unrelated, never()).compareTo(any(NamedObject.class));
+    }
+  }
+
   @Test
   public void fullNameLookupMatchesBlankSchemaNamesLiterally() {
     final Schema blank = new SchemaReference(null, null);
@@ -167,6 +164,70 @@ public class MapBackedNamedObjectIndexTest {
       assertThat(index.lookup("").orElseThrow(), sameInstance(blank));
       assertThat(index.lookup(" "), is(Optional.empty()));
     }
+  }
+
+  @ParameterizedTest(name = "immutable={0}")
+  @ValueSource(booleans = {true, false})
+  public void fullNameLookupPropagatesMatchingComparisonFailures(final boolean immutable) {
+    final NamedObject first = mock(NamedObject.class);
+    final NamedObject second = mock(NamedObject.class);
+    final AssertionError failure = new AssertionError("Matching objects cannot be compared");
+    when(first.key()).thenReturn(new NamedObjectKey("first"));
+    when(second.key()).thenReturn(new NamedObjectKey("second"));
+    for (final NamedObject object : List.of(first, second)) {
+      when(object.getFullName()).thenReturn("same");
+      when(object.compareTo(any(NamedObject.class))).thenThrow(failure);
+    }
+    final MapBackedNamedObjectIndex<NamedObject> index;
+    if (immutable) {
+      index = new MapBackedNamedObjectIndex<>(List.of(second, first));
+    } else {
+      index = new MapBackedNamedObjectIndex<>();
+      index.add(second);
+      index.add(first);
+    }
+    assertThat(
+        assertThrows(AssertionError.class, () -> index.lookup("same")), sameInstance(failure));
+  }
+
+  @Test
+  public void immutableMembershipRejectsRemovalAndNullEntriesOrKeys() {
+    final Schema schema = new SchemaReference("CATALOG", "SCHEMA");
+    for (final MapBackedNamedObjectIndex<Schema> index :
+        List.of(
+            new MapBackedNamedObjectIndex<>(List.of(schema)),
+            new MapBackedNamedObjectIndex<Schema>(null),
+            new MapBackedNamedObjectIndex<Schema>(List.of()))) {
+      assertThrows(UnsupportedOperationException.class, () -> index.remove(schema));
+      assertThrows(UnsupportedOperationException.class, () -> index.add(schema));
+      assertThat(index.add(null), is(false));
+      assertThat(index.remove(null), is(Optional.empty()));
+    }
+    assertThrows(
+        NullPointerException.class,
+        () -> new MapBackedNamedObjectIndex<>(Arrays.asList((Schema) null)));
+    final Schema withoutKey = mock(Schema.class);
+    assertThrows(
+        NullPointerException.class, () -> new MapBackedNamedObjectIndex<>(List.of(withoutKey)));
+    final MapBackedNamedObjectIndex<Schema> mutable = new MapBackedNamedObjectIndex<>();
+    assertThrows(NullPointerException.class, () -> mutable.add(withoutKey));
+    assertThrows(NullPointerException.class, () -> mutable.remove(withoutKey));
+  }
+
+  @Test
+  public void mutationUsesCompleteKeysAndReturnsTheActualRemovedValue() {
+    final MapBackedNamedObjectIndex<Schema> index = new MapBackedNamedObjectIndex<>();
+    final Schema first = new SchemaReference(null, "SCHEMA");
+    final Schema replacement = new SchemaReference(null, "SCHEMA");
+    final Schema distinct = new SchemaReference("", "SCHEMA");
+    index.add(first);
+    index.add(replacement);
+    index.add(distinct);
+    assertThat(index.remove(first).orElseThrow(), sameInstance(replacement));
+    assertThat(index.lookup(first.key()), is(Optional.empty()));
+    assertThat(index.remove(first), is(Optional.empty()));
+    assertThat(index.lookup(distinct.key()).orElseThrow(), sameInstance(distinct));
+    assertThat(index.remove(null), is(Optional.empty()));
   }
 
   @Test
@@ -216,66 +277,5 @@ public class MapBackedNamedObjectIndexTest {
         List.of(mutable, new MapBackedNamedObjectIndex<>(List.of(first, second)))) {
       assertThat(index.snapshot(), containsInAnyOrder(sameInstance(first), sameInstance(second)));
     }
-  }
-
-  @ParameterizedTest(name = "immutable={0}")
-  @ValueSource(booleans = {true, false})
-  public void fullNameLookupDoesNotCompareUnrelatedOrSingleMatchingObjects(
-      final boolean immutable) {
-    for (final String name : List.of("SCHEMA.with.dot", "\"SCHEMA\"", "", " ", "\t")) {
-      final NamedObject matching = mock(NamedObject.class);
-      final NamedObject unrelated = mock(NamedObject.class);
-      when(matching.key()).thenReturn(new NamedObjectKey("matching"));
-      when(unrelated.key()).thenReturn(new NamedObjectKey("unrelated"));
-      when(matching.getFullName()).thenReturn(name);
-      when(unrelated.getFullName()).thenReturn("unrelated");
-      when(matching.compareTo(any(NamedObject.class)))
-          .thenThrow(new AssertionError("Single match must not be compared"));
-      when(unrelated.compareTo(any(NamedObject.class)))
-          .thenThrow(new AssertionError("Unrelated object must not be compared"));
-      final MapBackedNamedObjectIndex<NamedObject> index;
-      if (immutable) {
-        index = new MapBackedNamedObjectIndex<>(List.of(unrelated, matching));
-      } else {
-        index = new MapBackedNamedObjectIndex<>();
-        index.add(unrelated);
-        index.add(matching);
-      }
-
-      assertThat(index.lookup(name).orElseThrow(), sameInstance(matching));
-      assertThat(index.lookup("missing"), is(Optional.empty()));
-      assertThat(index.lookup(name + "suffix"), is(Optional.empty()));
-      if (name.startsWith("SCHEMA")) {
-        assertThat(index.lookup("schema.with.dot"), is(Optional.empty()));
-      }
-      assertThat(index.lookup("prefix" + name), is(Optional.empty()));
-      assertThat(index.lookup((String) null), is(Optional.empty()));
-      verify(matching, never()).compareTo(any(NamedObject.class));
-      verify(unrelated, never()).compareTo(any(NamedObject.class));
-    }
-  }
-
-  @ParameterizedTest(name = "immutable={0}")
-  @ValueSource(booleans = {true, false})
-  public void fullNameLookupPropagatesMatchingComparisonFailures(final boolean immutable) {
-    final NamedObject first = mock(NamedObject.class);
-    final NamedObject second = mock(NamedObject.class);
-    final AssertionError failure = new AssertionError("Matching objects cannot be compared");
-    when(first.key()).thenReturn(new NamedObjectKey("first"));
-    when(second.key()).thenReturn(new NamedObjectKey("second"));
-    for (final NamedObject object : List.of(first, second)) {
-      when(object.getFullName()).thenReturn("same");
-      when(object.compareTo(any(NamedObject.class))).thenThrow(failure);
-    }
-    final MapBackedNamedObjectIndex<NamedObject> index;
-    if (immutable) {
-      index = new MapBackedNamedObjectIndex<>(List.of(second, first));
-    } else {
-      index = new MapBackedNamedObjectIndex<>();
-      index.add(second);
-      index.add(first);
-    }
-    assertThat(
-        assertThrows(AssertionError.class, () -> index.lookup("same")), sameInstance(failure));
   }
 }

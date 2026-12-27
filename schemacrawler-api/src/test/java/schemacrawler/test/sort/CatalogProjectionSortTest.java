@@ -39,23 +39,19 @@ import schemacrawler.schemacrawler.SchemaReference;
 
 public class CatalogProjectionSortTest {
 
-  @Test
-  public void enumerationsUseFreshNaturalOrderAfterFilteringBySchema() {
-    final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
-    final Table first = newTable(schema, "first");
-    setTableType(first, new TableType("TABLE"));
-    setSortIndex(first, 1);
-    final Table second = newTable(schema, "second");
-    setTableType(second, new TableType("TABLE"));
-    setSortIndex(second, 2);
-    final Catalog projection = projection(List.of(schema), List.of(first, second), List.of());
-    final Collection<Table> previousValues = projection.getTables();
-
-    setSortIndex(second, 0);
-
-    assertThat(previousValues, contains(first, second));
-    assertThat(projection.getTables(), contains(second, first));
-    assertThat(projection.getTables(schema), contains(second, first));
+  private static Catalog projection(
+      final Collection<Schema> schemas,
+      final Collection<Table> tables,
+      final Collection<Routine> routines) {
+    final Catalog source = mock(Catalog.class);
+    when(source.getSchemas()).thenReturn(schemas);
+    when(source.getTables()).thenReturn(tables);
+    when(source.getRoutines()).thenReturn(routines);
+    return CatalogProjectionBuilder.builder(source)
+        .withOptions(
+            SchemaCrawlerOptionsBuilder.newSchemaCrawlerOptions()
+                .withLimitOptions(LimitOptionsBuilder.builder().includeAllRoutines().toOptions()))
+        .build();
   }
 
   @RepeatedTest(100)
@@ -80,16 +76,6 @@ public class CatalogProjectionSortTest {
   }
 
   @Test
-  public void singularRoutineLookupSelectsNaturalFirstOverload() {
-    final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
-    final Routine later = newProcedure(schema, "run", "z");
-    final Routine earlier = newProcedure(schema, "run", "a");
-    final Catalog projection = projection(List.of(schema), List.of(), List.of(later, earlier));
-
-    assertThat(projection.lookupRoutine(schema, "run").orElseThrow(), sameInstance(earlier));
-  }
-
-  @Test
   public void collectionsFollowNaturalNamedObjectOrder() {
     final SchemaReference schema = new SchemaReference("CATALOG", "PUBLIC");
     final Table naturallyEarlierTable = newTable(schema, "Beta");
@@ -105,18 +91,32 @@ public class CatalogProjectionSortTest {
     assertThat(projection.getTables(), contains(naturallyEarlierTable, naturallyLaterTable));
   }
 
-  private static Catalog projection(
-      final Collection<Schema> schemas,
-      final Collection<Table> tables,
-      final Collection<Routine> routines) {
-    final Catalog source = mock(Catalog.class);
-    when(source.getSchemas()).thenReturn(schemas);
-    when(source.getTables()).thenReturn(tables);
-    when(source.getRoutines()).thenReturn(routines);
-    return CatalogProjectionBuilder.builder(source)
-        .withOptions(
-            SchemaCrawlerOptionsBuilder.newSchemaCrawlerOptions()
-                .withLimitOptions(LimitOptionsBuilder.builder().includeAllRoutines().toOptions()))
-        .build();
+  @Test
+  public void enumerationsUseFreshNaturalOrderAfterFilteringBySchema() {
+    final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
+    final Table first = newTable(schema, "first");
+    setTableType(first, new TableType("TABLE"));
+    setSortIndex(first, 1);
+    final Table second = newTable(schema, "second");
+    setTableType(second, new TableType("TABLE"));
+    setSortIndex(second, 2);
+    final Catalog projection = projection(List.of(schema), List.of(first, second), List.of());
+    final Collection<Table> previousValues = projection.getTables();
+
+    setSortIndex(second, 0);
+
+    assertThat(previousValues, contains(first, second));
+    assertThat(projection.getTables(), contains(second, first));
+    assertThat(projection.getTables(schema), contains(second, first));
+  }
+
+  @Test
+  public void singularRoutineLookupSelectsNaturalFirstOverload() {
+    final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
+    final Routine later = newProcedure(schema, "run", "z");
+    final Routine earlier = newProcedure(schema, "run", "a");
+    final Catalog projection = projection(List.of(schema), List.of(), List.of(later, earlier));
+
+    assertThat(projection.lookupRoutine(schema, "run").orElseThrow(), sameInstance(earlier));
   }
 }

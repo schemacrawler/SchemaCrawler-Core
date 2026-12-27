@@ -43,38 +43,6 @@ import schemacrawler.test.utility.crawl.LightTrigger;
 public class NamedObjectComparatorsTest {
 
   @Test
-  public void nullComparatorChecksNullsAndReferenceIdentity() {
-    final NamedObject named = mock(NamedObject.class);
-    final NamedObject otherNamed = mock(NamedObject.class);
-    final Comparator<NamedObject> comparator = Comparator.nullsFirst(null);
-
-    assertThat(comparator.compare(null, null), is(0));
-    assertThat(comparator.compare(named, named), is(0));
-    assertThat(comparator.compare(null, named), lessThan(0));
-    assertThat(comparator.compare(named, null), greaterThan(0));
-    assertThat(comparator.compare(named, otherNamed), is(0));
-  }
-
-  @Test
-  public void sharedComparatorsPlaceNullFirst() {
-    final NamedObject named = mock(NamedObject.class);
-    when(named.getFullName()).thenReturn("NAME");
-    when(named.key()).thenReturn(new NamedObjectKey("NAME"));
-    final List<Comparator<NamedObject>> comparators =
-        List.of(
-            NamedObjectComparators.EXACT_KEY_COMPARATOR,
-            NamedObjectComparators.NAME_THEN_KEY_COMPARATOR,
-            NamedObjectComparators.TYPED_OBJECT_COMPARATOR,
-            NamedObjectComparators.DATABASE_OBJECT_SIMPLE_TYPE_COMPARATOR,
-            NamedObjectComparators.DATABASE_OBJECT_FIELDS_COMPARATOR);
-    for (final Comparator<NamedObject> comparator : comparators) {
-      assertThat(comparator.compare(null, null), is(0));
-      assertThat(comparator.compare(null, named), lessThan(0));
-      assertThat(comparator.compare(named, null), greaterThan(0));
-    }
-  }
-
-  @Test
   public void compareFamilyOrdersSimpleDatabaseObjectTypes() {
     final Schema schema = new SchemaReference("catalog", "schema");
     final Table table = table("TABLE");
@@ -99,6 +67,21 @@ public class NamedObjectComparatorsTest {
         assertBefore(orderedObjects.get(firstIndex), orderedObjects.get(secondIndex));
       }
     }
+  }
+
+  @Test
+  public void compareNameThenKeyUsesExactKeyAfterNormalizedName() {
+    final NamedObject first = mock(NamedObject.class);
+    when(first.getFullName()).thenReturn("a-b");
+    when(first.key()).thenReturn(new NamedObjectKey("a", "b"));
+    final NamedObject second = mock(NamedObject.class);
+    when(second.getFullName()).thenReturn("a b");
+    when(second.key()).thenReturn(new NamedObjectKey("a", "c"));
+
+    final Comparator<NamedObject> comparator = NamedObjectComparators.NAME_THEN_KEY_COMPARATOR;
+
+    assertThat(comparator.compare(first, second), lessThan(0));
+    assertThat(comparator.compare(second, first), greaterThan(0));
   }
 
   @Test
@@ -149,6 +132,19 @@ public class NamedObjectComparatorsTest {
   }
 
   @Test
+  public void nullComparatorChecksNullsAndReferenceIdentity() {
+    final NamedObject named = mock(NamedObject.class);
+    final NamedObject otherNamed = mock(NamedObject.class);
+    final Comparator<NamedObject> comparator = Comparator.nullsFirst(null);
+
+    assertThat(comparator.compare(null, null), is(0));
+    assertThat(comparator.compare(named, named), is(0));
+    assertThat(comparator.compare(null, named), lessThan(0));
+    assertThat(comparator.compare(named, null), greaterThan(0));
+    assertThat(comparator.compare(named, otherNamed), is(0));
+  }
+
+  @Test
   public void schemaOrderingPrecedesDatabaseObjectCategory() {
     final Schema firstSchema = new SchemaReference("catalog", "A_SCHEMA");
     final Schema secondSchema = new SchemaReference("catalog", "Z_SCHEMA");
@@ -171,18 +167,22 @@ public class NamedObjectComparatorsTest {
   }
 
   @Test
-  public void compareNameThenKeyUsesExactKeyAfterNormalizedName() {
-    final NamedObject first = mock(NamedObject.class);
-    when(first.getFullName()).thenReturn("a-b");
-    when(first.key()).thenReturn(new NamedObjectKey("a", "b"));
-    final NamedObject second = mock(NamedObject.class);
-    when(second.getFullName()).thenReturn("a b");
-    when(second.key()).thenReturn(new NamedObjectKey("a", "c"));
-
-    final Comparator<NamedObject> comparator = NamedObjectComparators.NAME_THEN_KEY_COMPARATOR;
-
-    assertThat(comparator.compare(first, second), lessThan(0));
-    assertThat(comparator.compare(second, first), greaterThan(0));
+  public void sharedComparatorsPlaceNullFirst() {
+    final NamedObject named = mock(NamedObject.class);
+    when(named.getFullName()).thenReturn("NAME");
+    when(named.key()).thenReturn(new NamedObjectKey("NAME"));
+    final List<Comparator<NamedObject>> comparators =
+        List.of(
+            NamedObjectComparators.EXACT_KEY_COMPARATOR,
+            NamedObjectComparators.NAME_THEN_KEY_COMPARATOR,
+            NamedObjectComparators.TYPED_OBJECT_COMPARATOR,
+            NamedObjectComparators.DATABASE_OBJECT_SIMPLE_TYPE_COMPARATOR,
+            NamedObjectComparators.DATABASE_OBJECT_FIELDS_COMPARATOR);
+    for (final Comparator<NamedObject> comparator : comparators) {
+      assertThat(comparator.compare(null, null), is(0));
+      assertThat(comparator.compare(null, named), lessThan(0));
+      assertThat(comparator.compare(named, null), greaterThan(0));
+    }
   }
 
   private void assertBefore(final NamedObject first, final NamedObject second) {

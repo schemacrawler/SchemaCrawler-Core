@@ -45,6 +45,12 @@ public class ConceptualObjectTypeTest {
     return ConceptualObjectType.of(constraint);
   }
 
+  private static Optional<ConceptualObjectType> routine(final RoutineType routineType) {
+    final Routine routine = mock(Routine.class);
+    when(routine.getRoutineType()).thenReturn(routineType);
+    return ConceptualObjectType.of(routine);
+  }
+
   private static Optional<ConceptualObjectType> table(final String tableType) {
     final Table table = mock(Table.class);
     when(table.getTableType()).thenReturn(new TableType(tableType));
@@ -75,8 +81,64 @@ public class ConceptualObjectTypeTest {
   }
 
   @Test
+  public void definitionsAndStructure() {
+    final Map<ConceptualObjectType, ConceptualObjectType> broader =
+        Map.of(
+            ConceptualObjectType.view,
+            ConceptualObjectType.table,
+            ConceptualObjectType.key_column,
+            ConceptualObjectType.column,
+            ConceptualObjectType.primary_key,
+            ConceptualObjectType.table_constraint,
+            ConceptualObjectType.unique_key,
+            ConceptualObjectType.table_constraint,
+            ConceptualObjectType.check_constraint,
+            ConceptualObjectType.table_constraint,
+            ConceptualObjectType.foreign_key,
+            ConceptualObjectType.table_constraint,
+            ConceptualObjectType.procedure,
+            ConceptualObjectType.routine,
+            ConceptualObjectType.function,
+            ConceptualObjectType.routine);
+    final Map<ConceptualObjectType, List<ConceptualObjectType>> related =
+        Map.of(
+            ConceptualObjectType.catalog,
+            List.of(ConceptualObjectType.schema),
+            ConceptualObjectType.schema,
+            List.of(ConceptualObjectType.table),
+            ConceptualObjectType.table,
+            List.of(
+                ConceptualObjectType.column,
+                ConceptualObjectType.index,
+                ConceptualObjectType.trigger),
+            ConceptualObjectType.key_column,
+            List.of(
+                ConceptualObjectType.primary_key,
+                ConceptualObjectType.unique_key,
+                ConceptualObjectType.foreign_key));
+    for (final ConceptualObjectType type : ConceptualObjectType.values()) {
+      assertThat(type.name(), type.definition().isBlank(), is(false));
+      assertThat(type.name(), type.broader(), is(Optional.ofNullable(broader.get(type))));
+      assertThat(type.name(), type.related(), is(related.getOrDefault(type, List.of())));
+    }
+  }
+
+  @Test
   public void eighteenObjectTypes() {
     assertThat(ConceptualObjectType.values().length, is(18));
+  }
+
+  @Test
+  public void keyColumns() {
+    assertThat(
+        ConceptualObjectType.of(mock(IndexColumn.class)),
+        is(Optional.of(ConceptualObjectType.key_column)));
+    assertThat(
+        ConceptualObjectType.of(mock(TableConstraintColumn.class)),
+        is(Optional.of(ConceptualObjectType.key_column)));
+    assertThat(
+        ConceptualObjectType.of(mock(KeyColumn.class)),
+        is(Optional.of(ConceptualObjectType.key_column)));
   }
 
   @Test
@@ -105,23 +167,38 @@ public class ConceptualObjectTypeTest {
                 "synonym")));
     final Map<ConceptualObjectType, String> preferred =
         Map.of(
-            ConceptualObjectType.primary_key, "primary key constraint",
-            ConceptualObjectType.unique_key, "unique constraint",
-            ConceptualObjectType.check_constraint, "check constraint",
-            ConceptualObjectType.foreign_key, "referential constraint",
-            ConceptualObjectType.routine, "SQL-invoked routine",
-            ConceptualObjectType.procedure, "SQL-invoked stored procedure",
-            ConceptualObjectType.function, "SQL-invoked function",
-            ConceptualObjectType.sequence, "sequence generator");
+            ConceptualObjectType.primary_key,
+            "primary key constraint",
+            ConceptualObjectType.unique_key,
+            "unique constraint",
+            ConceptualObjectType.check_constraint,
+            "check constraint",
+            ConceptualObjectType.foreign_key,
+            "referential constraint",
+            ConceptualObjectType.routine,
+            "SQL-invoked routine",
+            ConceptualObjectType.procedure,
+            "SQL-invoked stored procedure",
+            ConceptualObjectType.function,
+            "SQL-invoked function",
+            ConceptualObjectType.sequence,
+            "sequence generator");
     final Map<ConceptualObjectType, List<String>> alternate =
         Map.of(
-            ConceptualObjectType.view, List.of("viewed table"),
-            ConceptualObjectType.unique_key, List.of("unique key"),
-            ConceptualObjectType.foreign_key, List.of("foreign key constraint"),
-            ConceptualObjectType.routine, List.of("routine"),
-            ConceptualObjectType.procedure, List.of("procedure"),
-            ConceptualObjectType.function, List.of("function"),
-            ConceptualObjectType.sequence, List.of("sequence"));
+            ConceptualObjectType.view,
+            List.of("viewed table"),
+            ConceptualObjectType.unique_key,
+            List.of("unique key"),
+            ConceptualObjectType.foreign_key,
+            List.of("foreign key constraint"),
+            ConceptualObjectType.routine,
+            List.of("routine"),
+            ConceptualObjectType.procedure,
+            List.of("procedure"),
+            ConceptualObjectType.function,
+            List.of("function"),
+            ConceptualObjectType.sequence,
+            List.of("sequence"));
     for (final ConceptualObjectType type : ConceptualObjectType.values()) {
       assertThat(type.name(), type.toString(), is(type.name()));
       assertThat(type.name(), type.preferredLabel().isBlank(), is(false));
@@ -138,39 +215,6 @@ public class ConceptualObjectTypeTest {
   }
 
   @Test
-  public void definitionsAndStructure() {
-    final Map<ConceptualObjectType, ConceptualObjectType> broader =
-        Map.of(
-            ConceptualObjectType.view, ConceptualObjectType.table,
-            ConceptualObjectType.key_column, ConceptualObjectType.column,
-            ConceptualObjectType.primary_key, ConceptualObjectType.table_constraint,
-            ConceptualObjectType.unique_key, ConceptualObjectType.table_constraint,
-            ConceptualObjectType.check_constraint, ConceptualObjectType.table_constraint,
-            ConceptualObjectType.foreign_key, ConceptualObjectType.table_constraint,
-            ConceptualObjectType.procedure, ConceptualObjectType.routine,
-            ConceptualObjectType.function, ConceptualObjectType.routine);
-    final Map<ConceptualObjectType, List<ConceptualObjectType>> related =
-        Map.of(
-            ConceptualObjectType.catalog, List.of(ConceptualObjectType.schema),
-            ConceptualObjectType.schema, List.of(ConceptualObjectType.table),
-            ConceptualObjectType.table,
-                List.of(
-                    ConceptualObjectType.column,
-                    ConceptualObjectType.index,
-                    ConceptualObjectType.trigger),
-            ConceptualObjectType.key_column,
-                List.of(
-                    ConceptualObjectType.primary_key,
-                    ConceptualObjectType.unique_key,
-                    ConceptualObjectType.foreign_key));
-    for (final ConceptualObjectType type : ConceptualObjectType.values()) {
-      assertThat(type.name(), type.definition().isBlank(), is(false));
-      assertThat(type.name(), type.broader(), is(Optional.ofNullable(broader.get(type))));
-      assertThat(type.name(), type.related(), is(related.getOrDefault(type, List.of())));
-    }
-  }
-
-  @Test
   public void namedObjects() {
     assertThat(
         ConceptualObjectType.of(mock(Column.class)), is(Optional.of(ConceptualObjectType.column)));
@@ -182,19 +226,6 @@ public class ConceptualObjectTypeTest {
   }
 
   @Test
-  public void keyColumns() {
-    assertThat(
-        ConceptualObjectType.of(mock(IndexColumn.class)),
-        is(Optional.of(ConceptualObjectType.key_column)));
-    assertThat(
-        ConceptualObjectType.of(mock(TableConstraintColumn.class)),
-        is(Optional.of(ConceptualObjectType.key_column)));
-    assertThat(
-        ConceptualObjectType.of(mock(KeyColumn.class)),
-        is(Optional.of(ConceptualObjectType.key_column)));
-  }
-
-  @Test
   public void references() {
     assertThat(
         ConceptualObjectType.of(mock(ForeignKey.class)),
@@ -203,12 +234,6 @@ public class ConceptualObjectTypeTest {
     assertThat(
         ConceptualObjectType.of(mock(TableReference.class)),
         is(Optional.of(ConceptualObjectType.table_constraint)));
-  }
-
-  private static Optional<ConceptualObjectType> routine(final RoutineType routineType) {
-    final Routine routine = mock(Routine.class);
-    when(routine.getRoutineType()).thenReturn(routineType);
-    return ConceptualObjectType.of(routine);
   }
 
   @Test

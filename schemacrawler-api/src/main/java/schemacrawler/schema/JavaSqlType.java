@@ -83,7 +83,7 @@ public final class JavaSqlType implements SQLType, Serializable, Comparable<Java
     if (this == obj) {
       return true;
     }
-    if ((obj == null) || (getClass() != obj.getClass())) {
+    if (obj == null || getClass() != obj.getClass()) {
       return false;
     }
     final JavaSqlType other = (JavaSqlType) obj;

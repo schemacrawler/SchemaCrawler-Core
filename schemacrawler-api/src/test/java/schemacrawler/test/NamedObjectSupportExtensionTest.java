@@ -35,20 +35,6 @@ public class NamedObjectSupportExtensionTest {
   }
 
   @Test
-  public void publicAttributeBaseSupportsExternalSubclassesAndGenericIndexes() {
-    final ExtendedNamedObject object = new ExtendedNamedObject("object");
-    object.setAttribute("attribute", "value");
-    final BuildableNamedObjectIndex<ExtendedNamedObject> mutable =
-        NamedObjectIndexes.newBuildableNamedObjectIndex();
-    mutable.add(object);
-    final NamedObjectIndex<ExtendedNamedObject> index = mutable;
-    assertThat(index.lookup(object.key()).orElseThrow(), sameInstance(object));
-    final ExtendedNamedObject copy = SerializationUtils.clone(object);
-    assertThat(copy.key(), is(object.key()));
-    assertThat(copy.getAttribute("attribute"), is("value"));
-  }
-
-  @Test
   public void databaseIndexesAreUsableOutsideSupportPackage() {
     final LightTable namedObject = new LightTable("table");
     namedObject.setAttribute("attribute", "value");
@@ -64,5 +50,19 @@ public class NamedObjectSupportExtensionTest {
     final LightTable clonedNamedObject = SerializationUtils.clone(namedObject);
     assertThat(clonedNamedObject.key(), is(namedObject.key()));
     assertThat(clonedNamedObject.getAttribute("attribute"), is("value"));
+  }
+
+  @Test
+  public void publicAttributeBaseSupportsExternalSubclassesAndGenericIndexes() {
+    final ExtendedNamedObject object = new ExtendedNamedObject("object");
+    object.setAttribute("attribute", "value");
+    final BuildableNamedObjectIndex<ExtendedNamedObject> mutable =
+        NamedObjectIndexes.newBuildableNamedObjectIndex();
+    mutable.add(object);
+    final NamedObjectIndex<ExtendedNamedObject> index = mutable;
+    assertThat(index.lookup(object.key()).orElseThrow(), sameInstance(object));
+    final ExtendedNamedObject copy = SerializationUtils.clone(object);
+    assertThat(copy.key(), is(object.key()));
+    assertThat(copy.getAttribute("attribute"), is("value"));
   }
 }

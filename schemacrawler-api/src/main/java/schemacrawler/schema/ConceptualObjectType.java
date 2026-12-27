@@ -202,18 +202,6 @@ public enum ConceptualObjectType {
     return Optional.empty();
   }
 
-  private static ConceptualObjectType ofRoutine(final Routine routineObject) {
-    final RoutineType routineType = routineObject.getRoutineType();
-    if (routineType == null) {
-      return routine;
-    }
-    return switch (routineType) {
-      case procedure -> procedure;
-      case function -> function;
-      default -> routine;
-    };
-  }
-
   private static ConceptualObjectType ofConstraint(final TableConstraint constraint) {
     final TableConstraintType constraintType = constraint.getType();
     if (constraintType == null) {
@@ -224,6 +212,18 @@ public enum ConceptualObjectType {
       case unique, alternate_key -> unique_key;
       case check -> check_constraint;
       default -> table_constraint;
+    };
+  }
+
+  private static ConceptualObjectType ofRoutine(final Routine routineObject) {
+    final RoutineType routineType = routineObject.getRoutineType();
+    if (routineType == null) {
+      return routine;
+    }
+    return switch (routineType) {
+      case procedure -> procedure;
+      case function -> function;
+      default -> routine;
     };
   }
 

@@ -40,6 +40,28 @@ import schemacrawler.schemacrawler.SchemaReference;
 
 public class DatabaseObjectIndexSortTest {
 
+  private static <D extends DatabaseObject> DatabaseObjectIndex<D> index(
+      final boolean immutable, final List<D> values) {
+    if (immutable) {
+      return NamedObjectIndexes.newImmutableDatabaseObjectIndex(values);
+    }
+    final BuildableDatabaseObjectIndex<D> index =
+        NamedObjectIndexes.newBuildableDatabaseObjectIndex();
+    values.forEach(index::add);
+    return index;
+  }
+
+  private static DatabaseObjectIndex<Routine> index(
+      final boolean immutable, final List<Routine> values, final boolean supportsOverloads) {
+    if (immutable) {
+      return NamedObjectIndexes.newImmutableRoutineIndex(values);
+    }
+    final BuildableDatabaseObjectIndex<Routine> index =
+        NamedObjectIndexes.newBuildableRoutineIndex();
+    values.forEach(index::add);
+    return index;
+  }
+
   @ParameterizedTest(name = "immutable={0}")
   @ValueSource(booleans = {true, false})
   public void enumerationsAreFreshSortedDetachedAndUnmodifiable(final boolean immutable) {
@@ -63,31 +85,6 @@ public class DatabaseObjectIndexSortTest {
     assertThrows(UnsupportedOperationException.class, () -> values.clear());
     assertThrows(UnsupportedOperationException.class, () -> index.snapshot().clear());
     assertThat(index.toString(), is(second + ", " + first));
-  }
-
-  @ParameterizedTest(name = "immutable={0}")
-  @ValueSource(booleans = {true, false})
-  public void routineIndexSelectsNaturalFirstOverloadAndPreservesCompleteKeys(
-      final boolean immutable) {
-    final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
-    final Routine earlier = newProcedure(schema, "run", "a");
-    final Routine later = newProcedure(schema, "run", "z");
-    final Routine nullSpecific = newProcedure(schema, "nullable", null);
-    final Routine emptySpecific = newProcedure(schema, "nullable", "");
-    final DatabaseObjectIndex<Routine> index =
-        index(immutable, List.of(later, earlier, nullSpecific, emptySpecific), true);
-
-    assertThat(index.lookup(schema, "run").orElseThrow(), sameInstance(earlier));
-    assertThat(index.getObjects(schema, "run"), contains(earlier, later));
-    assertThrows(
-        UnsupportedOperationException.class, () -> index.getObjects(schema, "run").clear());
-    assertThat(index.lookup(earlier.getFullName()).orElseThrow(), sameInstance(earlier));
-    assertThat(index.lookup(schema, "a"), is(Optional.empty()));
-    for (final Routine routine : List.of(earlier, later, nullSpecific, emptySpecific)) {
-      assertThat(index.lookup(routine.key()).orElseThrow(), sameInstance(routine));
-    }
-    assertThat(index.lookup(schema, "nullable").isPresent(), is(true));
-    assertThat(index.lookup(schema.key().with("nullable")), is(Optional.empty()));
   }
 
   @ParameterizedTest(name = "immutable={0}")
@@ -120,6 +117,31 @@ public class DatabaseObjectIndexSortTest {
 
   @ParameterizedTest(name = "immutable={0}")
   @ValueSource(booleans = {true, false})
+  public void routineIndexSelectsNaturalFirstOverloadAndPreservesCompleteKeys(
+      final boolean immutable) {
+    final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
+    final Routine earlier = newProcedure(schema, "run", "a");
+    final Routine later = newProcedure(schema, "run", "z");
+    final Routine nullSpecific = newProcedure(schema, "nullable", null);
+    final Routine emptySpecific = newProcedure(schema, "nullable", "");
+    final DatabaseObjectIndex<Routine> index =
+        index(immutable, List.of(later, earlier, nullSpecific, emptySpecific), true);
+
+    assertThat(index.lookup(schema, "run").orElseThrow(), sameInstance(earlier));
+    assertThat(index.getObjects(schema, "run"), contains(earlier, later));
+    assertThrows(
+        UnsupportedOperationException.class, () -> index.getObjects(schema, "run").clear());
+    assertThat(index.lookup(earlier.getFullName()).orElseThrow(), sameInstance(earlier));
+    assertThat(index.lookup(schema, "a"), is(Optional.empty()));
+    for (final Routine routine : List.of(earlier, later, nullSpecific, emptySpecific)) {
+      assertThat(index.lookup(routine.key()).orElseThrow(), sameInstance(routine));
+    }
+    assertThat(index.lookup(schema, "nullable").isPresent(), is(true));
+    assertThat(index.lookup(schema.key().with("nullable")), is(Optional.empty()));
+  }
+
+  @ParameterizedTest(name = "immutable={0}")
+  @ValueSource(booleans = {true, false})
   public void serializationPreservesSortedValuesAndSchemaLookup(final boolean immutable) {
     final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
     final Table earlier = newTable(schema, "A");
@@ -131,27 +153,5 @@ public class DatabaseObjectIndexSortTest {
     assertThat(copy.snapshot().size(), is(2));
     assertThat(copy.lookup(schema, "A").orElseThrow().key(), is(earlier.key()));
     assertThat(copy.toString(), is(original.toString()));
-  }
-
-  private static <D extends DatabaseObject> DatabaseObjectIndex<D> index(
-      final boolean immutable, final List<D> values) {
-    if (immutable) {
-      return NamedObjectIndexes.newImmutableDatabaseObjectIndex(values);
-    }
-    final BuildableDatabaseObjectIndex<D> index =
-        NamedObjectIndexes.newBuildableDatabaseObjectIndex();
-    values.forEach(index::add);
-    return index;
-  }
-
-  private static DatabaseObjectIndex<Routine> index(
-      final boolean immutable, final List<Routine> values, final boolean supportsOverloads) {
-    if (immutable) {
-      return NamedObjectIndexes.newImmutableRoutineIndex(values);
-    }
-    final BuildableDatabaseObjectIndex<Routine> index =
-        NamedObjectIndexes.newBuildableRoutineIndex();
-    values.forEach(index::add);
-    return index;
   }
 }

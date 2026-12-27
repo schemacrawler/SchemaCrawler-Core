@@ -57,7 +57,7 @@ sealed class MutableTable extends AbstractDatabaseObject implements Table permit
   @Serial private static final long serialVersionUID = 3257290248802284852L;
 
   private static final Comparator<MutableTable> TABLE_COMPARATOR =
-      Comparator.comparingInt((MutableTable table) -> table.sortIndex)
+      Comparator.comparingInt((final MutableTable table) -> table.sortIndex)
           .thenComparing(NamedObjectComparators.TYPED_OBJECT_COMPARATOR)
           .thenComparing(NamedObjectComparators.NAME_THEN_KEY_COMPARATOR);
 

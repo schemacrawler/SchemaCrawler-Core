@@ -25,8 +25,6 @@ final class ColumnPartial extends AbstractDependantObject<Table>
 
   @Serial private static final long serialVersionUID = 502720342852782630L;
 
-  private Column referencedColumn;
-
   ColumnPartial(final Column column) {
     this(requireNonNull(column, "No column provided").getParent(), column.getName());
     addAttributes(column.getAttributes());
@@ -132,9 +130,5 @@ final class ColumnPartial extends AbstractDependantObject<Table>
   @Override
   public Optional<Privilege<Column>> lookupPrivilege(final String name) {
     throw new NotLoadedException(this);
-  }
-
-  void setReferencedColumn(final Column referencedColumn) {
-    this.referencedColumn = referencedColumn;
   }
 }

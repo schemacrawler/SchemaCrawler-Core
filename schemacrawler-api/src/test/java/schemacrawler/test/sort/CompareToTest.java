@@ -102,6 +102,123 @@ public class CompareToTest {
     assertThat(treeSet.add(different), is(true));
   }
 
+  /**
+   * See: <a href= "https://github.com/schemacrawler/SchemaCrawler/issues/228">Inconsistent table
+   * comparison</a>
+   */
+  @Test
+  public void compareTables() {
+    final Table tbl = newTable(new SchemaReference(null, "public"), "booking_detail");
+    setTableType(tbl, new TableType("table"));
+
+    final View view = newView(new SchemaReference(null, "public"), "blog_monthly_stat_fa");
+    setTableType(view, new TableType("materialized view"));
+
+    assertThat(view, greaterThan(null));
+    assertThat(tbl, greaterThan(null));
+
+    assertThat(tbl, comparesEqualTo(tbl));
+    assertThat(view, comparesEqualTo(view));
+
+    assertThat(tbl, lessThan(view));
+    assertThat(view, greaterThan(tbl));
+  }
+
+  @Test
+  public void compareTablesAndDependantsByFamilyInBothDirections() {
+    final Schema schema = new SchemaReference("catalog", "schema");
+    final Table table = newTable(schema, "TABLE");
+    final Column column = newColumn(table, "COLUMN");
+    final Index index = newIndex(table, "INDEX");
+
+    assertThat(schema.compareTo(table), lessThan(0));
+    assertThat(table.compareTo(schema), greaterThan(0));
+    assertThat(table.compareTo(column), lessThan(0));
+    assertThat(column.compareTo(table), greaterThan(0));
+    assertThat(table.compareTo(index), lessThan(0));
+    assertThat(index.compareTo(table), greaterThan(0));
+
+    final List<Object> expectedSortOrder = List.of(schema, table, column);
+    final List<List<NamedObject>> permutations =
+        List.of(
+            List.of(schema, table, column),
+            List.of(schema, column, table),
+            List.of(table, schema, column),
+            List.of(table, column, schema),
+            List.of(column, schema, table),
+            List.of(column, table, schema));
+    for (final List<NamedObject> permutation : permutations) {
+      assertThat(
+          "Expected: %s%nActual:  %s".formatted(expectedSortOrder, permutation),
+          permutation.stream().sorted(NamedObjectSort.natural).toList(),
+          is(expectedSortOrder));
+    }
+  }
+
+  @Test
+  public void databaseObject() {
+    final SchemaReference schema = new SchemaReference("catalog", "schema");
+    final SchemaReference schema1 = new SchemaReference("catalog", "schema1");
+    final DatabaseObject tstDbObj1 = newDatabaseObject(schema, "tstDbObj1");
+    final DatabaseObject tstDbObj2 = newDatabaseObject(schema, "tstDbObj2");
+    final DatabaseObject tstDbObj3 = newDatabaseObject(schema1, "tstDbObj1");
+
+    assertThat(tstDbObj1, greaterThan(null));
+    assertThat(tstDbObj2, greaterThan(null));
+    assertThat(tstDbObj3, greaterThan(null));
+
+    assertThat(tstDbObj1, lessThan(tstDbObj2));
+    assertThat(tstDbObj2, greaterThan(tstDbObj1));
+
+    assertThat(tstDbObj1, lessThan(tstDbObj3));
+    assertThat(tstDbObj2, lessThan(tstDbObj3));
+    assertThat(tstDbObj3, greaterThan(tstDbObj1));
+    assertThat(tstDbObj3, greaterThan(tstDbObj2));
+
+    assertThat(
+        tstDbObj1,
+        lessThan(
+            new NamedObject() {
+
+              @Override
+              public int compareTo(final NamedObject o) {
+                return 0;
+              }
+
+              @Override
+              public String getFullName() {
+                return "";
+              }
+
+              @Override
+              public String getName() {
+                return "";
+              }
+
+              @Override
+              public NamedObjectKey key() {
+                return null;
+              }
+            }));
+  }
+
+  @Test
+  public void dependantComparisonUsesParentBeforeLocalPosition() {
+    final Schema schema = new SchemaReference("catalog", "schema");
+    final Table firstParent = newTable(schema, "Z_PARENT");
+    final Table secondParent = newTable(schema, "A_PARENT");
+    setSortIndex(firstParent, 0);
+    setSortIndex(secondParent, 1);
+
+    final Column firstColumn = newColumn(firstParent, "Z_COLUMN");
+    final Column secondColumn = newColumn(secondParent, "A_COLUMN");
+    setOrdinalPosition(firstColumn, 2);
+    setOrdinalPosition(secondColumn, 1);
+
+    assertThat(firstColumn.compareTo(secondColumn), lessThan(0));
+    assertThat(secondColumn.compareTo(firstColumn), greaterThan(0));
+  }
+
   @Test
   public void equalsHashCodeAndCompareToAreConsistent() {
     final Schema schema = new SchemaReference("catalog", "schema");
@@ -168,6 +285,57 @@ public class CompareToTest {
   }
 
   @Test
+  public void implicitAssociationComparisonDoesNotReadMappings() {
+    final Schema schema = new SchemaReference("catalog", "schema");
+    final Table child = newTable(schema, "CHILD");
+    final Table parent = newTable(schema, "PARENT");
+    final TableReference first = spy(newImplicitAssociation("IA_A", child, parent, "Z_COLUMN"));
+    final TableReference second = spy(newImplicitAssociation("IA_Z", child, parent, "A_COLUMN"));
+
+    assertThat(first.compareTo(second), lessThan(0));
+    assertThat(second.compareTo(first), greaterThan(0));
+    assertThat(NamedObjectSort.natural.compare(first, second), lessThan(0));
+    verify(first, never()).getColumnReferences();
+    verify(second, never()).getColumnReferences();
+    verify(first, never()).getConstrainedColumns();
+    verify(second, never()).getConstrainedColumns();
+  }
+
+  @Test
+  public void indexComparisonDoesNotReadColumns() {
+    final Table table = newTable(new SchemaReference(), "TABLE");
+    final Index first = spy(newIndex(table, "A_INDEX"));
+    final Index second = spy(newIndex(table, "Z_INDEX"));
+
+    assertThat(first.compareTo(second), lessThan(0));
+    assertThat(second.compareTo(first), greaterThan(0));
+    verify(first, never()).getColumns();
+    verify(second, never()).getColumns();
+  }
+
+  @Test
+  public void indexesRetainUniqueFirstOrderingAndTypeAndNameTieBreakers() {
+    final Table table = newTable(new SchemaReference(), "TABLE");
+    final Index first = newIndex(table, "Z");
+    final Index second = newIndex(table, "A");
+    setUnique(first, true);
+    setUnique(second, false);
+    setIndexType(first, IndexType.other);
+    setIndexType(second, IndexType.clustered);
+    assertThat(first, lessThan(second));
+    assertThat(second, greaterThan(first));
+
+    setUnique(second, true);
+    assertThat(first, greaterThan(second));
+    assertThat(second, lessThan(first));
+
+    setIndexType(second, IndexType.other);
+    assertThat(first, greaterThan(second));
+    assertThat(second, lessThan(first));
+    assertThat(first, comparesEqualTo(first));
+  }
+
+  @Test
   public void naturalKeyTiesRetainAllIdentitiesAcrossPermutations() {
     final Schema schema = new SchemaReference("catalog", "schema");
     final Table child = newTable(schema, "CHILD");
@@ -203,14 +371,27 @@ public class CompareToTest {
   }
 
   @Test
-  public void nullableRoutineSpecificNamesSortFirstAfterEqualKeys() {
-    final Schema schema = new SchemaReference();
-    final Procedure known = newProcedure(schema, "ROUTINE", "SPECIFIC");
-    final Procedure missing = spy(newProcedure(schema, "ROUTINE", "SPECIFIC"));
-    doReturn(known.key()).when(missing).key();
-    doReturn(null).when(missing).getSpecificName();
-    assertThat(known.compareTo(missing), greaterThan(0));
-    assertThat(missing.compareTo(known), lessThan(0));
+  public void nullableColumnReferenceFieldsSortFirst() {
+    final Column named = mock(Column.class);
+    final Column unnamed = mock(Column.class);
+    when(named.getFullName()).thenReturn("COLUMN");
+    final ColumnReference known = newColumnReference(0, named, named);
+    final ColumnReference missingForeignName = newColumnReference(0, unnamed, named);
+    final ColumnReference missingPrimaryName = newColumnReference(0, named, unnamed);
+    assertThat(known.compareTo(missingForeignName), greaterThan(0));
+    assertThat(missingForeignName.compareTo(known), lessThan(0));
+    assertThat(known.compareTo(missingPrimaryName), greaterThan(0));
+    assertThat(missingPrimaryName.compareTo(known), lessThan(0));
+    assertThat(known.compareTo(mock(ColumnReference.class)), greaterThan(0));
+  }
+
+  @Test
+  public void nullableIndexTypesSortFirst() {
+    final Table table = newTable(new SchemaReference(), "TABLE");
+    final Index known = newIndex(table, "INDEX");
+    final Index missingType = mock(Index.class);
+    when(missingType.getColumns()).thenReturn(List.of());
+    assertThat(known.compareTo(missingType), greaterThan(0));
   }
 
   @Test
@@ -226,27 +407,14 @@ public class CompareToTest {
   }
 
   @Test
-  public void nullableIndexTypesSortFirst() {
-    final Table table = newTable(new SchemaReference(), "TABLE");
-    final Index known = newIndex(table, "INDEX");
-    final Index missingType = mock(Index.class);
-    when(missingType.getColumns()).thenReturn(List.of());
-    assertThat(known.compareTo(missingType), greaterThan(0));
-  }
-
-  @Test
-  public void nullableColumnReferenceFieldsSortFirst() {
-    final Column named = mock(Column.class);
-    final Column unnamed = mock(Column.class);
-    when(named.getFullName()).thenReturn("COLUMN");
-    final ColumnReference known = newColumnReference(0, named, named);
-    final ColumnReference missingForeignName = newColumnReference(0, unnamed, named);
-    final ColumnReference missingPrimaryName = newColumnReference(0, named, unnamed);
-    assertThat(known.compareTo(missingForeignName), greaterThan(0));
-    assertThat(missingForeignName.compareTo(known), lessThan(0));
-    assertThat(known.compareTo(missingPrimaryName), greaterThan(0));
-    assertThat(missingPrimaryName.compareTo(known), lessThan(0));
-    assertThat(known.compareTo(mock(ColumnReference.class)), greaterThan(0));
+  public void nullableRoutineSpecificNamesSortFirstAfterEqualKeys() {
+    final Schema schema = new SchemaReference();
+    final Procedure known = newProcedure(schema, "ROUTINE", "SPECIFIC");
+    final Procedure missing = spy(newProcedure(schema, "ROUTINE", "SPECIFIC"));
+    doReturn(known.key()).when(missing).key();
+    doReturn(null).when(missing).getSpecificName();
+    assertThat(known.compareTo(missing), greaterThan(0));
+    assertThat(missing.compareTo(known), lessThan(0));
   }
 
   @Test
@@ -302,110 +470,6 @@ public class CompareToTest {
   }
 
   @Test
-  public void indexComparisonDoesNotReadColumns() {
-    final Table table = newTable(new SchemaReference(), "TABLE");
-    final Index first = spy(newIndex(table, "A_INDEX"));
-    final Index second = spy(newIndex(table, "Z_INDEX"));
-
-    assertThat(first.compareTo(second), lessThan(0));
-    assertThat(second.compareTo(first), greaterThan(0));
-    verify(first, never()).getColumns();
-    verify(second, never()).getColumns();
-  }
-
-  @Test
-  public void indexesRetainUniqueFirstOrderingAndTypeAndNameTieBreakers() {
-    final Table table = newTable(new SchemaReference(), "TABLE");
-    final Index first = newIndex(table, "Z");
-    final Index second = newIndex(table, "A");
-    setUnique(first, true);
-    setUnique(second, false);
-    setIndexType(first, IndexType.other);
-    setIndexType(second, IndexType.clustered);
-    assertThat(first, lessThan(second));
-    assertThat(second, greaterThan(first));
-
-    setUnique(second, true);
-    assertThat(first, greaterThan(second));
-    assertThat(second, lessThan(first));
-
-    setIndexType(second, IndexType.other);
-    assertThat(first, greaterThan(second));
-    assertThat(second, lessThan(first));
-    assertThat(first, comparesEqualTo(first));
-  }
-
-  /**
-   * See: <a href= "https://github.com/schemacrawler/SchemaCrawler/issues/228">Inconsistent table
-   * comparison</a>
-   */
-  @Test
-  public void compareTables() {
-    final Table tbl = newTable(new SchemaReference(null, "public"), "booking_detail");
-    setTableType(tbl, new TableType("table"));
-
-    final View view = newView(new SchemaReference(null, "public"), "blog_monthly_stat_fa");
-    setTableType(view, new TableType("materialized view"));
-
-    assertThat(view, greaterThan(null));
-    assertThat(tbl, greaterThan(null));
-
-    assertThat(tbl, comparesEqualTo(tbl));
-    assertThat(view, comparesEqualTo(view));
-
-    assertThat(tbl, lessThan(view));
-    assertThat(view, greaterThan(tbl));
-  }
-
-  @Test
-  public void compareTablesAndDependantsByFamilyInBothDirections() {
-    final Schema schema = new SchemaReference("catalog", "schema");
-    final Table table = newTable(schema, "TABLE");
-    final Column column = newColumn(table, "COLUMN");
-    final Index index = newIndex(table, "INDEX");
-
-    assertThat(schema.compareTo(table), lessThan(0));
-    assertThat(table.compareTo(schema), greaterThan(0));
-    assertThat(table.compareTo(column), lessThan(0));
-    assertThat(column.compareTo(table), greaterThan(0));
-    assertThat(table.compareTo(index), lessThan(0));
-    assertThat(index.compareTo(table), greaterThan(0));
-
-    final List<Object> expectedSortOrder = List.of(schema, table, column);
-    final List<List<NamedObject>> permutations =
-        List.of(
-            List.of(schema, table, column),
-            List.of(schema, column, table),
-            List.of(table, schema, column),
-            List.of(table, column, schema),
-            List.of(column, schema, table),
-            List.of(column, table, schema));
-    for (final List<NamedObject> permutation : permutations) {
-      assertThat(
-          "Expected: %s%nActual:  %s".formatted(expectedSortOrder, permutation),
-          permutation.stream().sorted(NamedObjectSort.natural).toList(),
-          is(expectedSortOrder));
-    }
-  }
-
-  @Test
-  public void dependantComparisonUsesParentBeforeLocalPosition() {
-    final Schema schema = new SchemaReference("catalog", "schema");
-    final Table firstParent = newTable(schema, "Z_PARENT");
-    final Table secondParent = newTable(schema, "A_PARENT");
-    setSortIndex(firstParent, 0);
-    setSortIndex(secondParent, 1);
-
-    final Column firstColumn = newColumn(firstParent, "Z_COLUMN");
-    final Column secondColumn = newColumn(secondParent, "A_COLUMN");
-    setOrdinalPosition(firstColumn, 2);
-    setOrdinalPosition(secondColumn, 1);
-
-    assertThat(firstColumn.compareTo(secondColumn), lessThan(0));
-    assertThat(secondColumn.compareTo(firstColumn), greaterThan(0));
-  }
-
-  @Test
   public void routineSpecificNamePrecedesTerminalKey() {
     final Schema schema = new SchemaReference("catalog", "schema");
     final Procedure laterSpecificName = spy(newProcedure(schema, "ROUTINE", "Z_SPECIFIC"));
@@ -443,23 +507,6 @@ public class CompareToTest {
   }
 
   @Test
-  public void implicitAssociationComparisonDoesNotReadMappings() {
-    final Schema schema = new SchemaReference("catalog", "schema");
-    final Table child = newTable(schema, "CHILD");
-    final Table parent = newTable(schema, "PARENT");
-    final TableReference first = spy(newImplicitAssociation("IA_A", child, parent, "Z_COLUMN"));
-    final TableReference second = spy(newImplicitAssociation("IA_Z", child, parent, "A_COLUMN"));
-
-    assertThat(first.compareTo(second), lessThan(0));
-    assertThat(second.compareTo(first), greaterThan(0));
-    assertThat(NamedObjectSort.natural.compare(first, second), lessThan(0));
-    verify(first, never()).getColumnReferences();
-    verify(second, never()).getColumnReferences();
-    verify(first, never()).getConstrainedColumns();
-    verify(second, never()).getConstrainedColumns();
-  }
-
-  @Test
   public void tableReferencesWithIdenticalMappingsSortByName() {
     final Table child = newTable(new SchemaReference("catalog", "schema"), "CHILD");
     final Table parent = newTable(new SchemaReference("catalog", "schema"), "PARENT");
@@ -469,52 +516,5 @@ public class CompareToTest {
     assertThat(first.getColumnReferences(), is(second.getColumnReferences()));
     assertThat(first.compareTo(second), lessThan(0));
     assertThat(second.compareTo(first), greaterThan(0));
-  }
-
-  @Test
-  public void databaseObject() {
-    final SchemaReference schema = new SchemaReference("catalog", "schema");
-    final SchemaReference schema1 = new SchemaReference("catalog", "schema1");
-    final DatabaseObject tstDbObj1 = newDatabaseObject(schema, "tstDbObj1");
-    final DatabaseObject tstDbObj2 = newDatabaseObject(schema, "tstDbObj2");
-    final DatabaseObject tstDbObj3 = newDatabaseObject(schema1, "tstDbObj1");
-
-    assertThat(tstDbObj1, greaterThan(null));
-    assertThat(tstDbObj2, greaterThan(null));
-    assertThat(tstDbObj3, greaterThan(null));
-
-    assertThat(tstDbObj1, lessThan(tstDbObj2));
-    assertThat(tstDbObj2, greaterThan(tstDbObj1));
-
-    assertThat(tstDbObj1, lessThan(tstDbObj3));
-    assertThat(tstDbObj2, lessThan(tstDbObj3));
-    assertThat(tstDbObj3, greaterThan(tstDbObj1));
-    assertThat(tstDbObj3, greaterThan(tstDbObj2));
-
-    assertThat(
-        tstDbObj1,
-        lessThan(
-            new NamedObject() {
-
-              @Override
-              public int compareTo(final NamedObject o) {
-                return 0;
-              }
-
-              @Override
-              public String getFullName() {
-                return "";
-              }
-
-              @Override
-              public String getName() {
-                return "";
-              }
-
-              @Override
-              public NamedObjectKey key() {
-                return null;
-              }
-            }));
   }
 }

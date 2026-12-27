@@ -51,16 +51,24 @@ import schemacrawler.utility.identity.ObjectIds;
 @TestInstance(Lifecycle.PER_CLASS)
 public class ObjectIdsCatalogTest {
 
-  private Catalog catalog;
-
-  @BeforeAll
-  public void loadCatalog(final Connection connection) {
-    try {
-      catalog = getCatalog(connection, schemaCrawlerOptionsWithMaximumSchemaInfoLevel);
-    } catch (final Exception e) {
-      fail("Catalog not loaded", e);
+  private static int add(final Map<URI, DatabaseObject> uris, final DatabaseObject object) {
+    final Optional<ObjectId> id = ObjectIds.of(object);
+    if (MetaDataUtility.hasSystemGeneratedName(object)) {
+      assertThat(
+          "No identifier for system-generated object <" + object + ">", id.isEmpty(), is(true));
+      return 0;
     }
+    assertThat("No identifier for <" + object + ">", id.isPresent(), is(true));
+    final URI uri = id.get().toUri();
+    // A foreign key can be reached both as a constraint and as a foreign key; it is
+    // one object
+    final DatabaseObject previous = uris.put(uri, object);
+    assertThat(
+        "Two objects share <" + uri + ">", previous == null || previous.equals(object), is(true));
+    return 1;
   }
+
+  private Catalog catalog;
 
   @Test
   @DisplayName("Every object without a system-generated name has a distinct URI")
@@ -106,36 +114,6 @@ public class ObjectIdsCatalogTest {
       }
     }
     assertThat(checked > 0, is(true));
-  }
-
-  @Test
-  @DisplayName("Key column positions start at 1")
-  public void keyColumnPositionsStartAtOne() {
-    for (final Table table : catalog.getTables()) {
-      if (table.hasPrimaryKey()) {
-        for (final TableConstraintColumn column : table.getPrimaryKey().getConstrainedColumns()) {
-          assertThat(column.getTableConstraintOrdinalPosition(), greaterThanOrEqualTo(1));
-        }
-      }
-      for (final Index index : table.getIndexes()) {
-        for (final IndexColumn column : index.getColumns()) {
-          assertThat(column.getIndexOrdinalPosition(), greaterThanOrEqualTo(1));
-        }
-      }
-      for (final ForeignKey foreignKey : table.getForeignKeys()) {
-        foreignKey
-            .getColumnReferences()
-            .forEach(reference -> assertThat(reference.getKeySequence(), greaterThanOrEqualTo(1)));
-      }
-    }
-  }
-
-  @Test
-  @DisplayName("Every schema has an identifier")
-  public void schemaIdentifiers() {
-    for (final Schema schema : catalog.getSchemas()) {
-      assertThat(ObjectIds.of(schema).isPresent(), is(true));
-    }
   }
 
   @Test
@@ -227,19 +205,42 @@ public class ObjectIdsCatalogTest {
     }
   }
 
-  private static int add(final Map<URI, DatabaseObject> uris, final DatabaseObject object) {
-    final Optional<ObjectId> id = ObjectIds.of(object);
-    if (MetaDataUtility.hasSystemGeneratedName(object)) {
-      assertThat(
-          "No identifier for system-generated object <" + object + ">", id.isEmpty(), is(true));
-      return 0;
+  @Test
+  @DisplayName("Key column positions start at 1")
+  public void keyColumnPositionsStartAtOne() {
+    for (final Table table : catalog.getTables()) {
+      if (table.hasPrimaryKey()) {
+        for (final TableConstraintColumn column : table.getPrimaryKey().getConstrainedColumns()) {
+          assertThat(column.getTableConstraintOrdinalPosition(), greaterThanOrEqualTo(1));
+        }
+      }
+      for (final Index index : table.getIndexes()) {
+        for (final IndexColumn column : index.getColumns()) {
+          assertThat(column.getIndexOrdinalPosition(), greaterThanOrEqualTo(1));
+        }
+      }
+      for (final ForeignKey foreignKey : table.getForeignKeys()) {
+        foreignKey
+            .getColumnReferences()
+            .forEach(reference -> assertThat(reference.getKeySequence(), greaterThanOrEqualTo(1)));
+      }
     }
-    assertThat("No identifier for <" + object + ">", id.isPresent(), is(true));
-    final URI uri = id.get().toUri();
-    // A foreign key can be reached both as a constraint and as a foreign key; it is one object
-    final DatabaseObject previous = uris.put(uri, object);
-    assertThat(
-        "Two objects share <" + uri + ">", previous == null || previous.equals(object), is(true));
-    return 1;
+  }
+
+  @BeforeAll
+  public void loadCatalog(final Connection connection) {
+    try {
+      catalog = getCatalog(connection, schemaCrawlerOptionsWithMaximumSchemaInfoLevel);
+    } catch (final Exception e) {
+      fail("Catalog not loaded", e);
+    }
+  }
+
+  @Test
+  @DisplayName("Every schema has an identifier")
+  public void schemaIdentifiers() {
+    for (final Schema schema : catalog.getSchemas()) {
+      assertThat(ObjectIds.of(schema).isPresent(), is(true));
+    }
   }
 }

@@ -27,22 +27,20 @@ public class IriSafeEncoderTest {
   private static final SegmentEncoder SEGMENT = new SegmentEncoder();
 
   @Test
-  @DisplayName("Unreserved characters are kept")
-  public void unreserved() {
-    assertThat(IRI_SAFE.apply("Order_Details-1.x~"), is("Order_Details-1.x~"));
-    assertThat(IRI_SAFE.apply("注文"), is("注文"));
-    assertThat(IRI_SAFE.apply(null), is(""));
-  }
+  @DisplayName("Everything else is percent-encoded as UTF-8, including characters a segment keeps")
+  public void encoded() {
+    assertThat(IRI_SAFE.apply("Order Details"), is("Order%20Details"));
+    assertThat(IRI_SAFE.apply("a/b#c?d%e"), is("a%2Fb%23c%3Fd%25e"));
+    assertThat(IRI_SAFE.apply("a;b,c"), is("a%3Bb%2Cc"));
+    assertThat(IRI_SAFE.apply("a'b(c)"), is("a%27b%28c%29"));
+    assertThat(IRI_SAFE.apply("\u0001"), is("%01"));
+    assertThat(IRI_SAFE.apply("\uffff"), is("%EF%BF%BF"));
+    assertThat(IRI_SAFE.apply("a\ud800b"), is("a%EF%BF%BDb"));
 
-  @Test
-  @DisplayName("Names are encoded as stored, without Unicode normalization")
-  public void noNormalization() {
-    final String precomposed = "caf\u00e9";
-    final String decomposed = "cafe\u0301";
-    assertThat(IRI_SAFE.apply(precomposed), is(precomposed));
-    // The combining accent is kept as it is, and the two spellings stay different
-    assertThat(IRI_SAFE.apply(decomposed), is(decomposed));
-    assertThat(IRI_SAFE.apply(precomposed).equals(IRI_SAFE.apply(decomposed)), is(false));
+    // SegmentEncoder is ASCII only, but this encoder keeps the non-ASCII characters
+    // of an IRI
+    assertThat(SEGMENT.apply("caf\u00E9"), is("caf%C3%A9"));
+    assertThat(IRI_SAFE.apply("caf\u00E9"), is("caf\u00E9"));
   }
 
   @Test
@@ -83,9 +81,21 @@ public class IriSafeEncoderTest {
     for (final String name : names) {
       final String encoded = IRI_SAFE.apply(name);
       assertThat("Duplicate encoding for <" + name + ">", encodedNames.add(encoded), is(true));
-      // The encoded form decodes to the original; "+" is always encoded, so URLDecoder is exact
+      // The encoded form decodes to the original; "+" is always encoded, so
+      // URLDecoder is exact
       assertThat(URLDecoder.decode(encoded, UTF_8), is(name));
     }
+  }
+
+  @Test
+  @DisplayName("Names are encoded as stored, without Unicode normalization")
+  public void noNormalization() {
+    final String precomposed = "caf\u00e9";
+    final String decomposed = "cafe\u0301";
+    assertThat(IRI_SAFE.apply(precomposed), is(precomposed));
+    // The combining accent is kept as it is, and the two spellings stay different
+    assertThat(IRI_SAFE.apply(decomposed), is(decomposed));
+    assertThat(IRI_SAFE.apply(precomposed).equals(IRI_SAFE.apply(decomposed)), is(false));
   }
 
   @Test
@@ -97,18 +107,10 @@ public class IriSafeEncoderTest {
   }
 
   @Test
-  @DisplayName("Everything else is percent-encoded as UTF-8, including characters a segment keeps")
-  public void encoded() {
-    assertThat(IRI_SAFE.apply("Order Details"), is("Order%20Details"));
-    assertThat(IRI_SAFE.apply("a/b#c?d%e"), is("a%2Fb%23c%3Fd%25e"));
-    assertThat(IRI_SAFE.apply("a;b,c"), is("a%3Bb%2Cc"));
-    assertThat(IRI_SAFE.apply("a'b(c)"), is("a%27b%28c%29"));
-    assertThat(IRI_SAFE.apply("\u0001"), is("%01"));
-    assertThat(IRI_SAFE.apply("\uffff"), is("%EF%BF%BF"));
-    assertThat(IRI_SAFE.apply("a\ud800b"), is("a%EF%BF%BDb"));
-
-    // SegmentEncoder is ASCII only, but this encoder keeps the non-ASCII characters of an IRI
-    assertThat(SEGMENT.apply("caf\u00E9"), is("caf%C3%A9"));
-    assertThat(IRI_SAFE.apply("caf\u00E9"), is("caf\u00E9"));
+  @DisplayName("Unreserved characters are kept")
+  public void unreserved() {
+    assertThat(IRI_SAFE.apply("Order_Details-1.x~"), is("Order_Details-1.x~"));
+    assertThat(IRI_SAFE.apply("注文"), is("注文"));
+    assertThat(IRI_SAFE.apply(null), is(""));
   }
 }

@@ -37,26 +37,6 @@ final class CatalogProjection
   private final JdbcDriverInfo jdbcDriverInfo;
 
   CatalogProjection(
-      final String name,
-      final CrawlInfo crawlInfo,
-      final DatabaseInfo databaseInfo,
-      final JdbcDriverInfo jdbcDriverInfo,
-      final Map<String, Object> attributesMap) {
-    this(
-        crawlInfo,
-        databaseInfo,
-        jdbcDriverInfo,
-        attributesMap,
-        List.of(),
-        List.of(),
-        List.of(),
-        List.of(),
-        List.of(),
-        List.of(),
-        List.of());
-  }
-
-  CatalogProjection(
       final CrawlInfo crawlInfo,
       final DatabaseInfo databaseInfo,
       final JdbcDriverInfo jdbcDriverInfo,
@@ -81,6 +61,26 @@ final class CatalogProjection
     this.databaseInfo = databaseInfo;
     this.jdbcDriverInfo = jdbcDriverInfo;
     addAttributes(attributesMap);
+  }
+
+  CatalogProjection(
+      final String name,
+      final CrawlInfo crawlInfo,
+      final DatabaseInfo databaseInfo,
+      final JdbcDriverInfo jdbcDriverInfo,
+      final Map<String, Object> attributesMap) {
+    this(
+        crawlInfo,
+        databaseInfo,
+        jdbcDriverInfo,
+        attributesMap,
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of());
   }
 
   @Override

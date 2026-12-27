@@ -77,6 +77,11 @@ public class MetadataUtilityTest {
           .withIdentifierQuotingStrategy(quote_all)
           .withIdentifierQuoteString("'")
           .toOptions();
+
+  private static boolean hasSystemGeneratedName(final String name) {
+    return MetaDataUtility.isSystemGeneratedName(name);
+  }
+
   private Catalog catalog;
 
   @Test
@@ -159,6 +164,38 @@ public class MetadataUtilityTest {
   }
 
   @Test
+  @SuppressWarnings("removal")
+  public void simpleDependantObjectType() {
+    final LightTable table = new LightTable("table");
+    final LightColumn column = table.addColumn("column");
+    final LightTable other = new LightTable("other");
+    final List<DependantObject<?>> dependants =
+        List.of(
+            mock(DependantObject.class),
+            column,
+            mock(KeyColumn.class),
+            new LightIndex(table, "index"),
+            new LightForeignKey("foreign_key", table, other),
+            new LightPrimaryKey(column),
+            new LightTrigger(table, "trigger"));
+    final List<MetaDataUtility.SimpleDependantObjectType> expectedTypes =
+        List.of(
+            MetaDataUtility.SimpleDependantObjectType.unknown,
+            MetaDataUtility.SimpleDependantObjectType.column,
+            MetaDataUtility.SimpleDependantObjectType.key_column,
+            MetaDataUtility.SimpleDependantObjectType.index,
+            MetaDataUtility.SimpleDependantObjectType.table_reference,
+            MetaDataUtility.SimpleDependantObjectType.table_constraint,
+            MetaDataUtility.SimpleDependantObjectType.trigger);
+
+    for (int index = 0; index < dependants.size(); index++) {
+      assertThat(
+          MetaDataUtility.getSimpleDependantObjectType(dependants.get(index)),
+          is(expectedTypes.get(index)));
+    }
+  }
+
+  @Test
   public void simpleTypeLabel() {
     final LightTable view = new LightTable("view");
     view.setTableType(new TableType("view"));
@@ -195,13 +232,13 @@ public class MetadataUtilityTest {
     final List<MetaDataUtility.SimpleDatabaseObjectType> expectedTypes =
         List.of(
             MetaDataUtility.SimpleDatabaseObjectType.unknown,
-            MetaDataUtility.SimpleDatabaseObjectType.unknown,
+                MetaDataUtility.SimpleDatabaseObjectType.unknown,
             MetaDataUtility.SimpleDatabaseObjectType.synonym,
-            MetaDataUtility.SimpleDatabaseObjectType.sequence,
+                MetaDataUtility.SimpleDatabaseObjectType.sequence,
             MetaDataUtility.SimpleDatabaseObjectType.function,
-            MetaDataUtility.SimpleDatabaseObjectType.procedure,
+                MetaDataUtility.SimpleDatabaseObjectType.procedure,
             MetaDataUtility.SimpleDatabaseObjectType.view,
-            MetaDataUtility.SimpleDatabaseObjectType.table);
+                MetaDataUtility.SimpleDatabaseObjectType.table);
 
     assertThat(
         MetaDataUtility.getSimpleTypeName(null),
@@ -210,38 +247,6 @@ public class MetadataUtilityTest {
     for (int index = 0; index < databaseObjects.size(); index++) {
       assertThat(
           MetaDataUtility.getSimpleTypeName(databaseObjects.get(index)),
-          is(expectedTypes.get(index)));
-    }
-  }
-
-  @Test
-  @SuppressWarnings("removal")
-  public void simpleDependantObjectType() {
-    final LightTable table = new LightTable("table");
-    final LightColumn column = table.addColumn("column");
-    final LightTable other = new LightTable("other");
-    final List<DependantObject<?>> dependants =
-        List.of(
-            mock(DependantObject.class),
-            column,
-            mock(KeyColumn.class),
-            new LightIndex(table, "index"),
-            new LightForeignKey("foreign_key", table, other),
-            new LightPrimaryKey(column),
-            new LightTrigger(table, "trigger"));
-    final List<MetaDataUtility.SimpleDependantObjectType> expectedTypes =
-        List.of(
-            MetaDataUtility.SimpleDependantObjectType.unknown,
-            MetaDataUtility.SimpleDependantObjectType.column,
-            MetaDataUtility.SimpleDependantObjectType.key_column,
-            MetaDataUtility.SimpleDependantObjectType.index,
-            MetaDataUtility.SimpleDependantObjectType.table_reference,
-            MetaDataUtility.SimpleDependantObjectType.table_constraint,
-            MetaDataUtility.SimpleDependantObjectType.trigger);
-
-    for (int index = 0; index < dependants.size(); index++) {
-      assertThat(
-          MetaDataUtility.getSimpleDependantObjectType(dependants.get(index)),
           is(expectedTypes.get(index)));
     }
   }
@@ -271,22 +276,10 @@ public class MetadataUtilityTest {
   }
 
   @Test
-  public void systemGeneratedName_nullArg() {
-    assertThat(MetaDataUtility.hasSystemGeneratedName(null), is(false));
-  }
-
-  @Test
   public void systemGeneratedName_blankName() {
     assertThat(hasSystemGeneratedName(""), is(false));
     assertThat(hasSystemGeneratedName("  "), is(false));
     assertThat(hasSystemGeneratedName(null), is(false));
-  }
-
-  @ParameterizedTest(
-      name = "[{index}] {0}: PostgreSQL not-null constraint name is system-generated")
-  @ValueSource(strings = {"2200_16386_1_not_null", "employee_businessentityid_not_null"})
-  public void systemGeneratedName_notNull(final String name) {
-    assertThat(hasSystemGeneratedName(name), is(true));
   }
 
   @ParameterizedTest(name = "[{index}] {0}: Engine-added column name is system-generated")
@@ -308,6 +301,24 @@ public class MetadataUtilityTest {
     assertThat(hasSystemGeneratedName(name), is(true));
   }
 
+  @ParameterizedTest(name = "[{index}] {0}: Existing generated-name patterns still apply")
+  @ValueSource(strings = {"SYS_C008753", "publishers_pkey", "PK__Publishe__3214EC071D6AAAD3"})
+  public void systemGeneratedName_existingPatterns(final String name) {
+    assertThat(hasSystemGeneratedName(name), is(true));
+  }
+
+  @ParameterizedTest(
+      name = "[{index}] {0}: PostgreSQL not-null constraint name is system-generated")
+  @ValueSource(strings = {"2200_16386_1_not_null", "employee_businessentityid_not_null"})
+  public void systemGeneratedName_notNull(final String name) {
+    assertThat(hasSystemGeneratedName(name), is(true));
+  }
+
+  @Test
+  public void systemGeneratedName_nullArg() {
+    assertThat(MetaDataUtility.hasSystemGeneratedName(null), is(false));
+  }
+
   @ParameterizedTest(name = "[{index}] {0}: User-chosen name is not system-generated")
   @ValueSource(
       strings = {
@@ -319,16 +330,6 @@ public class MetadataUtilityTest {
       })
   public void systemGeneratedName_userChosen(final String name) {
     assertThat(hasSystemGeneratedName(name), is(false));
-  }
-
-  @ParameterizedTest(name = "[{index}] {0}: Existing generated-name patterns still apply")
-  @ValueSource(strings = {"SYS_C008753", "publishers_pkey", "PK__Publishe__3214EC071D6AAAD3"})
-  public void systemGeneratedName_existingPatterns(final String name) {
-    assertThat(hasSystemGeneratedName(name), is(true));
-  }
-
-  private static boolean hasSystemGeneratedName(final String name) {
-    return MetaDataUtility.isSystemGeneratedName(name);
   }
 
   @Test

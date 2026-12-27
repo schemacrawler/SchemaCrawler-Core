@@ -46,12 +46,12 @@ public class TestNamedObject implements NamedObject {
   }
 
   @Override
-  public String toString() {
-    return name;
+  public NamedObjectKey key() {
+    return new NamedObjectKey(name);
   }
 
   @Override
-  public NamedObjectKey key() {
-    return new NamedObjectKey(name);
+  public String toString() {
+    return name;
   }
 }
