@@ -35,6 +35,7 @@ graphify-out/
 **/target*
 tree*.txt
 **/gpl*.*
+!/LICENSES/*.txt
 **/DeserializeJavaSerFile.java
 **/*.ser
 **/.nondex/

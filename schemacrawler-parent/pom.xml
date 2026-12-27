@@ -31,10 +31,6 @@
       <name>LGPL-3.0-only</name>
       <url>https://www.gnu.org/licenses/lgpl-3.0.html</url>
     </license>
-    <license>
-      <name>GPL-3.0-only</name>
-      <url>https://www.gnu.org/licenses/gpl-3.0.html</url>
-    </license>
   </licenses>
   <developers>
     <developer>
@@ -311,11 +307,6 @@
           <groupId>org.codehaus.mojo</groupId>
           <artifactId>exec-maven-plugin</artifactId>
           <version>3.8.0</version>
-        </plugin>
-        <plugin>
-          <groupId>org.codehaus.mojo</groupId>
-          <artifactId>license-maven-plugin</artifactId>
-          <version>2.10.1</version>
         </plugin>
         <plugin>
           <groupId>io.github.git-commit-id</groupId>
