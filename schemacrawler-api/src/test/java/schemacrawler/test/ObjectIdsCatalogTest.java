@@ -41,6 +41,7 @@ import schemacrawler.schema.TableConstraint;
 import schemacrawler.schema.TableConstraintColumn;
 import schemacrawler.schema.Trigger;
 import schemacrawler.test.utility.WithTestDatabase;
+import schemacrawler.utility.MetaDataUtility;
 import schemacrawler.utility.identity.KeyId;
 import schemacrawler.utility.identity.ObjectId;
 import schemacrawler.utility.identity.ObjectIds;
@@ -62,7 +63,7 @@ public class ObjectIdsCatalogTest {
   }
 
   @Test
-  @DisplayName("Every table, column, constraint, index and trigger has a distinct URI")
+  @DisplayName("Every object without a system-generated name has a distinct URI")
   public void everyObjectHasADistinctUri() {
     final Map<URI, DatabaseObject> uris = new HashMap<>();
     int count = 0;
@@ -95,10 +96,13 @@ public class ObjectIdsCatalogTest {
     for (final Table table : catalog.getTables()) {
       final String tableUri = ObjectIds.of(table).get().toUri().toString();
       for (final ForeignKey foreignKey : table.getImportedForeignKeys()) {
-        assertThat(
-            ObjectIds.of(foreignKey).get().toUri().toString(),
-            startsWith(tableUri.replace(":table:", ":foreign_key:") + "/"));
-        checked++;
+        final Optional<ObjectId> foreignKeyId = ObjectIds.of(foreignKey);
+        if (foreignKeyId.isPresent()) {
+          assertThat(
+              foreignKeyId.get().toUri().toString(),
+              startsWith(tableUri.replace(":table:", ":foreign_key:") + "/"));
+          checked++;
+        }
       }
     }
     assertThat(checked > 0, is(true));
@@ -225,6 +229,11 @@ public class ObjectIdsCatalogTest {
 
   private static int add(final Map<URI, DatabaseObject> uris, final DatabaseObject object) {
     final Optional<ObjectId> id = ObjectIds.of(object);
+    if (MetaDataUtility.hasSystemGeneratedName(object)) {
+      assertThat(
+          "No identifier for system-generated object <" + object + ">", id.isEmpty(), is(true));
+      return 0;
+    }
     assertThat("No identifier for <" + object + ">", id.isPresent(), is(true));
     final URI uri = id.get().toUri();
     // A foreign key can be reached both as a constraint and as a foreign key; it is one object
