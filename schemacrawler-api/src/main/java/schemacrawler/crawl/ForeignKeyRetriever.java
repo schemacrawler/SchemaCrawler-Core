@@ -76,7 +76,6 @@ final class ForeignKeyRetriever extends AbstractRetriever {
   private void associateForeignKeyTable(
       final MutableForeignKey foreignKey,
       final Column fkColumn,
-      final Column pkColumn,
       final Table fkTable,
       final boolean isFkColumnPartial) {
     if (fkColumn instanceof final MutableColumn column) {
@@ -177,7 +176,7 @@ final class ForeignKeyRetriever extends AbstractRetriever {
     foreignKey.setDeferrability(deferrability);
     foreignKey.addAttributesFrom(results.getAttributes());
 
-    associateForeignKeyTable(foreignKey, fkColumn, pkColumn, fkTable, isFkColumnPartial);
+    associateForeignKeyTable(foreignKey, fkColumn, fkTable, isFkColumnPartial);
 
     return associatePrimaryKeyTable(foreignKey, pkColumn, pkTable, isPkColumnPartial);
   }

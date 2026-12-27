@@ -64,7 +64,6 @@ final class CatalogProjection
   }
 
   CatalogProjection(
-      final String name,
       final CrawlInfo crawlInfo,
       final DatabaseInfo databaseInfo,
       final JdbcDriverInfo jdbcDriverInfo,
