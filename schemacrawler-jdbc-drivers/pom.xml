@@ -34,12 +34,6 @@
       <version>13.6.3.jre11</version>
     </dependency>
     <dependency>
-      <groupId>com.microsoft.sqlserver</groupId>
-      <artifactId>mssql-jdbc_auth</artifactId>
-      <version>13.6.3.x86</version>
-      <type>dll</type>
-    </dependency>
-    <dependency>
       <groupId>com.oracle.database.jdbc.debug</groupId>
       <artifactId>ojdbc11_g</artifactId>
       <version>21.24.0.0</version>
@@ -149,27 +143,4 @@
     </dependency>
 
   </dependencies>
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.codehaus.mojo</groupId>
-        <artifactId>license-maven-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>download-licenses</id>
-            <goals>
-              <goal>download-licenses</goal>
-            </goals>
-            <configuration>
-              <licensesOutputDirectory>${project.build.directory}/_licenses</licensesOutputDirectory>
-              <licensesOutputFile>
-                ${project.build.directory}/_licenses/licenses.xml</licensesOutputFile>
-              <excludedScopes>test,provided</excludedScopes>
-              <cleanLicensesOutputDirectory>true</cleanLicensesOutputDirectory>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
-  </build>
 </project>
