@@ -65,28 +65,6 @@ public class NamedObjectIndexesTest {
   }
 
   @Test
-  public void immutableNamedAndSchemaFactoriesCopyMembershipAndKeepLastDuplicate() {
-    final Schema first = new SchemaReference(null, "APP");
-    final Schema replacement = new SchemaReference(null, "APP");
-    final Schema distinct = new SchemaReference("", "APP");
-    final Schema blank = new SchemaReference();
-    final List<Schema> source = new ArrayList<>(List.of(first, replacement, distinct, blank));
-    final NamedObjectIndex<Schema> schemas = NamedObjectIndexes.newImmutableSchemaIndex(source);
-    final NamedObjectIndex<Schema> namedObjects =
-        NamedObjectIndexes.newImmutableNamedObjectIndex(source);
-    source.clear();
-    for (final NamedObjectIndex<Schema> index : List.of(schemas, namedObjects)) {
-      assertThat(index.size(), is(3));
-      assertThat(index.lookup(first.key()).orElseThrow(), sameInstance(replacement));
-      assertThat(index.lookup(distinct.key()).orElseThrow(), sameInstance(distinct));
-      assertThat(index.lookup("").orElseThrow(), sameInstance(blank));
-      assertThrows(UnsupportedOperationException.class, () -> index.snapshot().clear());
-    }
-    assertThat(NamedObjectIndexes.newImmutableNamedObjectIndex(null).isEmpty(), is(true));
-    assertThat(NamedObjectIndexes.newImmutableSchemaIndex(null).isEmpty(), is(true));
-  }
-
-  @Test
   public void databaseFactoriesRetainExactLookupAndDuplicatePolicies() {
     final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
     final Table first = new LightTable(schema, "TABLE");
@@ -142,6 +120,28 @@ public class NamedObjectIndexesTest {
     assertThrows(
         NullPointerException.class,
         () -> NamedObjectIndexes.newImmutableRoutineIndex(Arrays.asList((Routine) null)));
+  }
+
+  @Test
+  public void immutableNamedAndSchemaFactoriesCopyMembershipAndKeepLastDuplicate() {
+    final Schema first = new SchemaReference(null, "APP");
+    final Schema replacement = new SchemaReference(null, "APP");
+    final Schema distinct = new SchemaReference("", "APP");
+    final Schema blank = new SchemaReference();
+    final List<Schema> source = new ArrayList<>(List.of(first, replacement, distinct, blank));
+    final NamedObjectIndex<Schema> schemas = NamedObjectIndexes.newImmutableSchemaIndex(source);
+    final NamedObjectIndex<Schema> namedObjects =
+        NamedObjectIndexes.newImmutableNamedObjectIndex(source);
+    source.clear();
+    for (final NamedObjectIndex<Schema> index : List.of(schemas, namedObjects)) {
+      assertThat(index.size(), is(3));
+      assertThat(index.lookup(first.key()).orElseThrow(), sameInstance(replacement));
+      assertThat(index.lookup(distinct.key()).orElseThrow(), sameInstance(distinct));
+      assertThat(index.lookup("").orElseThrow(), sameInstance(blank));
+      assertThrows(UnsupportedOperationException.class, () -> index.snapshot().clear());
+    }
+    assertThat(NamedObjectIndexes.newImmutableNamedObjectIndex(null).isEmpty(), is(true));
+    assertThat(NamedObjectIndexes.newImmutableSchemaIndex(null).isEmpty(), is(true));
   }
 
   @ParameterizedTest(name = "immutable={0}")

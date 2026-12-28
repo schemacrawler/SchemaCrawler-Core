@@ -25,6 +25,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import schemacrawler.inclusionrule.IncludeAll;
+import schemacrawler.schema.IdentifiersBuilder;
 import schemacrawler.schema.Schema;
 import schemacrawler.schemacrawler.InformationSchemaKey;
 import schemacrawler.schemacrawler.InformationSchemaViews;
@@ -60,7 +61,9 @@ public class SchemaRetrieverTest {
     final MutableJdbcDriverInfo jdbcDriverInfo =
         new MutableJdbcDriverInfo(connectionInfoBuilder.buildJdbcDriverInformation());
 
-    final MutableCatalog catalog = new MutableCatalog("", databaseInfo, jdbcDriverInfo);
+    final MutableCatalog catalog =
+        new MutableCatalog(
+            "", databaseInfo, jdbcDriverInfo, IdentifiersBuilder.builder().toOptions());
 
     final InformationSchemaViews informationSchemaViews =
         InformationSchemaViewsBuilder.builder()

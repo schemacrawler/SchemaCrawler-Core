@@ -41,6 +41,7 @@ import schemacrawler.inclusionrule.RegularExpressionExclusionRule;
 import schemacrawler.namedobject.NamedObjectSort;
 import schemacrawler.schema.Catalog;
 import schemacrawler.schema.Index;
+import schemacrawler.schema.IndexColumn;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Table;
 import schemacrawler.schemacrawler.InformationSchemaKey;
@@ -412,7 +413,7 @@ public class IndexRetrieverTest {
     assertThat(
         indexes.stream()
             .flatMap(index -> index.getColumns().stream())
-            .map(column -> column.getName())
+            .map(IndexColumn::getName)
             .toList(),
         containsInAnyOrder("CITY", "LASTNAME"));
     final TreeSet<Index> sortedIndexes = new TreeSet<>(NamedObjectSort.natural);

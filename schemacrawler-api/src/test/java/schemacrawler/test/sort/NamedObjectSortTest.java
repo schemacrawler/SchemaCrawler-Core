@@ -38,27 +38,6 @@ import schemacrawler.schemacrawler.SchemaReference;
 public class NamedObjectSortTest {
 
   @Test
-  public void alphabeticalNullNamesAndObjectsSortFirst() {
-    final NamedObject named = mock(NamedObject.class);
-    final NamedObject unnamed = mock(NamedObject.class);
-    final NamedObject missingKey = mock(NamedObject.class);
-    when(named.getFullName()).thenReturn("NAME");
-    when(named.key()).thenReturn(new NamedObjectKey("NAME"));
-    when(unnamed.key()).thenReturn(new NamedObjectKey());
-    when(missingKey.getFullName()).thenReturn("name");
-    final NamedObjectSort comparator = NamedObjectSort.alphabetical;
-    assertThat(comparator.compare(named, unnamed), greaterThan(0));
-    assertThat(comparator.compare(unnamed, named), lessThan(0));
-    assertThat(comparator.compare(named, missingKey), greaterThan(0));
-    assertThat(comparator.compare(missingKey, named), lessThan(0));
-    for (final NamedObjectSort sort : NamedObjectSort.values()) {
-      assertThat(sort.compare(named, null), greaterThan(0));
-      assertThat(sort.compare(null, named), lessThan(0));
-      assertThat(sort.compare(null, null), is(0));
-    }
-  }
-
-  @Test
   public void alphabeticalNormalizedNameCollisionsUseExactKeys() {
     final NamedObject hyphenated = namedObject("a-b", new NamedObjectKey("schema", "a-b"));
     final NamedObject spaced = namedObject("a b", new NamedObjectKey("schema", "a b"));
@@ -78,6 +57,27 @@ public class NamedObjectSortTest {
       sorted.addAll(permutation);
       assertThat(sorted.size(), is(3));
       assertThat(List.copyOf(sorted), is(expected));
+    }
+  }
+
+  @Test
+  public void alphabeticalNullNamesAndObjectsSortFirst() {
+    final NamedObject named = mock(NamedObject.class);
+    final NamedObject unnamed = mock(NamedObject.class);
+    final NamedObject missingKey = mock(NamedObject.class);
+    when(named.getFullName()).thenReturn("NAME");
+    when(named.key()).thenReturn(new NamedObjectKey("NAME"));
+    when(unnamed.key()).thenReturn(new NamedObjectKey());
+    when(missingKey.getFullName()).thenReturn("name");
+    final NamedObjectSort comparator = NamedObjectSort.alphabetical;
+    assertThat(comparator.compare(named, unnamed), greaterThan(0));
+    assertThat(comparator.compare(unnamed, named), lessThan(0));
+    assertThat(comparator.compare(named, missingKey), greaterThan(0));
+    assertThat(comparator.compare(missingKey, named), lessThan(0));
+    for (final NamedObjectSort sort : NamedObjectSort.values()) {
+      assertThat(sort.compare(named, null), greaterThan(0));
+      assertThat(sort.compare(null, named), lessThan(0));
+      assertThat(sort.compare(null, null), is(0));
     }
   }
 

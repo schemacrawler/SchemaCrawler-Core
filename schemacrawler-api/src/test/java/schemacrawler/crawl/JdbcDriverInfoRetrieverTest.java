@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import schemacrawler.schema.IdentifiersBuilder;
 import schemacrawler.schema.JdbcDriverInfo;
 import schemacrawler.test.utility.WithTestDatabase;
 import us.fatehi.test.utility.extensions.ResolveTestContext;
@@ -46,7 +47,9 @@ public class JdbcDriverInfoRetrieverTest {
     final MutableJdbcDriverInfo jdbcDriverInfo =
         new MutableJdbcDriverInfo(connectionInfoBuilder.buildJdbcDriverInformation());
 
-    catalog = new MutableCatalog("", databaseInfo, jdbcDriverInfo);
+    catalog =
+        new MutableCatalog(
+            "", databaseInfo, jdbcDriverInfo, IdentifiersBuilder.builder().toOptions());
     assertThat(catalog.getColumnDataTypes(), is(empty()));
     assertThat(catalog.getSchemas(), is(empty()));
     assertThat(catalog.getJdbcDriverInfo().getDriverClassName(), is("org.hsqldb.jdbc.JDBCDriver"));

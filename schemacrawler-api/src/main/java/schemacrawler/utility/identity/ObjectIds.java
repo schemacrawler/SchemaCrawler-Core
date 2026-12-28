@@ -118,6 +118,13 @@ public final class ObjectIds {
     return Optional.<ObjectId>of(new ForeignKeyId(table, name, columns));
   }
 
+  private static Optional<ObjectId> keyColumnId(final DatabaseObject key, final String columnName) {
+    return of(key)
+        .filter(KeyId.class::isInstance)
+        .map(KeyId.class::cast)
+        .flatMap(keyId -> keyColumn(keyId, columnName).map(ObjectId.class::cast));
+  }
+
   private static Optional<ObjectId> ofDependant(final DependantObject<?> dependantObject) {
     if (dependantObject instanceof final IndexColumn indexColumn) {
       return keyColumnId(indexColumn.getIndex(), dependantObject.getName());
@@ -150,13 +157,6 @@ public final class ObjectIds {
       case trigger -> Optional.of(new TriggerId(table, name));
       default -> Optional.empty();
     };
-  }
-
-  private static Optional<ObjectId> keyColumnId(final DatabaseObject key, final String columnName) {
-    return of(key)
-        .filter(KeyId.class::isInstance)
-        .map(KeyId.class::cast)
-        .flatMap(keyId -> keyColumn(keyId, columnName).map(ObjectId.class::cast));
   }
 
   /**

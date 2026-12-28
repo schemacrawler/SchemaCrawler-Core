@@ -16,6 +16,7 @@ import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.SignStyle;
 import java.util.UUID;
 import schemacrawler.schema.CrawlInfo;
+import schemacrawler.schema.Identifiers;
 import schemacrawler.schemacrawler.Version;
 import us.fatehi.utility.jdbc.serverfingerprint.DatabaseServerFingerprint;
 import us.fatehi.utility.property.BaseProductVersion;
@@ -123,6 +124,11 @@ public class LightCrawlInfo implements CrawlInfo {
   @Override
   public String getTitle() {
     return title;
+  }
+
+  @Override
+  public Identifiers identifiers() {
+    return Identifiers.STANDARD;
   }
 
   /** {@inheritDoc} */

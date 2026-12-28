@@ -41,6 +41,18 @@ import schemacrawler.test.utility.WithTestDatabase;
 @WithTestDatabase
 public class SortingTest {
 
+  private static Catalog getTableSortingCatalog(final Connection connection) throws Exception {
+    final SchemaCrawlerOptions options =
+        DatabaseTestUtility.schemaCrawlerOptionsWithMaximumSchemaInfoLevel.withLimitOptions(
+            LimitOptionsBuilder.builder()
+                .includeSchemas(new RegularExpressionExclusionRule(".*\\.FOR_LINT"))
+                .includeAllSynonyms()
+                .includeAllSequences()
+                .includeAllRoutines()
+                .toOptions());
+    return getCatalog(connection, DatabaseTestUtility.newSchemaRetrievalOptions(), options);
+  }
+
   @Test
   public void columnSort(final Connection connection) throws Exception {
 
@@ -88,6 +100,75 @@ public class SortingTest {
 
     checkIndexSort(connection, "AUTHORS", sortedAlpha, true);
     checkIndexSort(connection, "AUTHORS", sortedNatural, false);
+  }
+
+  @Test
+  public void tableSortIndexesRespectForeignKeyOrder(final Connection connection) throws Exception {
+    final Catalog catalog = getTableSortingCatalog(connection);
+    final Map<Table, Integer> positions = new HashMap<>();
+    int position = 0;
+    for (final Table table : catalog.getTables()) {
+      positions.put(table, position);
+      position++;
+    }
+
+    for (final Table table : catalog.getTables()) {
+      for (final ForeignKey foreignKey : table.getForeignKeys()) {
+        for (final ColumnReference columnReference : foreignKey) {
+          final Table primaryKeyTable = columnReference.getPrimaryKeyColumn().getParent();
+          final Table foreignKeyTable = columnReference.getForeignKeyColumn().getParent();
+          if (!primaryKeyTable.equals(foreignKeyTable)) {
+            assertThat(positions.get(primaryKeyTable), lessThan(positions.get(foreignKeyTable)));
+          }
+        }
+      }
+    }
+  }
+
+  @Test
+  public void tablesSort(final Connection connection) throws Exception {
+    final Catalog catalog = getTableSortingCatalog(connection);
+
+    final String[] tableNames = {
+      "AUTHORS",
+      "BOOKS",
+      "Celebrities",
+      "COUPONS",
+      "CUSTOMERS",
+      "PUBLISHERS",
+      "BOOKAUTHORS",
+      "Celebrity Updates",
+      "CHAPTERS",
+      "CUSTOMERDATA",
+      "ΒΙΒΛΊΑ",
+      "AUTHORSLIST"
+    };
+    final Random rnd = new Random();
+
+    final Schema[] schemas = catalog.getSchemas().toArray(new Schema[0]);
+    assertThat("Schema count does not match", schemas, arrayWithSize(5));
+    final Schema schema = schemas[0];
+
+    final Table[] tables = catalog.getTables(schema).toArray(new Table[0]);
+    for (int i = 0; i < 10; i++) {
+      for (int tableIdx = 0; tableIdx < tables.length; tableIdx++) {
+        final Table table = tables[tableIdx];
+        assertThat(
+            "Table name does not match in iteration " + i,
+            tableNames[tableIdx],
+            is(table.getName()));
+      }
+
+      // Shuffle array, and sort it again
+      for (int k = tables.length; k > 1; k--) {
+        final int i1 = k - 1;
+        final int i2 = rnd.nextInt(k);
+        final Table tmp = tables[i1];
+        tables[i1] = tables[i2];
+        tables[i2] = tmp;
+      }
+      Arrays.sort(tables);
+    }
   }
 
   @SuppressWarnings("boxing")
@@ -185,86 +266,5 @@ public class SortingTest {
         }
       }
     }
-  }
-
-  @Test
-  public void tablesSort(final Connection connection) throws Exception {
-    final Catalog catalog = getTableSortingCatalog(connection);
-
-    final String[] tableNames = {
-      "AUTHORS",
-      "BOOKS",
-      "Celebrities",
-      "COUPONS",
-      "CUSTOMERS",
-      "PUBLISHERS",
-      "BOOKAUTHORS",
-      "Celebrity Updates",
-      "CHAPTERS",
-      "CUSTOMERDATA",
-      "ΒΙΒΛΊΑ",
-      "AUTHORSLIST"
-    };
-    final Random rnd = new Random();
-
-    final Schema[] schemas = catalog.getSchemas().toArray(new Schema[0]);
-    assertThat("Schema count does not match", schemas, arrayWithSize(5));
-    final Schema schema = schemas[0];
-
-    final Table[] tables = catalog.getTables(schema).toArray(new Table[0]);
-    for (int i = 0; i < 10; i++) {
-      for (int tableIdx = 0; tableIdx < tables.length; tableIdx++) {
-        final Table table = tables[tableIdx];
-        assertThat(
-            "Table name does not match in iteration " + i,
-            tableNames[tableIdx],
-            is(table.getName()));
-      }
-
-      // Shuffle array, and sort it again
-      for (int k = tables.length; k > 1; k--) {
-        final int i1 = k - 1;
-        final int i2 = rnd.nextInt(k);
-        final Table tmp = tables[i1];
-        tables[i1] = tables[i2];
-        tables[i2] = tmp;
-      }
-      Arrays.sort(tables);
-    }
-  }
-
-  @Test
-  public void tableSortIndexesRespectForeignKeyOrder(final Connection connection) throws Exception {
-    final Catalog catalog = getTableSortingCatalog(connection);
-    final Map<Table, Integer> positions = new HashMap<>();
-    int position = 0;
-    for (final Table table : catalog.getTables()) {
-      positions.put(table, position);
-      position++;
-    }
-
-    for (final Table table : catalog.getTables()) {
-      for (final ForeignKey foreignKey : table.getForeignKeys()) {
-        for (final ColumnReference columnReference : foreignKey) {
-          final Table primaryKeyTable = columnReference.getPrimaryKeyColumn().getParent();
-          final Table foreignKeyTable = columnReference.getForeignKeyColumn().getParent();
-          if (!primaryKeyTable.equals(foreignKeyTable)) {
-            assertThat(positions.get(primaryKeyTable), lessThan(positions.get(foreignKeyTable)));
-          }
-        }
-      }
-    }
-  }
-
-  private static Catalog getTableSortingCatalog(final Connection connection) throws Exception {
-    final SchemaCrawlerOptions options =
-        DatabaseTestUtility.schemaCrawlerOptionsWithMaximumSchemaInfoLevel.withLimitOptions(
-            LimitOptionsBuilder.builder()
-                .includeSchemas(new RegularExpressionExclusionRule(".*\\.FOR_LINT"))
-                .includeAllSynonyms()
-                .includeAllSequences()
-                .includeAllRoutines()
-                .toOptions());
-    return getCatalog(connection, DatabaseTestUtility.newSchemaRetrievalOptions(), options);
   }
 }

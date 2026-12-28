@@ -55,27 +55,6 @@ public class NaturalTypeComparisonTest {
   }
 
   @Test
-  public void systemSchemaSortsFirstWithoutSpecialDataTypeGrouping() {
-    final MutableColumnDataType systemType =
-        new MutableColumnDataType(new SchemaReference(), "SYSTEM", DataTypeType.system);
-    final MutableColumnDataType userType =
-        new MutableColumnDataType(
-            new SchemaReference("catalog", "A_SCHEMA"), "USER", DataTypeType.user_defined);
-    final MutableTable table =
-        new MutableTable(new SchemaReference("catalog", "M_SCHEMA"), "TABLE");
-
-    assertThat(systemType.compareTo(table), lessThan(0));
-    assertThat(table.compareTo(systemType), greaterThan(0));
-    assertThat(systemType.compareTo(userType), lessThan(0));
-    assertThat(userType.compareTo(systemType), greaterThan(0));
-    assertThat(userType.compareTo(table), lessThan(0));
-    assertThat(table.compareTo(userType), greaterThan(0));
-    final List<NamedObject> sorted = new ArrayList<>(List.of(userType, table, systemType));
-    sorted.sort(NamedObjectSort.natural);
-    assertThat(sorted, is(List.of(systemType, userType, table)));
-  }
-
-  @Test
   public void columnPositionPrecedesColumnDataType() {
     final Schema schema = new SchemaReference("catalog", "schema");
     final MutableTable table = new MutableTable(schema, "TABLE");
@@ -89,6 +68,40 @@ public class NaturalTypeComparisonTest {
 
     assertThat(firstColumn.compareTo(secondColumn), lessThan(0));
     assertThat(secondColumn.compareTo(firstColumn), greaterThan(0));
+  }
+
+  @Test
+  public void routineComparisonDoesNotReadParameters() {
+    final Schema schema = new SchemaReference("catalog", "schema");
+    final MutableProcedure earlierSpecific =
+        spy(new MutableProcedure(schema, "ROUTINE", "A_SPECIFIC"));
+    final MutableProcedure laterSpecific =
+        spy(new MutableProcedure(schema, "ROUTINE", "Z_SPECIFIC"));
+
+    assertThat(earlierSpecific.compareTo(laterSpecific), lessThan(0));
+    assertThat(laterSpecific.compareTo(earlierSpecific), greaterThan(0));
+    verify(earlierSpecific, never()).getParameters();
+    verify(laterSpecific, never()).getParameters();
+  }
+
+  @Test
+  public void routineParameterComparisonDoesNotReenterParentRoutine() {
+    final Schema schema = new SchemaReference("catalog", "schema");
+    final MutableProcedure firstRoutine = new MutableProcedure(schema, "ROUTINE", "A_SPECIFIC");
+    final MutableProcedure secondRoutine = new MutableProcedure(schema, "ROUTINE", "Z_SPECIFIC");
+    final MutableProcedureParameter firstParameter =
+        new MutableProcedureParameter(firstRoutine, "PARAMETER");
+    final MutableProcedureParameter secondParameter =
+        new MutableProcedureParameter(secondRoutine, "PARAMETER");
+    firstParameter.setOrdinalPosition(2);
+    secondParameter.setOrdinalPosition(1);
+    firstRoutine.addParameter(firstParameter);
+    secondRoutine.addParameter(secondParameter);
+
+    assertThat(firstParameter.compareTo(firstParameter), is(0));
+    assertThat(firstParameter.compareTo(secondParameter), lessThan(0));
+    assertThat(secondParameter.compareTo(firstParameter), greaterThan(0));
+    assertThat(firstRoutine.compareTo(firstRoutine), is(0));
   }
 
   @Test
@@ -122,40 +135,6 @@ public class NaturalTypeComparisonTest {
   }
 
   @Test
-  public void routineParameterComparisonDoesNotReenterParentRoutine() {
-    final Schema schema = new SchemaReference("catalog", "schema");
-    final MutableProcedure firstRoutine = new MutableProcedure(schema, "ROUTINE", "A_SPECIFIC");
-    final MutableProcedure secondRoutine = new MutableProcedure(schema, "ROUTINE", "Z_SPECIFIC");
-    final MutableProcedureParameter firstParameter =
-        new MutableProcedureParameter(firstRoutine, "PARAMETER");
-    final MutableProcedureParameter secondParameter =
-        new MutableProcedureParameter(secondRoutine, "PARAMETER");
-    firstParameter.setOrdinalPosition(2);
-    secondParameter.setOrdinalPosition(1);
-    firstRoutine.addParameter(firstParameter);
-    secondRoutine.addParameter(secondParameter);
-
-    assertThat(firstParameter.compareTo(firstParameter), is(0));
-    assertThat(firstParameter.compareTo(secondParameter), lessThan(0));
-    assertThat(secondParameter.compareTo(firstParameter), greaterThan(0));
-    assertThat(firstRoutine.compareTo(firstRoutine), is(0));
-  }
-
-  @Test
-  public void routineComparisonDoesNotReadParameters() {
-    final Schema schema = new SchemaReference("catalog", "schema");
-    final MutableProcedure earlierSpecific =
-        spy(new MutableProcedure(schema, "ROUTINE", "A_SPECIFIC"));
-    final MutableProcedure laterSpecific =
-        spy(new MutableProcedure(schema, "ROUTINE", "Z_SPECIFIC"));
-
-    assertThat(earlierSpecific.compareTo(laterSpecific), lessThan(0));
-    assertThat(laterSpecific.compareTo(earlierSpecific), greaterThan(0));
-    verify(earlierSpecific, never()).getParameters();
-    verify(laterSpecific, never()).getParameters();
-  }
-
-  @Test
   public void routineWithoutSpecificNameIgnoresParameterCount() {
     final Schema schema = new SchemaReference("catalog", "schema");
     final MutableProcedure twoParameters = new MutableProcedure(schema, "ROUTINE", null);
@@ -179,15 +158,24 @@ public class NaturalTypeComparisonTest {
   }
 
   @Test
-  public void tableUsesNaturalTableTypeBeforeName() {
-    final Schema schema = new SchemaReference("catalog", "schema");
-    final MutableTable table = new MutableTable(schema, "Z_TABLE");
-    table.setTableType(new TableType("TABLE"));
-    final MutableTable view = new MutableTable(schema, "A_VIEW");
-    view.setTableType(new TableType("VIEW"));
+  public void systemSchemaSortsFirstWithoutSpecialDataTypeGrouping() {
+    final MutableColumnDataType systemType =
+        new MutableColumnDataType(new SchemaReference(), "SYSTEM", DataTypeType.system);
+    final MutableColumnDataType userType =
+        new MutableColumnDataType(
+            new SchemaReference("catalog", "A_SCHEMA"), "USER", DataTypeType.user_defined);
+    final MutableTable table =
+        new MutableTable(new SchemaReference("catalog", "M_SCHEMA"), "TABLE");
 
-    assertThat(table.compareTo(view), lessThan(0));
-    assertThat(view.compareTo(table), greaterThan(0));
+    assertThat(systemType.compareTo(table), lessThan(0));
+    assertThat(table.compareTo(systemType), greaterThan(0));
+    assertThat(systemType.compareTo(userType), lessThan(0));
+    assertThat(userType.compareTo(systemType), greaterThan(0));
+    assertThat(userType.compareTo(table), lessThan(0));
+    assertThat(table.compareTo(userType), greaterThan(0));
+    final List<NamedObject> sorted = new ArrayList<>(List.of(userType, table, systemType));
+    sorted.sort(NamedObjectSort.natural);
+    assertThat(sorted, is(List.of(systemType, userType, table)));
   }
 
   @Test
@@ -198,5 +186,17 @@ public class NaturalTypeComparisonTest {
 
     assertThat(primaryKey.compareTo(alternateKey), lessThan(0));
     assertThat(alternateKey.compareTo(primaryKey), greaterThan(0));
+  }
+
+  @Test
+  public void tableUsesNaturalTableTypeBeforeName() {
+    final Schema schema = new SchemaReference("catalog", "schema");
+    final MutableTable table = new MutableTable(schema, "Z_TABLE");
+    table.setTableType(new TableType("TABLE"));
+    final MutableTable view = new MutableTable(schema, "A_VIEW");
+    view.setTableType(new TableType("VIEW"));
+
+    assertThat(table.compareTo(view), lessThan(0));
+    assertThat(view.compareTo(table), greaterThan(0));
   }
 }

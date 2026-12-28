@@ -34,62 +34,33 @@ import schemacrawler.test.utility.crawl.LightTable;
 
 public class NamedObjectIndexConcurrencyTest {
 
-  @Test
-  public void concurrentDatabaseIndexRetainsKeysDuringOverlappingTraversal() throws Exception {
-    verifyConcurrentMembership(NamedObjectIndexes.<Table>newBuildableDatabaseObjectIndex());
-  }
-
-  @Test
-  public void schemaAndOverloadKeyTraversalToleratesConcurrentMembershipChanges() throws Exception {
-    final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
-    final BuildableDatabaseObjectIndex<Routine> index =
-        NamedObjectIndexes.newBuildableRoutineIndex();
-    final Routine retained = new LightProcedure(schema, "run", "retained");
-    index.add(retained);
-    final List<Routine> detached = index.getObjects(schema);
-    final CountDownLatch firstTraversal = new CountDownLatch(1);
-    final CountDownLatch firstMutation = new CountDownLatch(1);
-    final List<Callable<Void>> workers =
-        List.of(
-            () -> {
-              if (!firstTraversal.await(10, TimeUnit.SECONDS)) {
-                throw new IllegalStateException("Traversal did not start");
-              }
-              for (int iteration = 0; iteration < 1000; iteration++) {
-                final Routine temporary = new LightProcedure(schema, "run", "temporary");
-                index.add(temporary);
-                index.add(new LightProcedure(schema, "run", "temporary"));
-                index.remove(temporary);
-                firstMutation.countDown();
-              }
-              return null;
-            },
-            () -> {
-              index.getObjects(schema);
-              firstTraversal.countDown();
-              if (!firstMutation.await(10, TimeUnit.SECONDS)) {
-                throw new IllegalStateException("Mutation did not start");
-              }
-              for (int iteration = 0; iteration < 1000; iteration++) {
-                assertThat(index.hasObjects(schema), is(true));
-                index.getObjects(schema).forEach(routine -> assertThat(routine, notNullValue()));
-                index
-                    .getObjects(schema, "run")
-                    .forEach(routine -> assertThat(routine, notNullValue()));
-                assertThat(index.lookup(schema, "run").isPresent(), is(true));
-              }
-              return null;
-            });
-    runTogether(workers);
-    assertThat(index.size(), is(1));
-    assertThat(index.lookup(schema, "run").orElseThrow(), is(retained));
-    assertThat(detached.size(), is(1));
-    assertThat(detached.get(0), is(retained));
-  }
-
-  @Test
-  public void mutableMapBackedIndexRetainsKeysDuringOverlappingTraversal() throws Exception {
-    verifyConcurrentMembership(NamedObjectIndexes.<Table>newBuildableNamedObjectIndex());
+  private static void runTogether(final List<Callable<Void>> workers) throws Exception {
+    final ExecutorService executor = Executors.newFixedThreadPool(workers.size());
+    final CountDownLatch ready = new CountDownLatch(workers.size());
+    final CountDownLatch start = new CountDownLatch(1);
+    final List<Future<Void>> results = new ArrayList<>();
+    try {
+      for (final Callable<Void> worker : workers) {
+        results.add(
+            executor.submit(
+                () -> {
+                  ready.countDown();
+                  if (!start.await(10, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("Workers did not start together");
+                  }
+                  return worker.call();
+                }));
+      }
+      assertThat(ready.await(10, TimeUnit.SECONDS), is(true));
+      start.countDown();
+      for (final Future<Void> result : results) {
+        result.get(10, TimeUnit.SECONDS);
+      }
+    } finally {
+      start.countDown();
+      executor.shutdownNow();
+      assertThat(executor.awaitTermination(10, TimeUnit.SECONDS), is(true));
+    }
   }
 
   private static <I extends NamedObjectIndex<Table> & BuildableNamedObjectIndex<Table>>
@@ -143,32 +114,61 @@ public class NamedObjectIndexConcurrencyTest {
     assertThat(index.lookup(shared.key()).isEmpty(), is(true));
   }
 
-  private static void runTogether(final List<Callable<Void>> workers) throws Exception {
-    final ExecutorService executor = Executors.newFixedThreadPool(workers.size());
-    final CountDownLatch ready = new CountDownLatch(workers.size());
-    final CountDownLatch start = new CountDownLatch(1);
-    final List<Future<Void>> results = new ArrayList<>();
-    try {
-      for (final Callable<Void> worker : workers) {
-        results.add(
-            executor.submit(
-                () -> {
-                  ready.countDown();
-                  if (!start.await(10, TimeUnit.SECONDS)) {
-                    throw new IllegalStateException("Workers did not start together");
-                  }
-                  return worker.call();
-                }));
-      }
-      assertThat(ready.await(10, TimeUnit.SECONDS), is(true));
-      start.countDown();
-      for (final Future<Void> result : results) {
-        result.get(10, TimeUnit.SECONDS);
-      }
-    } finally {
-      start.countDown();
-      executor.shutdownNow();
-      assertThat(executor.awaitTermination(10, TimeUnit.SECONDS), is(true));
-    }
+  @Test
+  public void concurrentDatabaseIndexRetainsKeysDuringOverlappingTraversal() throws Exception {
+    verifyConcurrentMembership(NamedObjectIndexes.<Table>newBuildableDatabaseObjectIndex());
+  }
+
+  @Test
+  public void mutableMapBackedIndexRetainsKeysDuringOverlappingTraversal() throws Exception {
+    verifyConcurrentMembership(NamedObjectIndexes.<Table>newBuildableNamedObjectIndex());
+  }
+
+  @Test
+  public void schemaAndOverloadKeyTraversalToleratesConcurrentMembershipChanges() throws Exception {
+    final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
+    final BuildableDatabaseObjectIndex<Routine> index =
+        NamedObjectIndexes.newBuildableRoutineIndex();
+    final Routine retained = new LightProcedure(schema, "run", "retained");
+    index.add(retained);
+    final List<Routine> detached = index.getObjects(schema);
+    final CountDownLatch firstTraversal = new CountDownLatch(1);
+    final CountDownLatch firstMutation = new CountDownLatch(1);
+    final List<Callable<Void>> workers =
+        List.of(
+            () -> {
+              if (!firstTraversal.await(10, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("Traversal did not start");
+              }
+              for (int iteration = 0; iteration < 1000; iteration++) {
+                final Routine temporary = new LightProcedure(schema, "run", "temporary");
+                index.add(temporary);
+                index.add(new LightProcedure(schema, "run", "temporary"));
+                index.remove(temporary);
+                firstMutation.countDown();
+              }
+              return null;
+            },
+            () -> {
+              index.getObjects(schema);
+              firstTraversal.countDown();
+              if (!firstMutation.await(10, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("Mutation did not start");
+              }
+              for (int iteration = 0; iteration < 1000; iteration++) {
+                assertThat(index.hasObjects(schema), is(true));
+                index.getObjects(schema).forEach(routine -> assertThat(routine, notNullValue()));
+                index
+                    .getObjects(schema, "run")
+                    .forEach(routine -> assertThat(routine, notNullValue()));
+                assertThat(index.lookup(schema, "run").isPresent(), is(true));
+              }
+              return null;
+            });
+    runTogether(workers);
+    assertThat(index.size(), is(1));
+    assertThat(index.lookup(schema, "run").orElseThrow(), is(retained));
+    assertThat(detached.size(), is(1));
+    assertThat(detached.get(0), is(retained));
   }
 }

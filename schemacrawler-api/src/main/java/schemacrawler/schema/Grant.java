@@ -15,6 +15,20 @@ public interface Grant<D extends DatabaseObject>
     extends Serializable, Comparable<Grant<D>>, ContainedObject<Privilege<D>> {
 
   /**
+   * Gets whether the privilege is grantable, which may not be known.
+   *
+   * @return Is grantable, or unknown
+   */
+  OptionalBoolean getGrantable();
+
+  /**
+   * Gets the object that the privilege is granted on, which is a table or a column.
+   *
+   * @return Object the privilege is granted on
+   */
+  D getGrantedOn();
+
+  /**
    * Gets the grantee.
    *
    * @return Grantee
@@ -27,20 +41,6 @@ public interface Grant<D extends DatabaseObject>
    * @return Grantor
    */
   String getGrantor();
-
-  /**
-   * Gets the object that the privilege is granted on, which is a table or a column.
-   *
-   * @return Object the privilege is granted on
-   */
-  D getGrantedOn();
-
-  /**
-   * Gets whether the privilege is grantable, which may not be known.
-   *
-   * @return Is grantable, or unknown
-   */
-  OptionalBoolean getGrantable();
 
   /**
    * Gets the privilege type, which is the name of the privilege that contains this grant.

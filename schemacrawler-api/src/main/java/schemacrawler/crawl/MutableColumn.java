@@ -39,7 +39,6 @@ final class MutableColumn extends AbstractColumn<Table> implements Column {
   private boolean isPartOfPrimaryKey;
   private boolean isPartOfUniqueIndex;
   private boolean isPartOfSelfReferencingRelationship;
-  private Column referencedColumn;
 
   MutableColumn(final Table parent, final String name) {
     super(new TablePointer(parent), name);
@@ -152,9 +151,5 @@ final class MutableColumn extends AbstractColumn<Table> implements Column {
 
   void setHidden(final boolean isHidden) {
     this.isHidden = isHidden;
-  }
-
-  void setReferencedColumn(final Column referencedColumn) {
-    this.referencedColumn = referencedColumn;
   }
 }

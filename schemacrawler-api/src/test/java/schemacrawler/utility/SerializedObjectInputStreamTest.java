@@ -34,15 +34,6 @@ public class SerializedObjectInputStreamTest {
   private static final Predicate<String> DENY_CLASSES = new DeniedClassesFilter();
 
   @Test
-  public void allowedConcurrentClassesAreRead() {
-    final ConcurrentHashMap<String, String> map = new ConcurrentHashMap<>();
-    map.put("a", "b");
-    final ConcurrentHashMap<String, String> result =
-        SerializedObjectInputStream.read(serialize(map), ALLOW_ALL);
-    assertThat(result.get("a"), is("b"));
-  }
-
-  @Test
   public void allowedClassNames() {
     final Predicate<String> allowedClasses = new AllowedClassesFilter();
     for (final String className :
@@ -71,28 +62,21 @@ public class SerializedObjectInputStreamTest {
   }
 
   @Test
+  public void allowedConcurrentClassesAreRead() {
+    final ConcurrentHashMap<String, String> map = new ConcurrentHashMap<>();
+    map.put("a", "b");
+    final ConcurrentHashMap<String, String> result =
+        SerializedObjectInputStream.read(serialize(map), ALLOW_ALL);
+    assertThat(result.get("a"), is("b"));
+  }
+
+  @Test
   public void customAllowedClassNameIsRead() {
     final UnallowedSerializable result =
         SerializedObjectInputStream.read(
             serialize(new UnallowedSerializable()),
             className -> UnallowedSerializable.class.getName().equals(className));
     assertThat(result instanceof UnallowedSerializable, is(true));
-  }
-
-  @Test
-  public void notAllowedClassNames() {
-    final Predicate<String> allowedClasses = new AllowedClassesFilter();
-    for (final String className :
-        new String[] {
-          "com.example.Foo",
-          "schemacrawler.schema.Catalog",
-          "javax.sql.DataSource",
-          "java.io.File",
-          "[I",
-          "[Lcom.example.Foo;"
-        }) {
-      assertThat(className, allowedClasses.test(className), is(false));
-    }
   }
 
   @Test
@@ -150,6 +134,22 @@ public class SerializedObjectInputStreamTest {
           "java.util.concurrent.CompletableFuture"
         }) {
       assertThat(className, DENY_CLASSES.test(className), is(true));
+    }
+  }
+
+  @Test
+  public void notAllowedClassNames() {
+    final Predicate<String> allowedClasses = new AllowedClassesFilter();
+    for (final String className :
+        new String[] {
+          "com.example.Foo",
+          "schemacrawler.schema.Catalog",
+          "javax.sql.DataSource",
+          "java.io.File",
+          "[I",
+          "[Lcom.example.Foo;"
+        }) {
+      assertThat(className, allowedClasses.test(className), is(false));
     }
   }
 

@@ -37,12 +37,6 @@ import us.fatehi.utility.string.StringFormat;
 
 public final class ImplicitAssociationBuilder implements Builder<TableReference> {
 
-  /** Compares ordered mappings size-first, without relationship names or identity keys. */
-  private static final Comparator<TableReference> TABLE_REFERENCE_MAPPING_COMPARATOR =
-      nullsFirst(
-          comparing(
-              TableReference::getColumnReferences, nullsFirst(CollectionsUtility::compareLists)));
-
   public static record ImplicitAssociationColumn(
       Schema schema, String tableName, String columnName) {
     public ImplicitAssociationColumn {
@@ -51,6 +45,12 @@ public final class ImplicitAssociationBuilder implements Builder<TableReference>
       columnName = requireNotBlank(columnName, "No column name provided");
     }
   }
+
+  /** Compares ordered mappings size-first, without relationship names or identity keys. */
+  private static final Comparator<TableReference> TABLE_REFERENCE_MAPPING_COMPARATOR =
+      nullsFirst(
+          comparing(
+              TableReference::getColumnReferences, nullsFirst(CollectionsUtility::compareLists)));
 
   private static final Logger LOGGER = Logger.getLogger(ImplicitAssociationBuilder.class.getName());
 
@@ -199,6 +199,11 @@ public final class ImplicitAssociationBuilder implements Builder<TableReference>
     return implicitAssociation;
   }
 
+  private boolean haveSameColumnReferences(
+      final TableReference tableReference, final TableReference otherTableReference) {
+    return TABLE_REFERENCE_MAPPING_COMPARATOR.compare(tableReference, otherTableReference) == 0;
+  }
+
   private ForeignKey lookupMatchingForeignKey(final TableReference implicitAssociation) {
     requireNonNull(implicitAssociation, "No implicit association provided");
 
@@ -216,10 +221,5 @@ public final class ImplicitAssociationBuilder implements Builder<TableReference>
     }
 
     return null;
-  }
-
-  private boolean haveSameColumnReferences(
-      final TableReference tableReference, final TableReference otherTableReference) {
-    return TABLE_REFERENCE_MAPPING_COMPARATOR.compare(tableReference, otherTableReference) == 0;
   }
 }

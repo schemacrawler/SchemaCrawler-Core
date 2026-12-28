@@ -146,6 +146,7 @@ public class IdentifiersBuilder implements OptionsBuilder<IdentifiersBuilder, Id
     identifierQuoteString = identifiers.getIdentifierQuoteString();
     identifierQuotingStrategy = identifiers.getIdentifierQuotingStrategy();
     quoteMixedCaseIdentifiers = identifiers.isQuoteMixedCaseIdentifiers();
+    reservedWords.addAll(identifiers.getReservedWords());
 
     return this;
   }

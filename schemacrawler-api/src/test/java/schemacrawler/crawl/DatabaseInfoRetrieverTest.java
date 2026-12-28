@@ -33,6 +33,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import schemacrawler.schema.DatabaseUser;
+import schemacrawler.schema.IdentifiersBuilder;
 import schemacrawler.schema.JdbcDriverInfo;
 import schemacrawler.schemacrawler.InformationSchemaKey;
 import schemacrawler.schemacrawler.InformationSchemaViews;
@@ -243,7 +244,9 @@ public class DatabaseInfoRetrieverTest {
     final MutableJdbcDriverInfo jdbcDriverInfo =
         new MutableJdbcDriverInfo(connectionInfoBuilder.buildJdbcDriverInformation());
 
-    catalog = new MutableCatalog("", databaseInfo, jdbcDriverInfo);
+    catalog =
+        new MutableCatalog(
+            "", databaseInfo, jdbcDriverInfo, IdentifiersBuilder.builder().toOptions());
     assertThat(catalog.getColumnDataTypes(), is(empty()));
     assertThat(catalog.getSchemas(), is(empty()));
     assertThat(catalog.getDatabaseInfo().getServerInfo(), is(empty()));

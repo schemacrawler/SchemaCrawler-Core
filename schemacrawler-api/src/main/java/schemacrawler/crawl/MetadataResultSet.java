@@ -83,9 +83,10 @@ final class MetadataResultSet extends AbstractDataResultSet {
           attributes.put(key, value);
         } catch (final SQLException | ArrayIndexOutOfBoundsException e) {
           /*
-           * MySQL connector is broken and can cause ArrayIndexOutOfBoundsExceptions for no good
-           * reason (tested with connector 5.1.26 and server version 5.0.95). Ignoring the
-           * exception, we can still get some useful data out of the database.
+           * MySQL connector is broken and can cause ArrayIndexOutOfBoundsExceptions for
+           * no good reason (tested with connector 5.1.26 and server version 5.0.95).
+           * Ignoring the exception, we can still get some useful data out of the
+           * database.
            */
           LOGGER.log(
               Level.WARNING,

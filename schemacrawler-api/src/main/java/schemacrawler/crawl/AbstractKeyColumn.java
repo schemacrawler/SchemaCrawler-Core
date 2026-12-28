@@ -27,7 +27,7 @@ abstract sealed class AbstractKeyColumn extends AbstractDependantObject<Table> i
   @Serial private static final long serialVersionUID = 6988029161945610279L;
 
   private static final Comparator<AbstractKeyColumn> KEY_COLUMN_COMPARATOR =
-      Comparator.comparingInt((AbstractKeyColumn column) -> column.keyOrdinalPosition)
+      Comparator.comparingInt((final AbstractKeyColumn column) -> column.keyOrdinalPosition)
           .thenComparing(NamedObjectComparators.TYPED_OBJECT_COMPARATOR)
           .thenComparing(NamedObjectComparators.NAME_THEN_KEY_COMPARATOR);
 

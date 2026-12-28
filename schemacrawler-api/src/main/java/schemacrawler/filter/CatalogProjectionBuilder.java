@@ -101,7 +101,6 @@ public final class CatalogProjectionBuilder {
     final boolean sourceHasSchemas = !eligibleSchemas.isEmpty();
     if (sourceHasSchemas && schemas.isEmpty()) {
       return new CatalogProjection(
-          catalog.getName(),
           catalog.getCrawlInfo(),
           catalog.getDatabaseInfo(),
           catalog.getJdbcDriverInfo(),

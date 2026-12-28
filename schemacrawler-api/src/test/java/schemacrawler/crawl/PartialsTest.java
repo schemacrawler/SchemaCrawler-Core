@@ -28,7 +28,6 @@ import schemacrawler.schemacrawler.SchemaReference;
 public class PartialsTest {
 
   @Test
-  @SuppressWarnings("removal")
   public void columnPartial() {
     final SchemaReference schema = new SchemaReference("catalog", "schema");
     final TablePartial table = new TablePartial(schema, "table");
@@ -37,10 +36,6 @@ public class PartialsTest {
 
     final ColumnPartial columnPartial = new ColumnPartial(column);
     table.addColumn(columnPartial);
-
-    final ColumnPartial columnReferenced = new ColumnPartial(table, "other_column");
-    columnPartial.setReferencedColumn(columnReferenced);
-    table.addColumn(columnReferenced);
 
     for (final String methodName :
         new String[] {

@@ -42,6 +42,22 @@ import schemacrawler.test.utility.crawl.LightTable;
 
 public class DatabaseObjectIndexTest {
 
+  private static <D extends DatabaseObject> DatabaseObjectIndex<D> index(
+      final boolean immutable, final List<D> values) {
+    return index(immutable, values, false);
+  }
+
+  private static <D extends DatabaseObject> DatabaseObjectIndex<D> index(
+      final boolean immutable, final List<D> values, final boolean supportsOverloads) {
+    if (immutable) {
+      return new ImmutableDatabaseObjectIndex<>(values, supportsOverloads);
+    }
+    final ConcurrentDatabaseObjectIndex<D> index =
+        new ConcurrentDatabaseObjectIndex<>(supportsOverloads);
+    values.forEach(index::add);
+    return index;
+  }
+
   @Test
   public void concurrentMutationReplacesAndRemovesTheActualMappedObject() {
     final ConcurrentDatabaseObjectIndex<Table> index = new ConcurrentDatabaseObjectIndex<>();
@@ -58,6 +74,68 @@ public class DatabaseObjectIndexTest {
     assertThat(index.remove(first), is(Optional.empty()));
     assertThat(index.isEmpty(), is(true));
     assertThat(previous, contains(sameInstance(first)));
+  }
+
+  @Test
+  public void concurrentSerializationRetainsMutationAndKeyLookup() {
+    final LightTable table = new LightTable("TABLE");
+    final DatabaseObject column = table.addColumn("COLUMN");
+    final ConcurrentDatabaseObjectIndex<DatabaseObject> original =
+        new ConcurrentDatabaseObjectIndex<>();
+    original.add(column);
+    final ConcurrentDatabaseObjectIndex<DatabaseObject> copy = SerializationUtils.clone(original);
+    assertThat(copy.lookup(column.key()).orElseThrow().key(), is(column.key()));
+    assertThat(copy.remove(column).isPresent(), is(true));
+    assertThat(copy.add(table), is(true));
+    assertThat(copy.lookup(table.key()).orElseThrow(), sameInstance(table));
+  }
+
+  @Test
+  public void dependentLookupAppendsParentKeysAndHandlesMissingArguments() {
+    final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
+    final LightTable table = new LightTable(schema, "TABLE");
+    final Table otherParent = new LightTable(schema, "OTHER");
+    final Column column = table.addColumn("COLUMN");
+    final ConcurrentDependantObjectIndex<Column, Table> mutable =
+        new ConcurrentDependantObjectIndex<>();
+    mutable.add(column);
+    final DependantObjectIndex<Column, Table> index = mutable;
+
+    assertThat(index.lookup(table, "COLUMN").orElseThrow(), sameInstance(column));
+    assertThat(index.lookup(otherParent, "COLUMN"), is(Optional.empty()));
+    assertThat(index.lookup(table, "missing"), is(Optional.empty()));
+    assertThat(index.lookup((Table) null, "COLUMN"), is(Optional.empty()));
+    assertThat(index.lookup(table, null), is(Optional.empty()));
+    assertThat(index.lookup(schema, "COLUMN"), is(Optional.empty()));
+    assertThat(index.lookup(schema, "TABLE"), is(Optional.empty()));
+    assertThat(index.getObjects(schema, "TABLE"), is(empty()));
+    for (final String blankName : List.of("", " ", "\t")) {
+      final Column blank = mock(Column.class);
+      when(blank.key()).thenReturn(table.key().with(blankName));
+      mutable.add(blank);
+      assertThat(index.lookup(table, blankName), is(Optional.empty()));
+      assertThat(index.lookup(schema, blankName), is(Optional.empty()));
+      assertThat(index.lookup(blank.key()).orElseThrow(), sameInstance(blank));
+    }
+  }
+
+  @Test
+  public void dependentSerializationRetainsMutationAndParentLookup() {
+    final LightTable table = new LightTable("TABLE");
+    final Column column = table.addColumn("COLUMN");
+    final ConcurrentDependantObjectIndex<Column, Table> original =
+        new ConcurrentDependantObjectIndex<>();
+    original.add(column);
+
+    final ConcurrentDependantObjectIndex<Column, Table> copy = SerializationUtils.clone(original);
+    final Column copiedColumn = copy.lookup(table, "COLUMN").orElseThrow();
+    assertThat(copiedColumn.key(), is(column.key()));
+    assertThat(copy.lookup(column.key()).orElseThrow(), sameInstance(copiedColumn));
+    assertThat(copy.remove(column).orElseThrow(), sameInstance(copiedColumn));
+    assertThat(copy.lookup(table, "COLUMN"), is(Optional.empty()));
+    assertThat(copy.add(column), is(true));
+    assertThat(copy.lookup(table, "COLUMN").orElseThrow(), sameInstance(column));
+    assertThat(original.lookup(table, "COLUMN").orElseThrow(), sameInstance(column));
   }
 
   @ParameterizedTest(name = "immutable={0}")
@@ -106,35 +184,6 @@ public class DatabaseObjectIndexTest {
   }
 
   @Test
-  public void dependentLookupAppendsParentKeysAndHandlesMissingArguments() {
-    final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
-    final LightTable table = new LightTable(schema, "TABLE");
-    final Table otherParent = new LightTable(schema, "OTHER");
-    final Column column = table.addColumn("COLUMN");
-    final ConcurrentDependantObjectIndex<Column, Table> mutable =
-        new ConcurrentDependantObjectIndex<>();
-    mutable.add(column);
-    final DependantObjectIndex<Column, Table> index = mutable;
-
-    assertThat(index.lookup(table, "COLUMN").orElseThrow(), sameInstance(column));
-    assertThat(index.lookup(otherParent, "COLUMN"), is(Optional.empty()));
-    assertThat(index.lookup(table, "missing"), is(Optional.empty()));
-    assertThat(index.lookup((Table) null, "COLUMN"), is(Optional.empty()));
-    assertThat(index.lookup(table, null), is(Optional.empty()));
-    assertThat(index.lookup(schema, "COLUMN"), is(Optional.empty()));
-    assertThat(index.lookup(schema, "TABLE"), is(Optional.empty()));
-    assertThat(index.getObjects(schema, "TABLE"), is(empty()));
-    for (final String blankName : List.of("", " ", "\t")) {
-      final Column blank = mock(Column.class);
-      when(blank.key()).thenReturn(table.key().with(blankName));
-      mutable.add(blank);
-      assertThat(index.lookup(table, blankName), is(Optional.empty()));
-      assertThat(index.lookup(schema, blankName), is(Optional.empty()));
-      assertThat(index.lookup(blank.key()).orElseThrow(), sameInstance(blank));
-    }
-  }
-
-  @Test
   public void immutableConstructionCopiesMembershipAndKeepsFirstDuplicate() {
     final Table first = new LightTable("TABLE");
     final Table duplicate = new LightTable("TABLE");
@@ -147,6 +196,24 @@ public class DatabaseObjectIndexTest {
     assertThrows(
         NullPointerException.class,
         () -> new ImmutableDatabaseObjectIndex<>(Arrays.asList((Table) null)));
+  }
+
+  @Test
+  public void mutableOverloadSerializationRetainsReplacementAndRemoval() {
+    final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
+    final Routine routine = new LightProcedure(schema, "run", "a");
+    final ConcurrentDatabaseObjectIndex<Routine> original =
+        new ConcurrentDatabaseObjectIndex<>(true);
+    original.add(routine);
+    final ConcurrentDatabaseObjectIndex<Routine> copy = SerializationUtils.clone(original);
+    final List<Routine> before = copy.getObjects(schema, "run");
+    final Routine replacement = new LightProcedure(schema, "run", "a");
+    copy.add(replacement);
+    assertThat(copy.lookup(schema, "run").orElseThrow(), sameInstance(replacement));
+    assertThat(copy.remove(routine).orElseThrow(), sameInstance(replacement));
+    assertThat(copy.lookup(schema, "run"), is(Optional.empty()));
+    assertThat(before.size(), is(1));
+    assertThat(original.lookup(schema, "run").orElseThrow(), sameInstance(routine));
   }
 
   @ParameterizedTest(name = "immutable={0}")
@@ -188,32 +255,22 @@ public class DatabaseObjectIndexTest {
 
   @ParameterizedTest(name = "immutable={0}")
   @ValueSource(booleans = {true, false})
-  public void schemaFilteringAndSnapshotsDoNotCompareExcludedObjects(final boolean immutable) {
+  public void ordinaryLookupDoesNotTraverseStoredKeys(final boolean immutable) {
     final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
-    final Schema otherSchema = new SchemaReference("CATALOG", "OTHER");
     final Table matching = new LightTable(schema, "TABLE");
-    final Table excluded = mock(Table.class);
-    when(excluded.key()).thenReturn(otherSchema.key().with("TABLE"));
-    when(excluded.getSchema()).thenThrow(new AssertionError("Excluded schema was accessed"));
-    when(excluded.getName()).thenReturn("TABLE");
-    when(excluded.compareTo(any(NamedObject.class)))
-        .thenThrow(new AssertionError("Excluded object was compared"));
-    final DatabaseObjectIndex<Table> index = index(immutable, List.of(excluded, matching));
+    final Table unrelated = mock(Table.class);
+    final NamedObjectKey unrelatedKey = mock(NamedObjectKey.class);
+    when(unrelated.key()).thenReturn(unrelatedKey);
+    when(unrelatedKey.startsWith(any(NamedObjectKey.class)))
+        .thenThrow(new AssertionError("Ordinary lookup scanned membership"));
+    final DatabaseObjectIndex<Table> index = index(immutable, List.of(unrelated, matching));
 
-    assertThat(index.snapshot(), containsInAnyOrder(matching, excluded));
-    assertThat(
-        index.getObjects(new SchemaReference("CATALOG", "PUBLIC")),
-        contains(sameInstance(matching)));
     assertThat(index.lookup(schema, "TABLE").orElseThrow(), sameInstance(matching));
-    assertThat(index.lookup(otherSchema, "TABLE").orElseThrow(), sameInstance(excluded));
-    assertThat(index.hasObjects(schema), is(true));
-    assertThat(index.hasObjects(otherSchema), is(true));
-    assertThat(index.hasObjects(null), is(false));
-    assertThat(index.hasObjects(new SchemaReference("CATALOG", "MISSING")), is(false));
-    verify(excluded, never()).getSchema();
-    verify(excluded, never()).getName();
-    final List<Table> scoped = index.getObjects(schema);
-    assertThrows(UnsupportedOperationException.class, scoped::clear);
+    assertThat(index.getObjects(schema, "TABLE"), contains(sameInstance(matching)));
+    assertThat(index.lookup(schema, "missing"), is(Optional.empty()));
+    verify(unrelatedKey, never()).startsWith(any(NamedObjectKey.class));
+    verify(unrelated, never()).getSchema();
+    verify(unrelated, never()).getName();
   }
 
   @ParameterizedTest(name = "immutable={0}")
@@ -235,62 +292,6 @@ public class DatabaseObjectIndexTest {
     assertThat(index.lookup(schema, "\"routine.with.dot\""), is(Optional.empty()));
     assertThat(index.lookup(schema, "quoted"), is(Optional.empty()));
     assertThat(index.lookup(schema, "ROUTINE.WITH.DOT"), is(Optional.empty()));
-  }
-
-  @ParameterizedTest(name = "immutable={0}")
-  @ValueSource(booleans = {true, false})
-  public void schemaNameLookupRejectsBlankNamesButRetainsExactKeys(final boolean immutable) {
-    final Schema schema = new SchemaReference();
-    final Table blank = mock(Table.class);
-    when(blank.key()).thenReturn(schema.key().with(""));
-    when(blank.getSchema()).thenReturn(schema);
-    when(blank.getName()).thenReturn("");
-    when(blank.getFullName()).thenReturn("");
-    final DatabaseObjectIndex<Table> index = index(immutable, List.of(blank));
-    for (final String name : Arrays.asList(null, "", " ", "\t")) {
-      assertThat(index.lookup(schema, name), is(Optional.empty()));
-      assertThat(index.getObjects(schema, name), is(empty()));
-    }
-    assertThat(index.lookup(blank.key()).orElseThrow(), sameInstance(blank));
-    assertThat(index.lookup(""), is(Optional.empty()));
-  }
-
-  @ParameterizedTest(name = "immutable={0}")
-  @ValueSource(booleans = {true, false})
-  public void schemaReadsDistinguishAbsentAndEmptyCatalogComponents(final boolean immutable) {
-    final Schema absentCatalog = new SchemaReference(null, "APP");
-    final Schema emptyCatalog = new SchemaReference("", "APP");
-    final Table first = new LightTable(absentCatalog, "TABLE");
-    final Table second = new LightTable(emptyCatalog, "TABLE");
-    final DatabaseObjectIndex<Table> index = index(immutable, List.of(second, first));
-
-    assertThat(absentCatalog.getFullName(), is(emptyCatalog.getFullName()));
-    assertThat(index.getObjects(absentCatalog), contains(sameInstance(first)));
-    assertThat(index.getObjects(emptyCatalog), contains(sameInstance(second)));
-    assertThat(index.hasObjects(absentCatalog), is(true));
-    assertThat(index.hasObjects(emptyCatalog), is(true));
-    assertThat(index.lookup(absentCatalog, "TABLE").orElseThrow(), sameInstance(first));
-    assertThat(index.lookup(emptyCatalog, "TABLE").orElseThrow(), sameInstance(second));
-  }
-
-  @ParameterizedTest(name = "immutable={0}")
-  @ValueSource(booleans = {true, false})
-  public void ordinaryLookupDoesNotTraverseStoredKeys(final boolean immutable) {
-    final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
-    final Table matching = new LightTable(schema, "TABLE");
-    final Table unrelated = mock(Table.class);
-    final NamedObjectKey unrelatedKey = mock(NamedObjectKey.class);
-    when(unrelated.key()).thenReturn(unrelatedKey);
-    when(unrelatedKey.startsWith(any(NamedObjectKey.class)))
-        .thenThrow(new AssertionError("Ordinary lookup scanned membership"));
-    final DatabaseObjectIndex<Table> index = index(immutable, List.of(unrelated, matching));
-
-    assertThat(index.lookup(schema, "TABLE").orElseThrow(), sameInstance(matching));
-    assertThat(index.getObjects(schema, "TABLE"), contains(sameInstance(matching)));
-    assertThat(index.lookup(schema, "missing"), is(Optional.empty()));
-    verify(unrelatedKey, never()).startsWith(any(NamedObjectKey.class));
-    verify(unrelated, never()).getSchema();
-    verify(unrelated, never()).getName();
   }
 
   @ParameterizedTest(name = "immutable={0}")
@@ -366,70 +367,69 @@ public class DatabaseObjectIndexTest {
     assertThrows(UnsupportedOperationException.class, () -> copy.getObjects(schema, "run").clear());
   }
 
-  @Test
-  public void mutableOverloadSerializationRetainsReplacementAndRemoval() {
+  @ParameterizedTest(name = "immutable={0}")
+  @ValueSource(booleans = {true, false})
+  public void schemaFilteringAndSnapshotsDoNotCompareExcludedObjects(final boolean immutable) {
     final Schema schema = new SchemaReference("CATALOG", "PUBLIC");
-    final Routine routine = new LightProcedure(schema, "run", "a");
-    final ConcurrentDatabaseObjectIndex<Routine> original =
-        new ConcurrentDatabaseObjectIndex<>(true);
-    original.add(routine);
-    final ConcurrentDatabaseObjectIndex<Routine> copy = SerializationUtils.clone(original);
-    final List<Routine> before = copy.getObjects(schema, "run");
-    final Routine replacement = new LightProcedure(schema, "run", "a");
-    copy.add(replacement);
-    assertThat(copy.lookup(schema, "run").orElseThrow(), sameInstance(replacement));
-    assertThat(copy.remove(routine).orElseThrow(), sameInstance(replacement));
-    assertThat(copy.lookup(schema, "run"), is(Optional.empty()));
-    assertThat(before.size(), is(1));
-    assertThat(original.lookup(schema, "run").orElseThrow(), sameInstance(routine));
+    final Schema otherSchema = new SchemaReference("CATALOG", "OTHER");
+    final Table matching = new LightTable(schema, "TABLE");
+    final Table excluded = mock(Table.class);
+    when(excluded.key()).thenReturn(otherSchema.key().with("TABLE"));
+    when(excluded.getSchema()).thenThrow(new AssertionError("Excluded schema was accessed"));
+    when(excluded.getName()).thenReturn("TABLE");
+    when(excluded.compareTo(any(NamedObject.class)))
+        .thenThrow(new AssertionError("Excluded object was compared"));
+    final DatabaseObjectIndex<Table> index = index(immutable, List.of(excluded, matching));
+
+    assertThat(index.snapshot(), containsInAnyOrder(matching, excluded));
+    assertThat(
+        index.getObjects(new SchemaReference("CATALOG", "PUBLIC")),
+        contains(sameInstance(matching)));
+    assertThat(index.lookup(schema, "TABLE").orElseThrow(), sameInstance(matching));
+    assertThat(index.lookup(otherSchema, "TABLE").orElseThrow(), sameInstance(excluded));
+    assertThat(index.hasObjects(schema), is(true));
+    assertThat(index.hasObjects(otherSchema), is(true));
+    assertThat(index.hasObjects(null), is(false));
+    assertThat(index.hasObjects(new SchemaReference("CATALOG", "MISSING")), is(false));
+    verify(excluded, never()).getSchema();
+    verify(excluded, never()).getName();
+    final List<Table> scoped = index.getObjects(schema);
+    assertThrows(UnsupportedOperationException.class, scoped::clear);
   }
 
-  @Test
-  public void concurrentSerializationRetainsMutationAndKeyLookup() {
-    final LightTable table = new LightTable("TABLE");
-    final DatabaseObject column = table.addColumn("COLUMN");
-    final ConcurrentDatabaseObjectIndex<DatabaseObject> original =
-        new ConcurrentDatabaseObjectIndex<>();
-    original.add(column);
-    final ConcurrentDatabaseObjectIndex<DatabaseObject> copy = SerializationUtils.clone(original);
-    assertThat(copy.lookup(column.key()).orElseThrow().key(), is(column.key()));
-    assertThat(copy.remove(column).isPresent(), is(true));
-    assertThat(copy.add(table), is(true));
-    assertThat(copy.lookup(table.key()).orElseThrow(), sameInstance(table));
-  }
-
-  @Test
-  public void dependentSerializationRetainsMutationAndParentLookup() {
-    final LightTable table = new LightTable("TABLE");
-    final Column column = table.addColumn("COLUMN");
-    final ConcurrentDependantObjectIndex<Column, Table> original =
-        new ConcurrentDependantObjectIndex<>();
-    original.add(column);
-
-    final ConcurrentDependantObjectIndex<Column, Table> copy = SerializationUtils.clone(original);
-    final Column copiedColumn = copy.lookup(table, "COLUMN").orElseThrow();
-    assertThat(copiedColumn.key(), is(column.key()));
-    assertThat(copy.lookup(column.key()).orElseThrow(), sameInstance(copiedColumn));
-    assertThat(copy.remove(column).orElseThrow(), sameInstance(copiedColumn));
-    assertThat(copy.lookup(table, "COLUMN"), is(Optional.empty()));
-    assertThat(copy.add(column), is(true));
-    assertThat(copy.lookup(table, "COLUMN").orElseThrow(), sameInstance(column));
-    assertThat(original.lookup(table, "COLUMN").orElseThrow(), sameInstance(column));
-  }
-
-  private static <D extends DatabaseObject> DatabaseObjectIndex<D> index(
-      final boolean immutable, final List<D> values) {
-    return index(immutable, values, false);
-  }
-
-  private static <D extends DatabaseObject> DatabaseObjectIndex<D> index(
-      final boolean immutable, final List<D> values, final boolean supportsOverloads) {
-    if (immutable) {
-      return new ImmutableDatabaseObjectIndex<>(values, supportsOverloads);
+  @ParameterizedTest(name = "immutable={0}")
+  @ValueSource(booleans = {true, false})
+  public void schemaNameLookupRejectsBlankNamesButRetainsExactKeys(final boolean immutable) {
+    final Schema schema = new SchemaReference();
+    final Table blank = mock(Table.class);
+    when(blank.key()).thenReturn(schema.key().with(""));
+    when(blank.getSchema()).thenReturn(schema);
+    when(blank.getName()).thenReturn("");
+    when(blank.getFullName()).thenReturn("");
+    final DatabaseObjectIndex<Table> index = index(immutable, List.of(blank));
+    for (final String name : Arrays.asList(null, "", " ", "\t")) {
+      assertThat(index.lookup(schema, name), is(Optional.empty()));
+      assertThat(index.getObjects(schema, name), is(empty()));
     }
-    final ConcurrentDatabaseObjectIndex<D> index =
-        new ConcurrentDatabaseObjectIndex<>(supportsOverloads);
-    values.forEach(index::add);
-    return index;
+    assertThat(index.lookup(blank.key()).orElseThrow(), sameInstance(blank));
+    assertThat(index.lookup(""), is(Optional.empty()));
+  }
+
+  @ParameterizedTest(name = "immutable={0}")
+  @ValueSource(booleans = {true, false})
+  public void schemaReadsDistinguishAbsentAndEmptyCatalogComponents(final boolean immutable) {
+    final Schema absentCatalog = new SchemaReference(null, "APP");
+    final Schema emptyCatalog = new SchemaReference("", "APP");
+    final Table first = new LightTable(absentCatalog, "TABLE");
+    final Table second = new LightTable(emptyCatalog, "TABLE");
+    final DatabaseObjectIndex<Table> index = index(immutable, List.of(second, first));
+
+    assertThat(absentCatalog.getFullName(), is(emptyCatalog.getFullName()));
+    assertThat(index.getObjects(absentCatalog), contains(sameInstance(first)));
+    assertThat(index.getObjects(emptyCatalog), contains(sameInstance(second)));
+    assertThat(index.hasObjects(absentCatalog), is(true));
+    assertThat(index.hasObjects(emptyCatalog), is(true));
+    assertThat(index.lookup(absentCatalog, "TABLE").orElseThrow(), sameInstance(first));
+    assertThat(index.lookup(emptyCatalog, "TABLE").orElseThrow(), sameInstance(second));
   }
 }

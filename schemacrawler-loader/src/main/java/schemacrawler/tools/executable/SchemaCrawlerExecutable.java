@@ -103,6 +103,9 @@ public final class SchemaCrawlerExecutable extends AbstractExecutionState {
         buildERModel(projectedCatalog);
       }
 
+      // Names are quoted by the rules of the crawled database, which may not be connected now
+      scCommand.setIdentifiers(getCatalog().getCrawlInfo().identifiers());
+
       // Prepare to execute
       transferState(scCommand);
       scCommand.setCatalog(projectedCatalog);

@@ -309,11 +309,13 @@ final class MutableColumnDataType extends AbstractDatabaseObject implements Colu
   }
 
   private void buildFullName() {
-    buildFullName(Identifiers.STANDARD);
+    if (fullName == null) {
+      buildFullName(Identifiers.STANDARD);
+    }
   }
 
   private void buildFullName(final Identifiers identifiers) {
-    if (identifiers == null || fullName != null) {
+    if (identifiers == null) {
       return;
     }
     final Schema schema = getSchema();
