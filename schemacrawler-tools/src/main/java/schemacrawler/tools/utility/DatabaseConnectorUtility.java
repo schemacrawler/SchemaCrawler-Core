@@ -21,6 +21,7 @@ import schemacrawler.schemacrawler.SchemaRetrievalOptionsBuilder;
 import schemacrawler.schemacrawler.exceptions.InternalRuntimeException;
 import schemacrawler.tools.databaseconnector.DatabaseConnector;
 import schemacrawler.tools.databaseconnector.DatabaseConnectorRegistry;
+import schemacrawler.tools.offline.jdbc.OfflineConnection;
 import us.fatehi.utility.UtilityMarker;
 import us.fatehi.utility.database.DatabaseUtility;
 import us.fatehi.utility.datasource.DatabaseConnectionSource;
@@ -44,6 +45,20 @@ public final class DatabaseConnectorUtility {
           .withSystemProperties()
           .withAlias(SC_WITHOUT_DATABASE_PLUGIN, "SCHCRWLR_WITHOUT_DATABASE_PLUGIN")
           .build();
+
+  /**
+   * Checks whether a connection is the stand-in for an offline catalog snapshot, which cannot run
+   * queries.
+   *
+   * @param connection Connection to check
+   * @return Whether the connection is for an offline catalog snapshot, or is null
+   * @throws SQLException If the connection cannot be unwrapped
+   */
+  public static boolean isOfflineConnection(final Connection connection) throws SQLException {
+    return connection == null
+        || connection instanceof OfflineConnection
+        || connection.unwrap(Connection.class) instanceof OfflineConnection;
+  }
 
   /**
    * Returns database specific options using an existing SchemaCrawler database plugin.
