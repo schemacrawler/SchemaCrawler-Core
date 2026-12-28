@@ -47,17 +47,43 @@ public final class DatabaseConnectorUtility {
           .build();
 
   /**
-   * Checks whether a connection is the stand-in for an offline catalog snapshot, which cannot run
-   * queries.
+   * Checks whether a valid connection can be obtained.
    *
-   * @param connection Connection to check
-   * @return Whether the connection is for an offline catalog snapshot, or is null
-   * @throws SQLException If the connection cannot be unwrapped
+   * @param connectionSource Database connection source, which may be null
+   * @return Whether a valid connection can be obtained
    */
-  public static boolean isOfflineConnection(final Connection connection) throws SQLException {
-    return connection == null
-        || connection instanceof OfflineConnection
-        || connection.unwrap(Connection.class) instanceof OfflineConnection;
+  public static boolean canConnect(final DatabaseConnectionSource connectionSource) {
+    if (connectionSource == null) {
+      return false;
+    }
+    try (final Connection connection = connectionSource.get()) {
+      DatabaseUtility.checkConnection(connection);
+      return true;
+    } catch (final Exception e) {
+      LOGGER.log(Level.WARNING, "Could not obtain a database connection", e);
+      return false;
+    }
+  }
+
+  /**
+   * Checks whether there is no live database to run queries on, either because the connection is
+   * the stand-in for an offline catalog snapshot, or because no valid connection can be obtained.
+   *
+   * @param connectionSource Database connection source, which may be null
+   * @return Whether there is no live database connection
+   */
+  public static boolean isOfflineConnection(final DatabaseConnectionSource connectionSource) {
+    if (connectionSource == null) {
+      return true;
+    }
+    try (final Connection connection = connectionSource.get()) {
+      DatabaseUtility.checkConnection(connection);
+      return connection instanceof OfflineConnection
+          || connection.unwrap(Connection.class) instanceof OfflineConnection;
+    } catch (final Exception e) {
+      LOGGER.log(Level.WARNING, "Could not obtain a database connection", e);
+      return true;
+    }
   }
 
   /**
