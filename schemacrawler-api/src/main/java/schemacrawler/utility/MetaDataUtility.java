@@ -17,78 +17,26 @@ import java.util.List;
 import java.util.function.Predicate;
 import schemacrawler.inclusionrule.InclusionRule;
 import schemacrawler.inclusionrule.InclusionRuleWithRegularExpression;
-import schemacrawler.schema.BaseColumn;
 import schemacrawler.schema.Column;
 import schemacrawler.schema.ColumnReference;
 import schemacrawler.schema.ConceptualObjectType;
 import schemacrawler.schema.DatabaseObject;
-import schemacrawler.schema.DependantObject;
 import schemacrawler.schema.ForeignKey;
-import schemacrawler.schema.Function;
 import schemacrawler.schema.Identifiers;
 import schemacrawler.schema.Index;
 import schemacrawler.schema.IndexColumn;
 import schemacrawler.schema.JavaSqlTypeGroup;
-import schemacrawler.schema.KeyColumn;
 import schemacrawler.schema.NamedObject;
 import schemacrawler.schema.PartialDatabaseObject;
-import schemacrawler.schema.Procedure;
 import schemacrawler.schema.Schema;
-import schemacrawler.schema.Sequence;
-import schemacrawler.schema.Synonym;
-import schemacrawler.schema.Table;
 import schemacrawler.schema.TableConstraint;
 import schemacrawler.schema.TableConstraintColumn;
-import schemacrawler.schema.TableReference;
-import schemacrawler.schema.Trigger;
 import schemacrawler.schema.TypedObject;
 import us.fatehi.utility.UtilityMarker;
 import us.fatehi.utility.database.IgnoreSystemGeneratedNames;
 
 @UtilityMarker
 public final class MetaDataUtility {
-
-  /**
-   * @deprecated Use {@link ConceptualObjectType}, or {@link #getSimpleTypeLabel} for the type text.
-   */
-  @Deprecated(since = "18.1.1", forRemoval = true)
-  public enum SimpleDatabaseObjectType {
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    unknown,
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    table,
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    view,
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    procedure,
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    function,
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    synonym,
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    sequence;
-  }
-
-  /**
-   * @deprecated Use {@link ConceptualObjectType#of}.
-   */
-  @Deprecated(since = "18.1.1", forRemoval = true)
-  public enum SimpleDependantObjectType {
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    key_column,
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    column,
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    index,
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    table_reference,
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    table_constraint,
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    trigger,
-    @Deprecated(since = "18.1.1", forRemoval = true)
-    unknown;
-  }
 
   private static final Predicate<String> SYSTEM_GENERATED_NAMES = new IgnoreSystemGeneratedNames();
 
@@ -153,37 +101,6 @@ public final class MetaDataUtility {
   }
 
   /**
-   * Returns the type of a dependant object.
-   *
-   * @param dependantObject Dependant object
-   * @return Simple dependant object type
-   * @deprecated Use {@link ConceptualObjectType#of}.
-   */
-  @Deprecated(since = "18.1.1", forRemoval = true)
-  public static SimpleDependantObjectType getSimpleDependantObjectType(
-      final DependantObject<?> dependantObject) {
-    if (dependantObject instanceof KeyColumn) {
-      return SimpleDependantObjectType.key_column;
-    }
-    if (dependantObject instanceof BaseColumn<?>) {
-      return SimpleDependantObjectType.column;
-    }
-    if (dependantObject instanceof Index) {
-      return SimpleDependantObjectType.index;
-    }
-    if (dependantObject instanceof TableReference) {
-      return SimpleDependantObjectType.table_reference;
-    }
-    if (dependantObject instanceof TableConstraint) {
-      return SimpleDependantObjectType.table_constraint;
-    }
-    if (dependantObject instanceof Trigger) {
-      return SimpleDependantObjectType.trigger;
-    }
-    return SimpleDependantObjectType.unknown;
-  }
-
-  /**
    * Gets the broad category of a database object, from a fixed set of values that code can rely on.
    * For example, a materialized view is a {@code view}, and a global temporary table is a {@code
    * table}. Use {@link #getTypeName} for the detailed type.
@@ -201,37 +118,6 @@ public final class MetaDataUtility {
       case table, view, procedure, function, sequence, synonym -> type.name();
       default -> "unknown";
     };
-  }
-
-  /**
-   * Returns the type of database object. Does not support dependant database objects like columns.
-   *
-   * @param databaseObject Database object
-   * @return Simple database object type
-   * @deprecated Use {@link #getSimpleTypeLabel} or {@link ConceptualObjectType#of}.
-   */
-  @Deprecated(since = "18.1.1", forRemoval = true)
-  public static SimpleDatabaseObjectType getSimpleTypeName(final DatabaseObject databaseObject) {
-    if (databaseObject instanceof Synonym) {
-      return SimpleDatabaseObjectType.synonym;
-    }
-    if (databaseObject instanceof Sequence) {
-      return SimpleDatabaseObjectType.sequence;
-    }
-    if (databaseObject instanceof Function) {
-      return SimpleDatabaseObjectType.function;
-    }
-    if (databaseObject instanceof Procedure) {
-      return SimpleDatabaseObjectType.procedure;
-    }
-    if (databaseObject instanceof final Table table) {
-      if (table.getTableType().isView()) {
-        return SimpleDatabaseObjectType.view;
-      }
-      return SimpleDatabaseObjectType.table;
-    }
-    // Handle null, DependantObject, and unknown subclasses
-    return SimpleDatabaseObjectType.unknown;
   }
 
   /**

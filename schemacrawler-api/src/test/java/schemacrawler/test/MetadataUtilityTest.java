@@ -38,11 +38,9 @@ import schemacrawler.inclusionrule.ListExclusionRule;
 import schemacrawler.inclusionrule.RegularExpressionInclusionRule;
 import schemacrawler.schema.Catalog;
 import schemacrawler.schema.DatabaseObject;
-import schemacrawler.schema.DependantObject;
 import schemacrawler.schema.Identifiers;
 import schemacrawler.schema.IdentifiersBuilder;
 import schemacrawler.schema.Index;
-import schemacrawler.schema.KeyColumn;
 import schemacrawler.schema.NamedObject;
 import schemacrawler.schema.PrimaryKey;
 import schemacrawler.schema.Routine;
@@ -54,16 +52,11 @@ import schemacrawler.schema.TypedObject;
 import schemacrawler.schemacrawler.SchemaCrawlerOptions;
 import schemacrawler.schemacrawler.SchemaReference;
 import schemacrawler.test.utility.WithTestDatabase;
-import schemacrawler.test.utility.crawl.LightColumn;
-import schemacrawler.test.utility.crawl.LightForeignKey;
 import schemacrawler.test.utility.crawl.LightFunction;
-import schemacrawler.test.utility.crawl.LightIndex;
-import schemacrawler.test.utility.crawl.LightPrimaryKey;
 import schemacrawler.test.utility.crawl.LightProcedure;
 import schemacrawler.test.utility.crawl.LightSequence;
 import schemacrawler.test.utility.crawl.LightSynonym;
 import schemacrawler.test.utility.crawl.LightTable;
-import schemacrawler.test.utility.crawl.LightTrigger;
 import schemacrawler.utility.MetaDataUtility;
 import us.fatehi.test.utility.extensions.ResolveTestContext;
 
@@ -164,38 +157,6 @@ public class MetadataUtilityTest {
   }
 
   @Test
-  @SuppressWarnings("removal")
-  public void simpleDependantObjectType() {
-    final LightTable table = new LightTable("table");
-    final LightColumn column = table.addColumn("column");
-    final LightTable other = new LightTable("other");
-    final List<DependantObject<?>> dependants =
-        List.of(
-            mock(DependantObject.class),
-            column,
-            mock(KeyColumn.class),
-            new LightIndex(table, "index"),
-            new LightForeignKey("foreign_key", table, other),
-            new LightPrimaryKey(column),
-            new LightTrigger(table, "trigger"));
-    final List<MetaDataUtility.SimpleDependantObjectType> expectedTypes =
-        List.of(
-            MetaDataUtility.SimpleDependantObjectType.unknown,
-            MetaDataUtility.SimpleDependantObjectType.column,
-            MetaDataUtility.SimpleDependantObjectType.key_column,
-            MetaDataUtility.SimpleDependantObjectType.index,
-            MetaDataUtility.SimpleDependantObjectType.table_reference,
-            MetaDataUtility.SimpleDependantObjectType.table_constraint,
-            MetaDataUtility.SimpleDependantObjectType.trigger);
-
-    for (int index = 0; index < dependants.size(); index++) {
-      assertThat(
-          MetaDataUtility.getSimpleDependantObjectType(dependants.get(index)),
-          is(expectedTypes.get(index)));
-    }
-  }
-
-  @Test
   public void simpleTypeLabel() {
     final LightTable view = new LightTable("view");
     view.setTableType(new TableType("view"));
@@ -211,44 +172,6 @@ public class MetadataUtilityTest {
     assertThat(MetaDataUtility.getSimpleTypeLabel(table.addColumn("c")), is("unknown"));
     assertThat(MetaDataUtility.getSimpleTypeLabel(mock(DatabaseObject.class)), is("unknown"));
     assertThat(MetaDataUtility.getSimpleTypeLabel(null), is("unknown"));
-  }
-
-  @Test
-  @SuppressWarnings("removal")
-  public void simpleTypeName() {
-    final LightTable view = new LightTable("view");
-    view.setTableType(new TableType("view"));
-
-    final List<DatabaseObject> databaseObjects =
-        List.of(
-            mock(DatabaseObject.class),
-            mock(DependantObject.class),
-            new LightSynonym("synonym"),
-            new LightSequence("sequence"),
-            new LightFunction("function"),
-            new LightProcedure("procedure"),
-            view,
-            new LightTable("table"));
-    final List<MetaDataUtility.SimpleDatabaseObjectType> expectedTypes =
-        List.of(
-            MetaDataUtility.SimpleDatabaseObjectType.unknown,
-                MetaDataUtility.SimpleDatabaseObjectType.unknown,
-            MetaDataUtility.SimpleDatabaseObjectType.synonym,
-                MetaDataUtility.SimpleDatabaseObjectType.sequence,
-            MetaDataUtility.SimpleDatabaseObjectType.function,
-                MetaDataUtility.SimpleDatabaseObjectType.procedure,
-            MetaDataUtility.SimpleDatabaseObjectType.view,
-                MetaDataUtility.SimpleDatabaseObjectType.table);
-
-    assertThat(
-        MetaDataUtility.getSimpleTypeName(null),
-        is(MetaDataUtility.SimpleDatabaseObjectType.unknown));
-
-    for (int index = 0; index < databaseObjects.size(); index++) {
-      assertThat(
-          MetaDataUtility.getSimpleTypeName(databaseObjects.get(index)),
-          is(expectedTypes.get(index)));
-    }
   }
 
   @ParameterizedTest(name = "[{index}] {0}: Check database object name is system-generated")
