@@ -14,7 +14,12 @@ import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.is;
 
+import java.io.BufferedWriter;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -52,5 +57,57 @@ public class InputResourceUtilityTest {
   @Test
   public void nullArgs() {
     assertThat(InputResourceUtility.createInputResource(null).isPresent(), is(false));
+  }
+
+  @Test
+  public void outputWriterForConsole() throws IOException {
+    final PrintStream systemOut = System.out;
+    final ByteArrayOutputStream out = new ByteArrayOutputStream();
+    try {
+      System.setOut(new PrintStream(out, true, UTF_8));
+      try (final BufferedWriter writer = InputResourceUtility.openOutputWriter(null)) {
+        writer.write("h\u00e9llo");
+      }
+    } finally {
+      System.setOut(systemOut);
+    }
+
+    assertThat(out.toString(UTF_8), is("h\u00e9llo"));
+  }
+
+  @Test
+  public void outputWriterForFile() throws IOException {
+    final Path file = Files.createTempFile("sc", ".txt");
+    Files.writeString(file, "old contents, which are longer than the new ones");
+
+    try (final BufferedWriter writer = InputResourceUtility.openOutputWriter(file)) {
+      writer.write("h\u00e9llo");
+    }
+
+    assertThat(Files.readString(file, UTF_8), is("h\u00e9llo"));
+  }
+
+  @Test
+  public void inputStreamForConsole() throws IOException {
+    final InputStream systemIn = System.in;
+    final ByteArrayInputStream in = new ByteArrayInputStream("hello".getBytes(UTF_8));
+    try {
+      System.setIn(in);
+      try (final InputStream inputStream = InputResourceUtility.openInputStream(null)) {
+        assertThat(new String(inputStream.readAllBytes(), UTF_8), is("hello"));
+      }
+    } finally {
+      System.setIn(systemIn);
+    }
+  }
+
+  @Test
+  public void inputStreamForFile() throws IOException {
+    final Path file = Files.createTempFile("sc", ".txt");
+    Files.writeString(file, "hello");
+
+    try (final InputStream inputStream = InputResourceUtility.openInputStream(file)) {
+      assertThat(new String(inputStream.readAllBytes(), UTF_8), is("hello"));
+    }
   }
 }
