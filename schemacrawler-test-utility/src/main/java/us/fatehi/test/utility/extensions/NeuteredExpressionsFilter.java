@@ -31,6 +31,9 @@ final class NeuteredExpressionsFilter implements Function<String, String> {
           // DuckDB
           // -- JDBC driver configured values
           Pattern.compile("  value                             .*"),
+          // SchemaCrawler AI
+          // -- server fingerprint, in JSON
+          Pattern.compile("\"fingerprint\"\\s*:\\s*\"[^\"]*\""),
           // Multi-threading
           Pattern.compile("main|pool-\\d+-thread-\\d+"));
 
