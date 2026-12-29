@@ -17,14 +17,6 @@ public class NeuteredExpressionsFilterTest {
   private final NeuteredExpressionsFilter filter = new NeuteredExpressionsFilter();
 
   @Test
-  public void databaseAliasIsNeutered() {
-    assertEquals(
-        "{\"database_server\":{,\"database_product\":\"HSQLDB\"}}",
-        filter.apply(
-            "{\"database_server\":{\"alias\":\"brave_otter\",\"database_product\":\"HSQLDB\"}}"));
-  }
-
-  @Test
   public void serverFingerprintIsNeutered() {
     assertEquals(
         "  , \"confidence\" : \"HIGH\"",
@@ -33,7 +25,7 @@ public class NeuteredExpressionsFilterTest {
 
   @Test
   public void otherFieldsAreKept() {
-    final String line = "{\"name\":\"alias\",\"value\":\"fingerprint\"}";
+    final String line = "{\"name\":\"server\",\"value\":\"fingerprint\"}";
     assertEquals(line, filter.apply(line));
   }
 }

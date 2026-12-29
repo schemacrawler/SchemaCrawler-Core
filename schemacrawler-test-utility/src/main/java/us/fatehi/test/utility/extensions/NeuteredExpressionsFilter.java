@@ -32,8 +32,7 @@ final class NeuteredExpressionsFilter implements Function<String, String> {
           // -- JDBC driver configured values
           Pattern.compile("  value                             .*"),
           // SchemaCrawler AI
-          // -- generated database alias, and server fingerprint, in JSON
-          Pattern.compile("\"alias\"\\s*:\\s*\"[^\"]*\""),
+          // -- server fingerprint, in JSON
           Pattern.compile("\"fingerprint\"\\s*:\\s*\"[^\"]*\""),
           // Multi-threading
           Pattern.compile("main|pool-\\d+-thread-\\d+"));
