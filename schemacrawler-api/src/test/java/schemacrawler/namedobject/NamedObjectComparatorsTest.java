@@ -20,7 +20,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import schemacrawler.schema.Column;
 import schemacrawler.schema.DatabaseObject;
-import schemacrawler.schema.DatabaseUser;
 import schemacrawler.schema.Function;
 import schemacrawler.schema.Index;
 import schemacrawler.schema.NamedObject;
@@ -55,13 +54,10 @@ public class NamedObjectComparatorsTest {
     final Sequence sequence = mock(Sequence.class);
     final Synonym synonym = mock(Synonym.class);
     final DatabaseObject unknown = mock(DatabaseObject.class);
-    final DatabaseUser user = mock(DatabaseUser.class);
     final NamedObject other = mock(NamedObject.class);
 
     final List<NamedObject> orderedObjects =
-        List.of(
-            schema, table, view, procedure, function, index, sequence, synonym, unknown, user,
-            other);
+        List.of(schema, table, view, procedure, function, index, sequence, synonym, unknown, other);
     for (int firstIndex = 0; firstIndex < orderedObjects.size(); firstIndex++) {
       for (int secondIndex = firstIndex + 1; secondIndex < orderedObjects.size(); secondIndex++) {
         assertBefore(orderedObjects.get(firstIndex), orderedObjects.get(secondIndex));

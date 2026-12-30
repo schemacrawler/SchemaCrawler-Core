@@ -17,7 +17,6 @@ import java.util.Optional;
 import schemacrawler.schema.Catalog;
 import schemacrawler.schema.Column;
 import schemacrawler.schema.ColumnDataType;
-import schemacrawler.schema.DatabaseUser;
 import schemacrawler.schema.Routine;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Sequence;
@@ -46,7 +45,6 @@ public abstract class AbstractCatalog<
 
   @Serial private static final long serialVersionUID = 7179487369193613934L;
 
-  private final NamedObjectIndex<DatabaseUser> databaseUsers;
   private final Schema systemSchema;
   private final NamedObjectIndex<Schema> schemas;
   private final DatabaseObjectIndex<D> columnDataTypes;
@@ -59,7 +57,6 @@ public abstract class AbstractCatalog<
    * Creates a blank-named catalog backed by the supplied indexes.
    *
    * @param systemSchema Schema identifying system data types
-   * @param databaseUsers Database-user index
    * @param schemas Schema index
    * @param columnDataTypes Column data-type index
    * @param tables Table index
@@ -70,7 +67,6 @@ public abstract class AbstractCatalog<
    */
   protected AbstractCatalog(
       final Schema systemSchema,
-      final NamedObjectIndex<DatabaseUser> databaseUsers,
       final NamedObjectIndex<Schema> schemas,
       final DatabaseObjectIndex<D> columnDataTypes,
       final DatabaseObjectIndex<T> tables,
@@ -79,7 +75,6 @@ public abstract class AbstractCatalog<
       final DatabaseObjectIndex<Y> synonyms) {
     super("");
     this.systemSchema = requireNonNull(systemSchema, "No system schema provided");
-    this.databaseUsers = requireNonNull(databaseUsers, "No database-user index provided");
     this.schemas = requireNonNull(schemas, "No schema index provided");
     this.columnDataTypes = requireNonNull(columnDataTypes, "No column data-type index provided");
     this.tables = requireNonNull(tables, "No table index provided");
@@ -104,12 +99,6 @@ public abstract class AbstractCatalog<
   @Override
   public Collection<ColumnDataType> getColumnDataTypes(final Schema schema) {
     return List.copyOf(columnDataTypes.getObjects(schema));
-  }
-
-  /** {@inheritDoc} */
-  @Override
-  public Collection<DatabaseUser> getDatabaseUsers() {
-    return List.copyOf(databaseUsers.getObjects());
   }
 
   /** {@inheritDoc} */

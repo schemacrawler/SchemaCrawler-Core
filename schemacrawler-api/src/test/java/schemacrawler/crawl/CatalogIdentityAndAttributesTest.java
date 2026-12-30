@@ -269,8 +269,6 @@ public class CatalogIdentityAndAttributesTest {
         new MutableColumnDataType(new SchemaReference(), "SYSTEM", DataTypeType.system);
     source.addColumnDataType(dataType);
     source.addColumnDataType(systemType);
-    final ImmutableDatabaseUser user = new ImmutableDatabaseUser("USER");
-    source.addDatabaseUser(user);
 
     final Optional<MutableTable> mutableTable = source.lookupTable(schema, "TABLE");
     final Optional<MutableRoutine> mutableRoutine = source.lookupRoutine(schema, "run");
@@ -317,7 +315,6 @@ public class CatalogIdentityAndAttributesTest {
       assertThat(catalog.getSystemColumnDataTypes(), contains(sameInstance(systemType)));
       assertThat(
           List.copyOf(catalog.getColumnDataTypes()), is(List.copyOf(source.getColumnDataTypes())));
-      assertThat(catalog.getDatabaseUsers(), contains(sameInstance(user)));
       assertThat(catalog.getCrawlInfo(), sameInstance(source.getCrawlInfo()));
       assertThat(catalog.getDatabaseInfo(), sameInstance(source.getDatabaseInfo()));
       assertThat(catalog.getJdbcDriverInfo(), sameInstance(source.getJdbcDriverInfo()));
@@ -347,8 +344,7 @@ public class CatalogIdentityAndAttributesTest {
               catalog.getSynonyms(schema),
               catalog.getColumnDataTypes(),
               catalog.getColumnDataTypes(schema),
-              catalog.getSystemColumnDataTypes(),
-              catalog.getDatabaseUsers())) {
+              catalog.getSystemColumnDataTypes())) {
         assertThrows(UnsupportedOperationException.class, values::clear);
       }
       for (final Schema absentSchema : new Schema[] {null, otherSchema}) {

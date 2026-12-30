@@ -11,7 +11,6 @@ package schemacrawler.crawl;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.empty;
-import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
@@ -28,11 +27,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import schemacrawler.schema.DatabaseUser;
 import schemacrawler.schema.IdentifiersBuilder;
 import schemacrawler.schema.JdbcDriverInfo;
 import schemacrawler.schemacrawler.InformationSchemaKey;
@@ -153,59 +150,6 @@ public class DatabaseInfoRetrieverTest {
     assertThat(fingerprint, is(notNullValue()));
     assertThat(fingerprint.fingerprint(), matchesPattern(NOT_BLANK));
     assertThat(fingerprint.confidence(), is(notNullValue()));
-  }
-
-  @Test
-  @DisplayName("Retrieve database users")
-  public void databaseUsers(
-      final TestContext testContext, final DatabaseConnectionSource connectionSource)
-      throws Exception {
-
-    assertThat(catalog.getDatabaseUsers(), is(empty()));
-
-    final InformationSchemaViews informationSchemaViews =
-        InformationSchemaViewsBuilder.builder()
-            .withSql(
-                InformationSchemaKey.DATABASE_USERS,
-                """
-                SELECT
-                  USER_NAME AS USERNAME,
-                  ADMIN,
-                  INITIAL_SCHEMA,
-                  AUTHENTICATION,
-                  PASSWORD_DIGEST
-                FROM
-                  INFORMATION_SCHEMA.SYSTEM_USERS
-                """)
-            .toOptions();
-    final SchemaRetrievalOptionsBuilder schemaRetrievalOptionsBuilder =
-        SchemaRetrievalOptionsBuilder.builder().withInformationSchemaViews(informationSchemaViews);
-    final SchemaRetrievalOptions schemaRetrievalOptions = schemaRetrievalOptionsBuilder.toOptions();
-    final RetrieverConnection retrieverConnection =
-        new RetrieverConnection(connectionSource, schemaRetrievalOptions);
-
-    final SchemaCrawlerOptions options = SchemaCrawlerOptionsBuilder.newSchemaCrawlerOptions();
-
-    final DatabaseInfoRetriever databaseInfoRetriever =
-        new DatabaseInfoRetriever(retrieverConnection, catalog, options.crawlOptions());
-    databaseInfoRetriever.retrieveDatabaseUsers();
-
-    final List<DatabaseUser> databaseUsers = new ArrayList<>(catalog.getDatabaseUsers());
-    assertThat(databaseUsers, hasSize(2));
-    assertThat(
-        databaseUsers.stream().map(DatabaseUser::getName).collect(Collectors.toList()),
-        hasItems("OTHERUSER", "SA"));
-    assertThat(
-        databaseUsers.stream()
-            .map(databaseUser -> databaseUser.getAttributes().size())
-            .collect(Collectors.toList()),
-        hasItems(3, 3));
-    assertThat(
-        databaseUsers.stream()
-            .map(databaseUser -> databaseUser.getAttributes().keySet())
-            .flatMap(Collection::stream)
-            .collect(Collectors.toSet()),
-        hasItems("AUTHENTICATION", "PASSWORD_DIGEST", "ADMIN"));
   }
 
   @Test

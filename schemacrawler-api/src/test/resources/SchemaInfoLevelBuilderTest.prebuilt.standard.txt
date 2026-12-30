@@ -7,7 +7,6 @@ standard
   "retrieveAdditionalTableAttributes" : false,
   "retrieveColumnDataTypes" : true,
   "retrieveDatabaseInfo" : true,
-  "retrieveDatabaseUsers" : false,
   "retrieveForeignKeys" : true,
   "retrieveIndexInformation" : false,
   "retrieveIndexes" : true,

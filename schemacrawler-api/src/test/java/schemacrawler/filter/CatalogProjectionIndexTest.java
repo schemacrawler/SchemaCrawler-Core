@@ -22,7 +22,6 @@ import java.util.Optional;
 import org.apache.commons.lang3.SerializationUtils;
 import org.junit.jupiter.api.Test;
 import schemacrawler.schema.ColumnDataType;
-import schemacrawler.schema.DatabaseUser;
 import schemacrawler.schema.Routine;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Sequence;
@@ -38,7 +37,7 @@ public class CatalogProjectionIndexTest {
       final Collection<Schema> schemas,
       final Collection<Table> tables,
       final Collection<Routine> routines) {
-    return projection(schemas, tables, routines, List.of(), List.of(), List.of(), List.of());
+    return projection(schemas, tables, routines, List.of(), List.of(), List.of());
   }
 
   private static CatalogProjection projection(
@@ -47,14 +46,12 @@ public class CatalogProjectionIndexTest {
       final Collection<Routine> routines,
       final Collection<Sequence> sequences,
       final Collection<Synonym> synonyms,
-      final Collection<ColumnDataType> columnDataTypes,
-      final Collection<DatabaseUser> databaseUsers) {
+      final Collection<ColumnDataType> columnDataTypes) {
     return new CatalogProjection(
         null,
         null,
         null,
         Map.of(),
-        databaseUsers,
         schemas,
         columnDataTypes,
         tables,

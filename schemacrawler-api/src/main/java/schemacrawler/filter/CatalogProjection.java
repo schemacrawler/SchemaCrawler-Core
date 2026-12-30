@@ -17,7 +17,6 @@ import schemacrawler.namedobject.NamedObjectIndexes;
 import schemacrawler.schema.ColumnDataType;
 import schemacrawler.schema.CrawlInfo;
 import schemacrawler.schema.DatabaseInfo;
-import schemacrawler.schema.DatabaseUser;
 import schemacrawler.schema.JdbcDriverInfo;
 import schemacrawler.schema.Routine;
 import schemacrawler.schema.Schema;
@@ -41,7 +40,6 @@ final class CatalogProjection
       final DatabaseInfo databaseInfo,
       final JdbcDriverInfo jdbcDriverInfo,
       final Map<String, Object> attributesMap,
-      final Collection<DatabaseUser> databaseUsers,
       final Collection<Schema> schemas,
       final Collection<ColumnDataType> columnDataTypes,
       final Collection<Table> tables,
@@ -50,7 +48,6 @@ final class CatalogProjection
       final Collection<Synonym> synonyms) {
     super(
         new SchemaReference(),
-        NamedObjectIndexes.newImmutableNamedObjectIndex(databaseUsers),
         NamedObjectIndexes.newImmutableSchemaIndex(schemas),
         NamedObjectIndexes.newImmutableDatabaseObjectIndex(columnDataTypes),
         NamedObjectIndexes.newImmutableDatabaseObjectIndex(tables),
@@ -73,7 +70,6 @@ final class CatalogProjection
         databaseInfo,
         jdbcDriverInfo,
         attributesMap,
-        List.of(),
         List.of(),
         List.of(),
         List.of(),

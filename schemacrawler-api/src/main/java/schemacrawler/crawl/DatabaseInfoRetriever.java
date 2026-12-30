@@ -9,7 +9,6 @@
 package schemacrawler.crawl;
 
 import static java.util.Collections.sort;
-import static schemacrawler.schemacrawler.InformationSchemaKey.DATABASE_USERS;
 import static schemacrawler.schemacrawler.InformationSchemaKey.SERVER_INFORMATION;
 import static us.fatehi.utility.CollectionsUtility.splitList;
 import static us.fatehi.utility.Utility.isBlank;
@@ -204,43 +203,6 @@ final class DatabaseInfoRetriever extends AbstractRetriever {
     } catch (final SQLException e) {
       LOGGER.log(Level.WARNING, "Could not obtain additional JDBC driver information", e);
     }
-  }
-
-  void retrieveDatabaseUsers() {
-
-    final InformationSchemaViews informationSchemaViews =
-        getRetrieverConnection().getInformationSchemaViews();
-    if (!informationSchemaViews.hasQuery(DATABASE_USERS)) {
-      LOGGER.log(
-          Level.INFO, "Not retrieving database users information, since this was not requested");
-      LOGGER.log(Level.FINE, "Database users SQL statement was not provided");
-      return;
-    }
-    final Query databaseUsersSql = informationSchemaViews.getQuery(DATABASE_USERS);
-
-    final String name = "database users";
-    final RetrievalCounts retrievalCounts = new RetrievalCounts(name);
-    try (final Connection connection = getRetrieverConnection().getConnection(name);
-        final Statement statement = connection.createStatement();
-        final MetadataResultSet results =
-            new MetadataResultSet(databaseUsersSql, statement, new HashMap<>()); ) {
-      while (results.next()) {
-        retrievalCounts.count();
-        final String username = results.getString("USERNAME");
-        if (isBlank(username)) {
-          continue;
-        }
-        LOGGER.log(Level.FINER, new StringFormat("Retrieving database user name: %s", username));
-
-        final ImmutableDatabaseUser databaseUser = new ImmutableDatabaseUser(username);
-        databaseUser.addAttributesFrom(results.getAttributes());
-        catalog.addDatabaseUser(databaseUser);
-        retrievalCounts.countIncluded();
-      }
-    } catch (final Exception e) {
-      LOGGER.log(Level.WARNING, "Could not retrieve database users", e);
-    }
-    retrievalCounts.log();
   }
 
   void retrieveServerInfo() {
