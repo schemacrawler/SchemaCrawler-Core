@@ -66,10 +66,22 @@ public class JdbcDriverPropertyInfoTest {
 
   @Test
   public void regularNameRetainsValue() {
-    final JdbcDriverProperty propertyInfo =
-        new JdbcDriverProperty("username", "database user", true, "scott", List.of());
+    for (final String name : List.of("schema", "userTimezone", "defaultUser", "uuid")) {
+      final JdbcDriverProperty propertyInfo =
+          new JdbcDriverProperty(name, "", false, "public", List.of());
 
-    assertThat(propertyInfo.getValue(), is("scott"));
+      assertThat(name, propertyInfo.getValue(), is("public"));
+    }
+  }
+
+  @Test
+  public void userNameMasksValue() {
+    for (final String name : List.of("user", "userName", "user_name", "uid", "USER")) {
+      final JdbcDriverProperty propertyInfo =
+          new JdbcDriverProperty(name, "database user", true, "scott", List.of());
+
+      assertThat(name, propertyInfo.getValue(), is(nullValue()));
+    }
   }
 
   @Test
@@ -84,26 +96,26 @@ public class JdbcDriverPropertyInfoTest {
   public void toStringWithDescription() {
     final JdbcDriverProperty propertyInfo =
         new JdbcDriverProperty(
-            "username", "database user", true, "scott", List.of("scott", "admin"));
+            "schema", "database schema", true, "public", List.of("public", "admin"));
     final String newLine = System.lineSeparator();
 
     final String expected =
-        "username = scott"
+        "schema = public"
             + newLine
-            + "database user"
+            + "database schema"
             + newLine
             + "  is required? true"
             + newLine
-            + "  choices: [scott, admin]";
+            + "  choices: [public, admin]";
     assertThat(propertyInfo.toString(), is(expected));
   }
 
   @Test
   public void toStringWithoutDescription() {
     final JdbcDriverProperty propertyInfo =
-        new JdbcDriverProperty("username", "", false, "scott", List.of());
+        new JdbcDriverProperty("schema", "", false, "public", List.of());
 
-    assertThat(propertyInfo.toString(), is(containsString("username = scott")));
+    assertThat(propertyInfo.toString(), is(containsString("schema = public")));
     assertThat(propertyInfo.toString(), is(containsString("  is required? false")));
     assertThat(propertyInfo.toString(), is(containsString("  choices: []")));
   }

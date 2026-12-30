@@ -23,7 +23,7 @@ public class LightDatabaseInfo implements DatabaseInfo {
   private final DatabaseInformation databaseInformation;
 
   public LightDatabaseInfo() {
-    databaseInformation = new DatabaseInformation("Mocked Database", "0.0.1", "");
+    databaseInformation = new DatabaseInformation("Mocked Database", "0.0.1");
   }
 
   @Override
@@ -64,11 +64,6 @@ public class LightDatabaseInfo implements DatabaseInfo {
   @Override
   public Collection<Property> getServerInfo() {
     return List.of();
-  }
-
-  @Override
-  public String getUserName() {
-    return databaseInformation.getUserName();
   }
 
   @Override

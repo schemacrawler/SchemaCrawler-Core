@@ -25,13 +25,15 @@ public record JdbcDriverProperty(
     String name, String description, boolean required, String value, List<String> choices)
     implements Property {
 
-  private static final Predicate<String> passwordMatcher =
-      Pattern.compile("(password|token)", Pattern.CASE_INSENSITIVE).asPredicate();
+  // Values that are secrets, or that identify the database user, are not kept
+  private static final Predicate<String> sensitiveNameMatcher =
+      Pattern.compile("password|token|^(user|user_?name|uid)$", Pattern.CASE_INSENSITIVE)
+          .asPredicate();
 
   public JdbcDriverProperty {
     name = requireNotBlank(name, "Property name required");
     description = isBlank(description) ? "" : description;
-    value = passwordMatcher.test(name) ? null : value;
+    value = sensitiveNameMatcher.test(name) ? null : value;
     choices = choices == null ? List.of() : List.copyOf(choices);
   }
 

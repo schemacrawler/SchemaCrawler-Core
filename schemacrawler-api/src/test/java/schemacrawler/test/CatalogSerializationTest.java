@@ -16,7 +16,9 @@ import static java.nio.file.StandardOpenOption.WRITE;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
@@ -25,6 +27,9 @@ import static schemacrawler.test.utility.DatabaseTestUtility.validateSchema;
 import static us.fatehi.test.utility.TestUtility.fileHeaderOf;
 import static us.fatehi.utility.IOUtility.isFileReadable;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -41,8 +46,8 @@ import schemacrawler.schema.Table;
 import schemacrawler.schemacrawler.SchemaCrawlerOptions;
 import schemacrawler.schemacrawler.SchemaRetrievalOptions;
 import schemacrawler.schemacrawler.SchemaRetrievalOptionsBuilder;
+import schemacrawler.serialization.CatalogModelSerializer;
 import schemacrawler.test.utility.WithTestDatabase;
-import schemacrawler.utility.SerializedCatalogUtility;
 import us.fatehi.utility.IOUtility;
 import us.fatehi.utility.datasource.DatabaseConnectionSource;
 import us.fatehi.utility.jdbc.serverfingerprint.DatabaseServerFingerprint;
@@ -60,20 +65,22 @@ public class CatalogSerializationTest {
     final DatabaseServerFingerprint beforeFingerprint =
         catalog.getCrawlInfo().getDatabaseServerFingerprint();
     assertThat(beforeFingerprint, is(notNullValue()));
-    SerializedCatalogUtility.saveCatalog(
-        catalog, Files.newOutputStream(testOutputFile, WRITE, CREATE, TRUNCATE_EXISTING));
+    save(catalog, testOutputFile);
     assertThat("Catalog was not serialized", isFileReadable(testOutputFile), is(true));
     assertThat(fileHeaderOf(testOutputFile), is("ACED"));
 
     // Deserialize generated JSON file, and assert load
-    final Catalog catalogDeserialized =
-        SerializedCatalogUtility.readCatalog(newInputStream(testOutputFile, READ));
+    final Catalog catalogDeserialized = load(testOutputFile);
     validateSchema(catalogDeserialized);
     final DatabaseServerFingerprint afterFingerprint =
         catalogDeserialized.getCrawlInfo().getDatabaseServerFingerprint();
     assertThat(afterFingerprint, is(notNullValue()));
     assertThat(afterFingerprint.fingerprint(), is(beforeFingerprint.fingerprint()));
     assertThat(afterFingerprint.confidence(), is(beforeFingerprint.confidence()));
+
+    // Driver properties may be sensitive, so are not serialized
+    assertThat(catalog.getJdbcDriverInfo().getDriverProperties(), is(not(empty())));
+    assertThat(catalogDeserialized.getJdbcDriverInfo().getDriverProperties(), is(empty()));
   }
 
   @Test
@@ -81,10 +88,8 @@ public class CatalogSerializationTest {
   public void identifierRulesAreSerialized() throws Exception {
 
     final Path testOutputFile = IOUtility.createTempFilePath("sc_identifiers", "ser");
-    SerializedCatalogUtility.saveCatalog(
-        catalog, Files.newOutputStream(testOutputFile, WRITE, CREATE, TRUNCATE_EXISTING));
-    final Catalog catalogDeserialized =
-        SerializedCatalogUtility.readCatalog(newInputStream(testOutputFile, READ));
+    save(catalog, testOutputFile);
+    final Catalog catalogDeserialized = load(testOutputFile);
 
     final Identifiers identifiers = catalog.getCrawlInfo().identifiers();
     final Identifiers identifiersDeserialized = catalogDeserialized.getCrawlInfo().identifiers();
@@ -130,12 +135,22 @@ public class CatalogSerializationTest {
     assertThat(fullNames(quotedCatalog), hasItem(containsString("`Global Counts`")));
 
     final Path testOutputFile = IOUtility.createTempFilePath("sc_quoted", "ser");
-    SerializedCatalogUtility.saveCatalog(
-        quotedCatalog, Files.newOutputStream(testOutputFile, WRITE, CREATE, TRUNCATE_EXISTING));
-    final Catalog catalogDeserialized =
-        SerializedCatalogUtility.readCatalog(newInputStream(testOutputFile, READ));
+    save(quotedCatalog, testOutputFile);
+    final Catalog catalogDeserialized = load(testOutputFile);
 
     assertThat(fullNames(catalogDeserialized), is(fullNames(quotedCatalog)));
+  }
+
+  private Catalog load(final Path file) throws IOException {
+    try (final InputStream in = newInputStream(file, READ)) {
+      return new CatalogModelSerializer().read(in);
+    }
+  }
+
+  private void save(final Catalog catalogToSave, final Path file) throws IOException {
+    try (final OutputStream out = Files.newOutputStream(file, WRITE, CREATE, TRUNCATE_EXISTING)) {
+      new CatalogModelSerializer().write(catalogToSave, out);
+    }
   }
 
   private List<String> fullNames(final Catalog namesCatalog) {

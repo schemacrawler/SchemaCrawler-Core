@@ -26,6 +26,8 @@ import static schemacrawler.test.utility.DatabaseTestUtility.validateSchema;
 import static us.fatehi.test.utility.TestUtility.fileHeaderOf;
 import static us.fatehi.utility.IOUtility.isFileReadable;
 
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -38,7 +40,7 @@ import schemacrawler.ermodel.model.EntityAttribute;
 import schemacrawler.ermodel.model.EntitySubtype;
 import schemacrawler.ermodel.model.EntityType;
 import schemacrawler.ermodel.model.ManyToManyRelationship;
-import schemacrawler.ermodel.utility.SerializedERModelUtility;
+import schemacrawler.ermodel.utility.ERModelSerializer;
 import schemacrawler.schema.Catalog;
 import schemacrawler.schemacrawler.SchemaCrawlerOptions;
 import schemacrawler.test.utility.TestERModelUtility;
@@ -57,15 +59,18 @@ public class ERModelJavaSerializationTest {
       throws Exception {
 
     final Path testOutputFile = IOUtility.createTempFilePath("sc_ermodel_serialization", "ser");
-    SerializedERModelUtility.saveERModel(
-        erModel, Files.newOutputStream(testOutputFile, WRITE, CREATE, TRUNCATE_EXISTING));
+    try (final OutputStream out =
+        Files.newOutputStream(testOutputFile, WRITE, CREATE, TRUNCATE_EXISTING)) {
+      new ERModelSerializer().write(erModel, out);
+    }
     assertThat("ERModel was not serialized", isFileReadable(testOutputFile), is(true));
     assertThat(fileHeaderOf(testOutputFile), is("ACED"));
 
-    final ERModel erModelDeser =
-        SerializedERModelUtility.readERModel(newInputStream(testOutputFile, READ));
-    validateERModel(erModelDeser);
-    validateDeserializedERModel(erModelDeser);
+    try (final InputStream in = newInputStream(testOutputFile, READ)) {
+      final ERModel erModelDeser = new ERModelSerializer().read(in);
+      validateERModel(erModelDeser);
+      validateDeserializedERModel(erModelDeser);
+    }
   }
 
   @BeforeEach

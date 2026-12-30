@@ -19,14 +19,9 @@ public final class DatabaseInformation extends BaseProductVersion {
 
   @Serial private static final long serialVersionUID = 5471696122071524872L;
 
-  private final String userName;
-
   public DatabaseInformation(
-      final String databaseProductName,
-      final String databaseProductVersion,
-      final String userName) {
+      final String databaseProductName, final String databaseProductVersion) {
     super(databaseProductName, databaseProductVersion);
-    this.userName = userName;
   }
 
   /**
@@ -45,10 +40,6 @@ public final class DatabaseInformation extends BaseProductVersion {
    */
   public String getDatabaseProductVersion() {
     return getProductVersion();
-  }
-
-  public String getUserName() {
-    return userName;
   }
 
   /** {@inheritDoc} */

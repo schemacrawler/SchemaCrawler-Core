@@ -8,9 +8,6 @@
 
 package schemacrawler.test;
 
-import static java.nio.file.StandardOpenOption.CREATE;
-import static java.nio.file.StandardOpenOption.TRUNCATE_EXISTING;
-import static java.nio.file.StandardOpenOption.WRITE;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.empty;
@@ -25,13 +22,10 @@ import static us.fatehi.test.utility.TestUtility.failTestSetup;
 import static us.fatehi.utility.IOUtility.isFileReadable;
 
 import java.io.IOException;
-import java.io.OutputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.logging.Level;
-import java.util.zip.GZIPOutputStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import schemacrawler.filter.CatalogProjectionBuilder;
@@ -48,11 +42,11 @@ import schemacrawler.schemacrawler.SchemaCrawlerOptions;
 import schemacrawler.schemacrawler.SchemaCrawlerOptionsBuilder;
 import schemacrawler.schemacrawler.SchemaInfoLevelBuilder;
 import schemacrawler.schemacrawler.SchemaRetrievalOptionsBuilder;
+import schemacrawler.serialization.SnapshotFile;
 import schemacrawler.test.utility.WithTestDatabase;
 import schemacrawler.tools.offline.jdbc.OfflineConnection;
 import schemacrawler.tools.offline.jdbc.OfflineConnectionUtility;
 import schemacrawler.tools.options.ConfigUtility;
-import schemacrawler.utility.SerializedCatalogUtility;
 import us.fatehi.test.utility.TestDatabaseDriver;
 import us.fatehi.test.utility.extensions.CaptureLogs;
 import us.fatehi.test.utility.extensions.CapturedLogs;
@@ -178,10 +172,7 @@ public class OfflineCatalogLoaderTest {
       validateCatalog(catalog);
 
       serializedCatalogFile = IOUtility.createTempFilePath("schemacrawler", "ser");
-      final OutputStream outputStream =
-          new GZIPOutputStream(
-              Files.newOutputStream(serializedCatalogFile, WRITE, CREATE, TRUNCATE_EXISTING));
-      SerializedCatalogUtility.saveCatalog(catalog, outputStream);
+      new SnapshotFile(serializedCatalogFile).save(catalog);
       assertThat("Database was not serialized", isFileReadable(serializedCatalogFile), is(true));
     } catch (final IOException e) {
       failTestSetup("Could not serialize catalog", e);

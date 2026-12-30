@@ -11,6 +11,7 @@ package us.fatehi.utility.jdbc.driver;
 import static java.util.Objects.requireNonNull;
 import static us.fatehi.utility.Utility.isBlank;
 import static us.fatehi.utility.Utility.requireNotBlank;
+import static us.fatehi.utility.Utility.trimToEmpty;
 
 import java.io.Serial;
 import us.fatehi.utility.property.BaseProductVersion;
@@ -24,7 +25,9 @@ public final class JdbcDriverInformation extends BaseProductVersion {
 
   @Serial private static final long serialVersionUID = 7192167974028174124L;
 
-  private final String connectionUrl;
+  /** Not serialized, since it may be sensitive. */
+  private final transient String connectionUrl;
+
   private final VersionNumber driverVersion;
   private final VersionNumber jdbcVersion;
   private final String driverClassName;
@@ -48,7 +51,7 @@ public final class JdbcDriverInformation extends BaseProductVersion {
   }
 
   public String getConnectionUrl() {
-    return connectionUrl;
+    return trimToEmpty(connectionUrl);
   }
 
   public String getDriverClassName() {

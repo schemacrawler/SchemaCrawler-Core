@@ -42,7 +42,7 @@ import schemacrawler.schemacrawler.LimitOptionsBuilder;
 import schemacrawler.schemacrawler.SchemaCrawlerOptions;
 import schemacrawler.schemacrawler.SchemaCrawlerOptionsBuilder;
 import schemacrawler.schemacrawler.SchemaReference;
-import schemacrawler.utility.SerializedCatalogUtility;
+import schemacrawler.serialization.CatalogModelSerializer;
 import us.fatehi.utility.database.ConnectionInfoBuilder;
 
 public class CatalogIdentityAndAttributesTest {
@@ -73,8 +73,8 @@ public class CatalogIdentityAndAttributesTest {
 
   private static Catalog roundTrip(final Catalog catalog) {
     final ByteArrayOutputStream output = new ByteArrayOutputStream();
-    SerializedCatalogUtility.saveCatalog(catalog, output);
-    return SerializedCatalogUtility.readCatalog(new ByteArrayInputStream(output.toByteArray()));
+    new CatalogModelSerializer().write(catalog, output);
+    return new CatalogModelSerializer().read(new ByteArrayInputStream(output.toByteArray()));
   }
 
   @Test

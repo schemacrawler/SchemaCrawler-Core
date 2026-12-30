@@ -6,21 +6,10 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-package schemacrawler.utility;
+package schemacrawler.serialization;
 
-import static java.nio.file.Files.newInputStream;
-import static java.util.Objects.requireNonNull;
-
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import java.util.zip.GZIPInputStream;
 import schemacrawler.schema.BaseColumn;
 import schemacrawler.schema.Catalog;
 import schemacrawler.schema.DatabaseObject;
@@ -28,16 +17,12 @@ import schemacrawler.schema.Identifiers;
 import schemacrawler.schema.Routine;
 import schemacrawler.schema.Schema;
 import schemacrawler.schema.Table;
-import us.fatehi.utility.Utility;
-import us.fatehi.utility.UtilityMarker;
 
-@UtilityMarker
-public final class SerializedCatalogUtility {
+/** Reads and writes a catalog. */
+public final class CatalogModelSerializer extends ModelSerializer<Catalog> {
 
-  private static final Logger LOGGER = Logger.getLogger(SerializedCatalogUtility.class.getName());
-
-  private static final Predicate<String> CATALOG_CLASS_NAME =
-      Utility.patternsToPredicate(
+  private static final DeserializationPolicy POLICY =
+      DeserializationPolicy.allowing(
           "us\\.fatehi\\.utility\\.[A-Z].*",
           "us\\.fatehi\\.utility\\.property\\.[A-Z].*",
           "us\\.fatehi\\.utility\\.database\\.[A-Z].*",
@@ -48,29 +33,6 @@ public final class SerializedCatalogUtility {
           "schemacrawler\\.namedobject\\.[A-Z].*",
           "schemacrawler\\.utility\\.[A-Z].*",
           "schemacrawler\\.[A-Z].*");
-
-  public static Catalog deserializeCatalog(final Path offlineDatabasePath) throws IOException {
-    final Catalog catalog;
-    try (final InputStream inputFileStream =
-        new GZIPInputStream(newInputStream(offlineDatabasePath)); ) {
-      catalog = readCatalog(inputFileStream);
-      LOGGER.log(Level.INFO, () -> "Deserialized catalog from <%s>".formatted(offlineDatabasePath));
-    }
-    return catalog;
-  }
-
-  public static Catalog readCatalog(final InputStream in) {
-    requireNonNull(in, "No input stream provided");
-    final Catalog catalog = SerializedObjectInputStream.read(in, CATALOG_CLASS_NAME);
-    quoteNames(catalog);
-    return catalog;
-  }
-
-  public static void saveCatalog(final Catalog catalog, final OutputStream out) {
-    requireNonNull(catalog, "No catalog provided");
-    requireNonNull(out, "No output stream provided");
-    SerializedObjectInputStream.save(catalog, out);
-  }
 
   private static void quoteName(
       final DatabaseObject databaseObject, final Identifiers identifiers) {
@@ -124,7 +86,13 @@ public final class SerializedCatalogUtility {
     databaseObjects.forEach(databaseObject -> quoteName(databaseObject, identifiers));
   }
 
-  private SerializedCatalogUtility() {
-    // Prevent instantiation
+  public CatalogModelSerializer() {
+    super(Catalog.class, POLICY);
+  }
+
+  @Override
+  protected Catalog restore(final Catalog catalog) {
+    quoteNames(catalog);
+    return catalog;
   }
 }

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-package schemacrawler.utility;
+package schemacrawler.serialization;
 
 import static us.fatehi.utility.Utility.isBlank;
 
@@ -23,9 +23,9 @@ import java.util.stream.Stream;
  * DeniedClassesFilter()).and(allowed)}.
  *
  * <p>Denied classes are identified by package prefix or by exact class name. Array descriptors are
- * unwrapped, so an array of a denied class is also denied. A blank name is not denied by this
- * filter. Other classes, such as the {@code java.util.concurrent} collections used by catalogs, are
- * not denied here, and remain subject to the allow policy of the serialization format.
+ * unwrapped, so an array of a denied class is also denied. A blank name is denied. Other classes,
+ * such as the {@code java.util.concurrent} collections used by catalogs, are not denied here, and
+ * remain subject to the allow policy of the serialization format.
  */
 final class DeniedClassesFilter implements Predicate<String> {
 
@@ -92,8 +92,8 @@ final class DeniedClassesFilter implements Predicate<String> {
    * Tests whether a class name is denied.
    *
    * @param text Serialized class name, which may be an array descriptor
-   * @return {@code true} if the class must not be deserialized; {@code false} if it is not denied
-   *     by this filter or the name is blank
+   * @return {@code true} if the class must not be deserialized, or the name is blank; {@code false}
+   *     if it is not denied by this filter
    */
   @Override
   public boolean test(final String className) {

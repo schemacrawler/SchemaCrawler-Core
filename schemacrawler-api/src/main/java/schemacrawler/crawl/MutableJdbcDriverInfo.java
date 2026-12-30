@@ -10,6 +10,8 @@ package schemacrawler.crawl;
 
 import static java.util.Comparator.naturalOrder;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.Serial;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -31,8 +33,8 @@ final class MutableJdbcDriverInfo extends BaseProductVersion implements JdbcDriv
   @Serial private static final long serialVersionUID = 8030156654422512161L;
 
   private final JdbcDriverInformation jdbcDriverInformation;
-  // Mutable properties collection
-  private final Set<JdbcDriverProperty> jdbcDriverProperties;
+  // Mutable properties collection, not serialized since values may be sensitive
+  private transient Set<JdbcDriverProperty> jdbcDriverProperties;
 
   public MutableJdbcDriverInfo(final JdbcDriverInformation jdbcDriverInformation) {
     super(jdbcDriverInformation);
@@ -91,5 +93,11 @@ final class MutableJdbcDriverInfo extends BaseProductVersion implements JdbcDriv
     if (properties != null) {
       jdbcDriverProperties.addAll(properties);
     }
+  }
+
+  @Serial
+  private void readObject(final ObjectInputStream in) throws IOException, ClassNotFoundException {
+    in.defaultReadObject();
+    jdbcDriverProperties = new HashSet<>();
   }
 }

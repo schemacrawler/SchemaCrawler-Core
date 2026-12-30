@@ -19,9 +19,9 @@ import schemacrawler.loader.catalog.AbstractCatalogLoader;
 import schemacrawler.loader.catalog.offline.OfflineCatalogLoader.OfflineCatalogLoaderOptions;
 import schemacrawler.schema.Catalog;
 import schemacrawler.schemacrawler.exceptions.DatabaseAccessException;
+import schemacrawler.serialization.SnapshotFile;
 import schemacrawler.tools.command.CommandOptions;
 import schemacrawler.tools.offline.jdbc.OfflineConnection;
-import schemacrawler.utility.SerializedCatalogUtility;
 import us.fatehi.utility.property.PropertyName;
 
 final class OfflineCatalogLoader extends AbstractCatalogLoader<OfflineCatalogLoaderOptions> {
@@ -57,7 +57,7 @@ final class OfflineCatalogLoader extends AbstractCatalogLoader<OfflineCatalogLoa
       final Path offlineDatabasePath = dbConnection.getOfflineDatabasePath();
       LOGGER.log(Level.FINE, "Derserializing from path: " + offlineDatabasePath);
       // Preserve serialized membership; current crawl limits are not reapplied.
-      catalog = SerializedCatalogUtility.deserializeCatalog(offlineDatabasePath);
+      catalog = new SnapshotFile(offlineDatabasePath).load();
 
     } catch (final IOException e) {
       throw new UncheckedIOException("Could not load offline database", e);

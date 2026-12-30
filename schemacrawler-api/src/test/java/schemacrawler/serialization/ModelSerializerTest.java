@@ -6,9 +6,10 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-package schemacrawler.utility;
+package schemacrawler.serialization;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -16,20 +17,23 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.Serializable;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.logging.Level;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import schemacrawler.schemacrawler.exceptions.ExecutionRuntimeException;
 
-public class SerializedObjectInputStreamTest {
+public class ModelSerializerTest {
 
   private static final class UnallowedSerializable implements Serializable {
 
     private static final long serialVersionUID = 1L;
   }
 
-  private static final Predicate<String> ALLOW_ALL = className -> true;
+  private static final String ALLOW_ALL = ".*";
 
   private static final Predicate<String> DENY_CLASSES = new DeniedClassesFilter();
 
@@ -66,27 +70,25 @@ public class SerializedObjectInputStreamTest {
     final ConcurrentHashMap<String, String> map = new ConcurrentHashMap<>();
     map.put("a", "b");
     final ConcurrentHashMap<String, String> result =
-        SerializedObjectInputStream.read(serialize(map), ALLOW_ALL);
+        (ConcurrentHashMap<String, String>) read(serialize(map), ALLOW_ALL);
     assertThat(result.get("a"), is("b"));
   }
 
   @Test
   public void customAllowedClassNameIsRead() {
-    final UnallowedSerializable result =
-        SerializedObjectInputStream.read(
+    final Serializable result =
+        read(
             serialize(new UnallowedSerializable()),
-            className -> UnallowedSerializable.class.getName().equals(className));
+            Pattern.quote(UnallowedSerializable.class.getName()));
     assertThat(result instanceof UnallowedSerializable, is(true));
   }
 
   @Test
-  public void denialWinsOverAllowPredicate() {
+  public void denialWinsOverAllowPatterns() {
+    assertThrows(ExecutionRuntimeException.class, () -> read(serialize(Level.INFO), ALLOW_ALL));
     assertThrows(
         ExecutionRuntimeException.class,
-        () -> SerializedObjectInputStream.read(serialize(Level.INFO), ALLOW_ALL));
-    assertThrows(
-        ExecutionRuntimeException.class,
-        () -> SerializedObjectInputStream.read(serialize(new Level[] {Level.INFO}), ALLOW_ALL));
+        () -> read(serialize(new Level[] {Level.INFO}), ALLOW_ALL));
   }
 
   @Test
@@ -156,10 +158,7 @@ public class SerializedObjectInputStreamTest {
   @Test
   public void notAllowedIsRejected() {
     assertThrows(
-        ExecutionRuntimeException.class,
-        () ->
-            SerializedObjectInputStream.read(
-                serialize(new UnallowedSerializable()), className -> false));
+        ExecutionRuntimeException.class, () -> read(serialize(new UnallowedSerializable())));
   }
 
   @Test
@@ -173,14 +172,38 @@ public class SerializedObjectInputStreamTest {
   }
 
   @Test
-  public void nullPredicateIsRejected() {
-    assertThrows(
-        NullPointerException.class, () -> SerializedObjectInputStream.read(serialize("x"), null));
+  public void nullPatternsAreRejected() {
+    assertThrows(NullPointerException.class, () -> DeserializationPolicy.allowing((String[]) null));
+    assertThrows(NullPointerException.class, () -> serializer(null));
+  }
+
+  @Test
+  public void proxyIsRejected() {
+    final InvocationHandler handler = (InvocationHandler & Serializable) (p, m, args) -> null;
+    final Serializable proxy =
+        (Serializable)
+            Proxy.newProxyInstance(
+                getClass().getClassLoader(),
+                new Class<?>[] {Serializable.class, Runnable.class},
+                handler);
+
+    final ExecutionRuntimeException exception =
+        assertThrows(ExecutionRuntimeException.class, () -> read(serialize(proxy), ALLOW_ALL));
+
+    assertThat(exception.getCause().getMessage(), containsString("Dynamic proxies"));
+  }
+
+  private Serializable read(final InputStream in, final String... classNamePatterns) {
+    return serializer(DeserializationPolicy.allowing(classNamePatterns)).read(in);
   }
 
   private InputStream serialize(final Serializable object) {
     final ByteArrayOutputStream out = new ByteArrayOutputStream();
-    SerializedObjectInputStream.save(object, out);
+    serializer(DeserializationPolicy.allowing()).write(object, out);
     return new ByteArrayInputStream(out.toByteArray());
+  }
+
+  private ModelSerializer<Serializable> serializer(final DeserializationPolicy policy) {
+    return new ModelSerializer<>(Serializable.class, policy) {};
   }
 }
