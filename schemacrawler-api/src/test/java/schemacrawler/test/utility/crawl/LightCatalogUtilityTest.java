@@ -111,7 +111,6 @@ public class LightCatalogUtilityTest {
   public void methodsThatAreNotCoveredReturnEmptyValues() {
     final Catalog catalog = lightCatalog(new LightTable(schemaA, "customer"));
 
-    assertThat(catalog.getDatabaseUsers(), is(empty()));
     assertThat(catalog.getColumnDataTypes(), is(empty()));
     assertThat(catalog.lookupTable(schemaA, "customer").isPresent(), is(false));
   }

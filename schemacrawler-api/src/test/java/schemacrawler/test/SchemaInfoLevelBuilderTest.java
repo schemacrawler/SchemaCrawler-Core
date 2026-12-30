@@ -137,9 +137,6 @@ public class SchemaInfoLevelBuilderTest {
     testMap.put(
         SchemaInfoRetrieval.retrieveDatabaseInfo, SchemaInfoLevelBuilder::setRetrieveDatabaseInfo);
     testMap.put(
-        SchemaInfoRetrieval.retrieveDatabaseUsers,
-        SchemaInfoLevelBuilder::setRetrieveDatabaseUsers);
-    testMap.put(
         SchemaInfoRetrieval.retrievePrimaryKeys, SchemaInfoLevelBuilder::setRetrievePrimaryKeys);
     testMap.put(
         SchemaInfoRetrieval.retrieveForeignKeys, SchemaInfoLevelBuilder::setRetrieveForeignKeys);

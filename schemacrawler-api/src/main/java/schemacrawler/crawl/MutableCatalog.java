@@ -18,7 +18,6 @@ import schemacrawler.namedobject.BuildableNamedObjectIndex;
 import schemacrawler.namedobject.NamedObjectIndex;
 import schemacrawler.namedobject.NamedObjectIndexes;
 import schemacrawler.schema.CrawlInfo;
-import schemacrawler.schema.DatabaseUser;
 import schemacrawler.schema.Identifiers;
 import schemacrawler.schema.NamedObjectKey;
 import schemacrawler.schema.Schema;
@@ -39,7 +38,6 @@ final class MutableCatalog
   private final ImmutableCrawlInfo crawlInfo;
   private final MutableDatabaseInfo databaseInfo;
   private final MutableJdbcDriverInfo jdbcDriverInfo;
-  private final BuildableNamedObjectIndex<DatabaseUser> databaseUsers;
   private final BuildableNamedObjectIndex<Schema> schemas;
   private final BuildableDatabaseObjectIndex<MutableColumnDataType> columnDataTypes;
   private final BuildableDatabaseObjectIndex<MutableTable> tables;
@@ -57,7 +55,6 @@ final class MutableCatalog
         databaseInfo,
         jdbcDriverInfo,
         identifiers,
-        NamedObjectIndexes.newBuildableNamedObjectIndex(),
         NamedObjectIndexes.newBuildableSchemaIndex(),
         NamedObjectIndexes.newBuildableDatabaseObjectIndex(),
         NamedObjectIndexes.newBuildableDatabaseObjectIndex(),
@@ -71,22 +68,13 @@ final class MutableCatalog
       final MutableDatabaseInfo databaseInfo,
       final MutableJdbcDriverInfo jdbcDriverInfo,
       final Identifiers identifiers,
-      final BuildableNamedObjectIndex<DatabaseUser> databaseUsers,
       final BuildableNamedObjectIndex<Schema> schemas,
       final BuildableDatabaseObjectIndex<MutableColumnDataType> columnDataTypes,
       final BuildableDatabaseObjectIndex<MutableTable> tables,
       final BuildableDatabaseObjectIndex<MutableRoutine> routines,
       final BuildableDatabaseObjectIndex<MutableSequence> sequences,
       final BuildableDatabaseObjectIndex<MutableSynonym> synonyms) {
-    super(
-        new SchemaReference(),
-        databaseUsers,
-        schemas,
-        columnDataTypes,
-        tables,
-        routines,
-        sequences,
-        synonyms);
+    super(new SchemaReference(), schemas, columnDataTypes, tables, routines, sequences, synonyms);
     this.databaseInfo = requireNonNull(databaseInfo, "No database information provided");
     this.jdbcDriverInfo = requireNonNull(jdbcDriverInfo, "No JDBC driver information provided");
     final DatabaseServerFingerprint databaseServerFingerprint =
@@ -97,7 +85,6 @@ final class MutableCatalog
         new ImmutableCrawlInfo(
             title, databaseInfo, jdbcDriverInfo, identifiers, databaseServerFingerprint);
 
-    this.databaseUsers = databaseUsers;
     this.schemas = schemas;
     this.columnDataTypes = columnDataTypes;
     this.tables = tables;
@@ -124,10 +111,6 @@ final class MutableCatalog
 
   void addColumnDataType(final MutableColumnDataType columnDataType) {
     columnDataTypes.add(columnDataType);
-  }
-
-  void addDatabaseUser(final ImmutableDatabaseUser databaseUser) {
-    databaseUsers.add(databaseUser);
   }
 
   void addRoutine(final MutableRoutine routine) {

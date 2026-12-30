@@ -19,7 +19,6 @@ import schemacrawler.schema.BaseColumn;
 import schemacrawler.schema.Catalog;
 import schemacrawler.schema.ConceptualObjectType;
 import schemacrawler.schema.DatabaseObject;
-import schemacrawler.schema.DatabaseUser;
 import schemacrawler.schema.DependantObject;
 import schemacrawler.schema.Index;
 import schemacrawler.schema.KeyColumn;
@@ -156,10 +155,7 @@ public final class NamedObjectComparators {
         default -> 9;
       };
     }
-    if (object instanceof DatabaseUser) {
-      return 10;
-    }
-    return 11;
+    return 10;
   }
 
   private static int dependantObjectOrder(final DependantObject<?> dependantObject) {

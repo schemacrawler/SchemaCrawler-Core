@@ -7,7 +7,6 @@ maximum
   "retrieveAdditionalTableAttributes" : true,
   "retrieveColumnDataTypes" : true,
   "retrieveDatabaseInfo" : true,
-  "retrieveDatabaseUsers" : true,
   "retrieveForeignKeys" : true,
   "retrieveIndexInformation" : true,
   "retrieveIndexes" : true,

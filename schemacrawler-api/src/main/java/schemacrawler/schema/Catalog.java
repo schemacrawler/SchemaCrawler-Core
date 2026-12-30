@@ -39,13 +39,6 @@ public interface Catalog extends NamedObject, AttributedObject, DescribedObject 
 
   DatabaseInfo getDatabaseInfo();
 
-  /**
-   * Gets the database users
-   *
-   * @return Database users
-   */
-  Collection<DatabaseUser> getDatabaseUsers();
-
   JdbcDriverInfo getJdbcDriverInfo();
 
   /**

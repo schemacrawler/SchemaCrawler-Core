@@ -27,7 +27,6 @@ import org.jspecify.annotations.NonNull;
 import schemacrawler.schema.Catalog;
 import schemacrawler.schema.ColumnDataType;
 import schemacrawler.schema.DatabaseObject;
-import schemacrawler.schema.DatabaseUser;
 import schemacrawler.schema.NamedObject;
 import schemacrawler.schema.NamedObjectKey;
 import schemacrawler.schema.Routine;
@@ -133,14 +132,12 @@ public final class CatalogProjectionBuilder {
         sortedCopy(catalog.getSynonyms().stream().filter(synonymFilter).toList());
 
     final List<ColumnDataType> columnDataTypes = sortedCopy(catalog.getColumnDataTypes());
-    final List<DatabaseUser> databaseUsers = sortedCopy(catalog.getDatabaseUsers());
 
     return new CatalogProjection(
         catalog.getCrawlInfo(),
         catalog.getDatabaseInfo(),
         catalog.getJdbcDriverInfo(),
         catalog.getAttributes(),
-        databaseUsers,
         schemas,
         columnDataTypes,
         tables,

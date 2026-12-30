@@ -27,7 +27,6 @@ public enum SchemaInfoRetrieval {
   retrieveAdditionalTableAttributes(table, maximum),
   retrieveColumnDataTypes(base, standard),
   retrieveDatabaseInfo(database, minimum),
-  retrieveDatabaseUsers(database, maximum),
   retrieveForeignKeys(table, standard),
   retrieveIndexes(table, standard),
   retrieveIndexInformation(table, maximum),

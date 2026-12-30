@@ -31,7 +31,6 @@ import schemacrawler.inclusionrule.RegularExpressionInclusionRule;
 import schemacrawler.schema.Catalog;
 import schemacrawler.schema.ColumnDataType;
 import schemacrawler.schema.DatabaseObject;
-import schemacrawler.schema.DatabaseUser;
 import schemacrawler.schema.ForeignKey;
 import schemacrawler.schema.NamedObject;
 import schemacrawler.schema.NamedObjectKey;
@@ -118,7 +117,6 @@ public class CatalogProjectionBuilderTest {
     assertUnmodifiable(projection.getSequences());
     assertUnmodifiable(projection.getSynonyms());
     assertUnmodifiable(projection.getColumnDataTypes());
-    assertUnmodifiable(projection.getDatabaseUsers());
   }
 
   @Test
@@ -283,7 +281,6 @@ public class CatalogProjectionBuilderTest {
     final ColumnDataType columnDataType = databaseObject(ColumnDataType.class, schema, "data_type");
     final ColumnDataType systemColumnDataType =
         databaseObject(ColumnDataType.class, systemSchema, "system_type");
-    final DatabaseUser databaseUser = namedObject(DatabaseUser.class, "database_user");
     final Catalog source = mock(Catalog.class);
     when(source.getSchemas()).thenReturn(List.of(schema));
     when(source.getTables()).thenReturn(List.of(table));
@@ -292,7 +289,6 @@ public class CatalogProjectionBuilderTest {
     when(source.getSynonyms()).thenReturn(List.of(synonym));
     when(source.getColumnDataTypes()).thenReturn(List.of(columnDataType, systemColumnDataType));
     when(source.getSystemColumnDataTypes()).thenReturn(List.of(systemColumnDataType));
-    when(source.getDatabaseUsers()).thenReturn(List.of(databaseUser));
 
     final Catalog projection =
         CatalogProjectionBuilder.builder(source).withOptions(projectionOptions(null, null)).build();
@@ -363,10 +359,8 @@ public class CatalogProjectionBuilderTest {
     final Table firstTable = new LightTable(schema, "first_table");
     final Table secondTable = new LightTable(schema, "second_table");
     final ColumnDataType columnDataType = databaseObject(ColumnDataType.class, schema, "data_type");
-    final DatabaseUser databaseUser = namedObject(DatabaseUser.class, "user");
     final Catalog source = mockCatalogWithTables(firstTable, secondTable);
     when(source.getColumnDataTypes()).thenReturn(List.of(columnDataType));
-    when(source.getDatabaseUsers()).thenReturn(List.of(databaseUser));
 
     final Catalog projection =
         CatalogProjectionBuilder.builder(source)
@@ -384,7 +378,6 @@ public class CatalogProjectionBuilderTest {
     assertThat(projection.getSequences(), is(List.of()));
     assertThat(projection.getSynonyms(), is(List.of()));
     assertThat(projection.getColumnDataTypes(), is(List.of()));
-    assertThat(projection.getDatabaseUsers(), is(List.of()));
   }
 
   @Test
@@ -670,7 +663,6 @@ public class CatalogProjectionBuilderTest {
     when(catalog.getSequences()).thenReturn(List.of());
     when(catalog.getSynonyms()).thenReturn(List.of());
     when(catalog.getColumnDataTypes()).thenReturn(List.of());
-    when(catalog.getDatabaseUsers()).thenReturn(List.of());
     return catalog;
   }
 
@@ -688,7 +680,6 @@ public class CatalogProjectionBuilderTest {
     when(catalog.getSequences()).thenReturn(List.of());
     when(catalog.getSynonyms()).thenReturn(List.of());
     when(catalog.getColumnDataTypes()).thenReturn(List.of());
-    when(catalog.getDatabaseUsers()).thenReturn(List.of());
     for (final Table table : tables) {
       Mockito.<Optional<? extends Table>>when(
               catalog.lookupTable(table.getSchema(), table.getName()))

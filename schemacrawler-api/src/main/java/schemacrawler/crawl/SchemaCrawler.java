@@ -23,7 +23,6 @@ import static schemacrawler.schemacrawler.SchemaInfoRetrieval.retrieveAdditional
 import static schemacrawler.schemacrawler.SchemaInfoRetrieval.retrieveAdditionalTableAttributes;
 import static schemacrawler.schemacrawler.SchemaInfoRetrieval.retrieveColumnDataTypes;
 import static schemacrawler.schemacrawler.SchemaInfoRetrieval.retrieveDatabaseInfo;
-import static schemacrawler.schemacrawler.SchemaInfoRetrieval.retrieveDatabaseUsers;
 import static schemacrawler.schemacrawler.SchemaInfoRetrieval.retrieveForeignKeys;
 import static schemacrawler.schemacrawler.SchemaInfoRetrieval.retrieveIndexInformation;
 import static schemacrawler.schemacrawler.SchemaInfoRetrieval.retrieveIndexes;
@@ -185,7 +184,6 @@ public final class SchemaCrawler {
     taskRunner
         .add(retrieveAdditionalDatabaseInfo, retriever::retrieveAdditionalDatabaseInfo)
         .add(retrieveServerInfo, retriever::retrieveServerInfo)
-        .add(retrieveDatabaseUsers, retriever::retrieveDatabaseUsers)
         .add(retrieveAdditionalJdbcDriverInfo, retriever::retrieveAdditionalJdbcDriverInfo)
         .submit();
   }

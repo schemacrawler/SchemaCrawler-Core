@@ -145,11 +145,6 @@ public final class SchemaInfoLevelBuilder
     return this;
   }
 
-  public SchemaInfoLevelBuilder setRetrieveDatabaseUsers(final boolean retrieveDatabaseUsers) {
-    schemaInfoRetrievals.put(SchemaInfoRetrieval.retrieveDatabaseUsers, retrieveDatabaseUsers);
-    return this;
-  }
-
   public SchemaInfoLevelBuilder setRetrieveForeignKeys(final boolean retrieveForeignKeys) {
     schemaInfoRetrievals.put(SchemaInfoRetrieval.retrieveForeignKeys, retrieveForeignKeys);
     return this;
