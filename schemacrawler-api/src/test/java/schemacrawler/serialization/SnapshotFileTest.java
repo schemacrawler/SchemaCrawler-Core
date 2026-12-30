@@ -29,6 +29,7 @@ import java.io.ObjectOutputStream;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Optional;
@@ -118,6 +119,23 @@ public class SnapshotFileTest {
       assertThat(new String(in.readAllBytes(), ISO_8859_1), not(containsString("jdbc:hsqldb:")));
     }
     assertThat(snapshot.load().getJdbcDriverInfo().getConnectionUrl(), is(emptyString()));
+  }
+
+  @Test
+  @DisplayName("The database user name is not anywhere in the file")
+  public void noUserName() throws Exception {
+    final String userName = "DISTINCTIVE_USER_NAME";
+    final SnapshotFile userSnapshot = new SnapshotFile(tempDir.resolve("user.ser"));
+    try (final Connection connection =
+        DriverManager.getConnection("jdbc:hsqldb:mem:snapshot-user", userName, "")) {
+      assertThat(connection.getMetaData().getUserName(), is(userName));
+      userSnapshot.save(getCatalog(connection, schemaCrawlerOptionsWithMaximumSchemaInfoLevel));
+    }
+
+    try (final InputStream in = new GZIPInputStream(newInputStream(userSnapshot.path()))) {
+      assertThat(
+          new String(in.readAllBytes(), ISO_8859_1).toUpperCase(), not(containsString(userName)));
+    }
   }
 
   @Test
