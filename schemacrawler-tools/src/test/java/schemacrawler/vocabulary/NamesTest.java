@@ -18,6 +18,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
 import schemacrawler.schema.NamedObject;
 import schemacrawler.schema.NamedObjectKey;
@@ -28,18 +29,22 @@ public class NamesTest {
 
   @Test
   @CaptureLogs
-  public void addingBlankNameLogsWarningAndDoesNotAddName(final CapturedLogs logs) {
+  public void addingBlankNameLogsMessageAndDoesNotAddName(final CapturedLogs logs) {
     final NamedObject object = mock(NamedObject.class);
     when(object.key()).thenReturn(new NamedObjectKey("PUBLIC", "BLANK"));
     when(object.getName()).thenReturn("");
+    // Log capture stops at CONFIG, so ask for the finer messages; the level is restored after
+    Logger.getLogger(Names.class.getName()).setLevel(Level.FINE);
+
     final Names.Builder builder = Names.builder();
     builder.add(ObjectKind.TABLE, object);
 
     final Names names = builder.build();
-    final List<String> warningMessages = logs.forLogger(Names.class).messages(Level.WARNING);
+    final List<String> messages = logs.forLogger(Names.class).messages(Level.FINE);
 
-    assertThat(warningMessages, hasSize(1));
-    assertThat(warningMessages.get(0), containsString("No name for"));
+    assertThat(messages, hasSize(1));
+    assertThat(messages.get(0), containsString("No name for"));
+    assertThat(logs.forLogger(Names.class).messages(Level.WARNING), is(empty()));
     assertThat(names.items(), is(empty()));
   }
 }
