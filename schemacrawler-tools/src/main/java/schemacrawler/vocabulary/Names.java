@@ -72,7 +72,8 @@ final class Names {
       requireNonNull(kind, "No object kind provided");
       requireNonNull(key, new StringFormat("No key for %s <%s>", kind, name));
       if (isBlank(name)) {
-        LOGGER.log(Level.WARNING, new StringFormat("No name for %s <%s>", kind, key));
+        // Normal for some databases, which do not require constraints to be named
+        LOGGER.log(Level.FINE, new StringFormat("No name for %s <%s>", kind, key));
         return;
       }
       if (systemGeneratedNames.test(name)) {
