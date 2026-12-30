@@ -19,7 +19,7 @@ public interface InputResource {
     return toString();
   }
 
-  InputStream openNewInputStream() throws IOException;
-
   BufferedReader openNewInputReader(Charset charset) throws IOException;
+
+  InputStream openNewInputStream() throws IOException;
 }

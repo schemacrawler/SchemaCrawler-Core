@@ -8,8 +8,12 @@
 
 package us.fatehi.utility.ioresource;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static us.fatehi.utility.Utility.isBlank;
 
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.logging.Level;
@@ -54,6 +58,32 @@ public class InputResourceUtility {
       }
     }
     return Optional.ofNullable(inputResource);
+  }
+
+  /**
+   * Opens a stream of bytes from a file, or from the console. The caller decides the encoding.
+   *
+   * @param inputFile File to read, or null for the console
+   * @return Input stream, which does not close the console when closed
+   * @throws IOException If the file cannot be opened
+   */
+  public static InputStream openInputStream(final Path inputFile) throws IOException {
+    final InputResource inputResource =
+        inputFile == null ? new ConsoleInputResource() : new FileInputResource(inputFile);
+    return inputResource.openNewInputStream();
+  }
+
+  /**
+   * Opens a UTF-8 writer for a file, replacing any existing one, or for the console.
+   *
+   * @param outputFile File to write, or null for the console
+   * @return Writer, which does not close the console when closed
+   * @throws IOException If the file cannot be opened
+   */
+  public static BufferedWriter openOutputWriter(final Path outputFile) throws IOException {
+    final OutputResource outputResource =
+        outputFile == null ? new ConsoleOutputResource() : new FileOutputResource(outputFile);
+    return outputResource.openNewOutputWriter(UTF_8, false);
   }
 
   private InputResourceUtility() {
