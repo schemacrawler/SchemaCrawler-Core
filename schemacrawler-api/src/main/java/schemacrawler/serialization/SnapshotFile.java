@@ -8,14 +8,21 @@
 
 package schemacrawler.serialization;
 
+import static java.nio.file.Files.deleteIfExists;
+import static java.nio.file.Files.move;
 import static java.nio.file.Files.newInputStream;
 import static java.nio.file.Files.newOutputStream;
+import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
+import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
+import static java.nio.file.StandardOpenOption.CREATE_NEW;
 import static java.util.Objects.requireNonNull;
+import static java.util.UUID.randomUUID;
 
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.logging.Level;
@@ -62,7 +69,8 @@ public final class SnapshotFile {
    */
   public Catalog load() throws IOException {
     try {
-      // A damaged file must not reach deserialization, where it can cause any kind of failure
+      // A damaged file must not reach deserialization, where it can cause any kind of
+      // failure
       verifyChecksum();
       try (final InputStream file = newInputStream(path);
           final InputStream in = new GzipHeaderInputStream(file)) {
@@ -86,12 +94,26 @@ public final class SnapshotFile {
     return path;
   }
 
+  /**
+   * Saves the catalog. The file is replaced only after the whole snapshot has been written.
+   *
+   * @param catalog Catalog to save
+   * @throws IOException If the file cannot be written
+   */
   public void save(final Catalog catalog) throws IOException {
     requireNonNull(catalog, "No catalog provided");
     final String header = SnapshotInfo.of(catalog).toHeader();
-    try (final OutputStream file = newOutputStream(path);
-        final OutputStream out = new GzipHeaderOutputStream(file, header)) {
-      serializer.write(catalog, out);
+    // Not created with createTempFile, which restricts the permissions of the
+    // snapshot
+    final Path temporaryFile = path.resolveSibling("snapshot-%s.tmp".formatted(randomUUID()));
+    try {
+      try (final OutputStream file = newOutputStream(temporaryFile, CREATE_NEW);
+          final OutputStream out = new GzipHeaderOutputStream(file, header)) {
+        serializer.write(catalog, out);
+      }
+      replace(temporaryFile);
+    } finally {
+      deleteIfExists(temporaryFile);
     }
     LOGGER.log(Level.INFO, new StringFormat("Serialized catalog to <%s>", path));
   }
@@ -99,6 +121,14 @@ public final class SnapshotFile {
   @Override
   public String toString() {
     return path.toString();
+  }
+
+  private void replace(final Path temporaryFile) throws IOException {
+    try {
+      move(temporaryFile, path, ATOMIC_MOVE);
+    } catch (final AtomicMoveNotSupportedException e) {
+      move(temporaryFile, path, REPLACE_EXISTING);
+    }
   }
 
   /** The checksum is at the end of the file, and is compared when the rest has been read. */

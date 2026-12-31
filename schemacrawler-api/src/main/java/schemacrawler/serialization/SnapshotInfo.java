@@ -70,12 +70,12 @@ public record SnapshotInfo(
       }
       return Optional.of(
           new SnapshotInfo(
-              properties.getProperty("title", ""),
+              cut(title(properties)),
               Instant.parse(properties.getProperty("crawled", "")),
-              properties.getProperty("schemacrawler", ""),
-              properties.getProperty("database", ""),
-              properties.getProperty("database-version", ""),
-              properties.getProperty("server-fingerprint", ""),
+              text(properties, "schemacrawler"),
+              text(properties, "database"),
+              text(properties, "database-version"),
+              text(properties, "server-fingerprint"),
               number(properties, "schemas"),
               number(properties, "tables"),
               number(properties, "routines")));
@@ -85,7 +85,25 @@ public record SnapshotInfo(
   }
 
   private static int number(final Properties properties, final String key) {
-    return Integer.parseInt(properties.getProperty(key, "0"));
+    final int number = Integer.parseInt(properties.getProperty(key, "0"));
+    if (number < 0) {
+      throw new IllegalArgumentException("Negative number for <%s>".formatted(key));
+    }
+    return number;
+  }
+
+  /** The header is not covered by the checksum, so its text is cleaned before it is shown. */
+  private static String text(final Properties properties, final String key) {
+    return cut(properties.getProperty(key, "").replaceAll("\\p{Cc}", ""));
+  }
+
+  private static String title(final Properties properties) {
+    return properties.getProperty("title", "").replaceAll("[\\p{Cc}&&[^\t\r\n]]", "");
+  }
+
+  private static String cut(final String text) {
+    final int length = Math.min(text.codePointCount(0, text.length()), MAX_TEXT_LENGTH);
+    return text.substring(0, text.offsetByCodePoints(0, length));
   }
 
   /** Only a fingerprint with high confidence identifies one server. Others are left out. */
@@ -98,9 +116,8 @@ public record SnapshotInfo(
 
   private static void set(final Properties properties, final String key, final Object value) {
     final String text = String.valueOf(value);
-    final int length = Math.min(text.codePointCount(0, text.length()), MAX_TEXT_LENGTH);
     if (!isBlank(key) && !isBlank(text)) {
-      properties.setProperty(key, text.substring(0, text.offsetByCodePoints(0, length)));
+      properties.setProperty(key, cut(text));
     }
   }
 

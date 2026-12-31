@@ -63,25 +63,24 @@ final class GzipHeaderOutputStream extends DeflaterOutputStream {
   }
 
   private void writeHeader(final OutputStream out, final String header) throws IOException {
-    final byte[] content;
-    if (isBlank(header)) {
-      content = new byte[0];
-    } else {
-      content = header.getBytes(UTF_8);
-    }
-    if (content.length > 0 && content.length > MAX_LENGTH) {
+    // A blank header has no extra field at all
+    final byte[] content = isBlank(header) ? null : header.getBytes(UTF_8);
+    if (content != null && content.length > MAX_LENGTH) {
       def.end();
       throw new IllegalArgumentException("Gzip header is too long");
     }
-    out.write(new byte[] {0x1f, (byte) 0x8b, Deflater.DEFLATED, FLAG_EXTRA, 0, 0, 0, 0, 0, -1});
-    writeNumber(content.length + SUBFIELD_HEADER, 2);
-    out.write('S');
-    out.write('C');
-    writeNumber(content.length, 2);
-    out.write(content);
+
+    final byte flags = (byte) (content == null ? 0 : FLAG_EXTRA);
+    out.write(new byte[] {0x1f, (byte) 0x8b, Deflater.DEFLATED, flags, 0, 0, 0, 0, 0, -1});
+    if (content != null) {
+      writeNumber(content.length + SUBFIELD_HEADER, 2);
+      out.write('S');
+      out.write('C');
+      writeNumber(content.length, 2);
+      out.write(content);
+    }
   }
 
-  /** Numbers in gzip files have the least significant byte first. */
   private void writeNumber(final long value, final int size) throws IOException {
     for (int i = 0; i < size; i++) {
       out.write((int) (value >>> 8 * i));

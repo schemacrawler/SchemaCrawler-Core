@@ -27,7 +27,7 @@ final class ModelObjectInputStream extends ObjectInputStream {
   private static final Logger LOGGER = Logger.getLogger(ModelObjectInputStream.class.getName());
 
   /** Arrays are allocated from a length in the stream, before their elements are read. */
-  private static final int MAX_ARRAY_LENGTH = 5_000_000;
+  static final int MAX_ARRAY_LENGTH = 5_000_000;
 
   private final DeserializationPolicy policy;
 

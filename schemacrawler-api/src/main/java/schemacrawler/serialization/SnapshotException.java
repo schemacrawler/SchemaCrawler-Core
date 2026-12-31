@@ -32,9 +32,14 @@ public final class SnapshotException extends ExecutionRuntimeException {
             .map(" It was created by SchemaCrawler %s."::formatted)
             .orElse("");
     return new SnapshotException(
-        "Snapshot <%s> cannot be read by SchemaCrawler %s.%s Create the snapshot again"
-            .formatted(file, Version.version().getProductVersion(), createdBy),
+        "Snapshot <%s> cannot be read by SchemaCrawler %s.%s Create the snapshot again. Reason: %s"
+            .formatted(file, Version.version().getProductVersion(), createdBy, reason(cause)),
         cause);
+  }
+
+  private static String reason(final Throwable cause) {
+    final Throwable reason = cause.getCause() == null ? cause : cause.getCause();
+    return reason.getMessage() == null ? reason.getClass().getSimpleName() : reason.getMessage();
   }
 
   private SnapshotException(final String message, final Throwable cause) {

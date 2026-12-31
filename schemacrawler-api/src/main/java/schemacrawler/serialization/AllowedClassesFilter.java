@@ -22,7 +22,7 @@ final class AllowedClassesFilter implements Predicate<String> {
   @Override
   public boolean test(final String className) {
     if (isBlank(className)) {
-      return true;
+      return false;
     }
     return ALLOWED_CLASS.test(className);
   }
