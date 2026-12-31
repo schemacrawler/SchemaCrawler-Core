@@ -29,6 +29,24 @@ PUBLIC.BOOKS.BOOKAUTHORS [table]
     ~ READ_ONLY=false
     ~ REMARKS=Relationship between books and their authors, 
 along with the latest updated information
+PUBLIC.BOOKS.BOOKEDITIONS [table]
+  - has-primary-key=false
+  - has-indexes=true
+  - has-triggers=false
+  - self-referencing=false
+  - attributes
+    ~ HSQLDB_TYPE=MEMORY
+    ~ READ_ONLY=false
+    ~ REMARKS=
+PUBLIC.BOOKS.BOOKREVIEWS [table]
+  - has-primary-key=true
+  - has-indexes=true
+  - has-triggers=false
+  - self-referencing=false
+  - attributes
+    ~ HSQLDB_TYPE=MEMORY
+    ~ READ_ONLY=false
+    ~ REMARKS=
 PUBLIC.BOOKS.BOOKS [table]
   - has-primary-key=true
   - has-indexes=true
@@ -110,6 +128,24 @@ PUBLIC.BOOKS.ΒΙΒΛΊΑ [table]
     ~ HSQLDB_TYPE=MEMORY
     ~ READ_ONLY=false
     ~ REMARKS=
+PUBLIC."PUBLISHER SALES".AUTHORS [table]
+  - has-primary-key=true
+  - has-indexes=true
+  - has-triggers=false
+  - self-referencing=false
+  - attributes
+    ~ HSQLDB_TYPE=MEMORY
+    ~ READ_ONLY=false
+    ~ REMARKS=
+PUBLIC."PUBLISHER SALES"."Coupon %" [table]
+  - has-primary-key=true
+  - has-indexes=true
+  - has-triggers=false
+  - self-referencing=false
+  - attributes
+    ~ HSQLDB_TYPE=MEMORY
+    ~ READ_ONLY=false
+    ~ REMARKS=
 PUBLIC."PUBLISHER SALES".REGIONS [table]
   - has-primary-key=true
   - has-indexes=true
@@ -120,15 +156,6 @@ PUBLIC."PUBLISHER SALES".REGIONS [table]
     ~ READ_ONLY=false
     ~ REMARKS=
 PUBLIC."PUBLISHER SALES".SALES [table]
-  - has-primary-key=false
-  - has-indexes=true
-  - has-triggers=false
-  - self-referencing=false
-  - attributes
-    ~ HSQLDB_TYPE=MEMORY
-    ~ READ_ONLY=false
-    ~ REMARKS=
-PUBLIC."PUBLISHER SALES".SALESDATA [table]
   - has-primary-key=false
   - has-indexes=true
   - has-triggers=false

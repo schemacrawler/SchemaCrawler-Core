@@ -19,6 +19,9 @@ PUBLIC.BOOKS.PUBLISHERS
 PUBLIC.BOOKS.BOOKAUTHORS
   - entity type=non_entity
   - is bridge table=true_value
+PUBLIC.BOOKS.BOOKEDITIONS
+  - entity type=non_entity
+  - is bridge table=false_value
 PUBLIC.BOOKS."Celebrity Updates"
   - entity type=subtype
   - is bridge table=false_value
@@ -31,14 +34,20 @@ PUBLIC.BOOKS.CUSTOMERDATA
 PUBLIC.BOOKS.ΒΙΒΛΊΑ
   - entity type=strong_entity
   - is bridge table=false_value
+PUBLIC.BOOKS.BOOKREVIEWS
+  - entity type=strong_entity
+  - is bridge table=false_value
 PUBLIC.BOOKS.AUTHORSLIST
   - entity type=unknown
   - is bridge table=false_value
-PUBLIC."PUBLISHER SALES".REGIONS
+PUBLIC."PUBLISHER SALES".AUTHORS
   - entity type=strong_entity
   - is bridge table=false_value
-PUBLIC."PUBLISHER SALES".SALESDATA
-  - entity type=non_entity
+PUBLIC."PUBLISHER SALES"."Coupon %"
+  - entity type=strong_entity
+  - is bridge table=false_value
+PUBLIC."PUBLISHER SALES".REGIONS
+  - entity type=strong_entity
   - is bridge table=false_value
 PUBLIC."PUBLISHER SALES".SALES
   - entity type=non_entity

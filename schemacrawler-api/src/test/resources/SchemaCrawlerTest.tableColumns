@@ -395,6 +395,194 @@ PUBLIC.BOOKS.BOOKAUTHORS.SOMEDATA
     ~ REMARKS=
     ~ SQL_DATA_TYPE=12
 
+PUBLIC.BOOKS.BOOKEDITIONS.ISBN
+  - short name=BOOKEDITIONS.ISBN
+  - data-type=VARCHAR
+  - size=13
+  - decimal digits=0
+  - width=(13)
+  - default value=null
+  - auto-incremented=false
+  - nullable=false
+  - generated=false
+  - hidden=false
+  - ordinal position=1
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=false
+    - part of foreign key=false
+    - part of index=false
+    - part of unique index=false
+    - part of self-reference=false
+    - is significant=false
+  - attributes
+    ~ CHAR_OCTET_LENGTH=13
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=NO
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=12
+PUBLIC.BOOKS.BOOKEDITIONS.BOOKID
+  - short name=BOOKEDITIONS.BOOKID
+  - data-type=INTEGER
+  - size=32
+  - decimal digits=0
+  - width=
+  - default value=null
+  - auto-incremented=false
+  - nullable=false
+  - generated=false
+  - hidden=false
+  - ordinal position=2
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=false
+    - part of foreign key=true
+    - part of index=true
+    - part of unique index=true
+    - part of self-reference=false
+    - is significant=true
+  - attributes
+    ~ CHAR_OCTET_LENGTH=0
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=NO
+    ~ NUM_PREC_RADIX=2
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=4
+PUBLIC.BOOKS.BOOKEDITIONS.EDITIONFORMAT
+  - short name=BOOKEDITIONS.EDITIONFORMAT
+  - data-type=VARCHAR
+  - size=10
+  - decimal digits=0
+  - width=(10)
+  - default value=null
+  - auto-incremented=false
+  - nullable=false
+  - generated=false
+  - hidden=false
+  - ordinal position=3
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=false
+    - part of foreign key=false
+    - part of index=true
+    - part of unique index=true
+    - part of self-reference=false
+    - is significant=true
+  - attributes
+    ~ CHAR_OCTET_LENGTH=10
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=NO
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=12
+
+PUBLIC.BOOKS.BOOKREVIEWS.ID
+  - short name=BOOKREVIEWS.ID
+  - data-type=INTEGER
+  - size=32
+  - decimal digits=0
+  - width=
+  - default value=null
+  - auto-incremented=false
+  - nullable=false
+  - generated=false
+  - hidden=false
+  - ordinal position=1
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=true
+    - part of foreign key=false
+    - part of index=true
+    - part of unique index=true
+    - part of self-reference=false
+    - is significant=true
+  - attributes
+    ~ CHAR_OCTET_LENGTH=0
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=NO
+    ~ NUM_PREC_RADIX=2
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=4
+PUBLIC.BOOKS.BOOKREVIEWS.BOOKID
+  - short name=BOOKREVIEWS.BOOKID
+  - data-type=INTEGER
+  - size=32
+  - decimal digits=0
+  - width=
+  - default value=null
+  - auto-incremented=false
+  - nullable=false
+  - generated=false
+  - hidden=false
+  - ordinal position=2
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=false
+    - part of foreign key=true
+    - part of index=true
+    - part of unique index=false
+    - part of self-reference=false
+    - is significant=true
+  - attributes
+    ~ CHAR_OCTET_LENGTH=0
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=NO
+    ~ NUM_PREC_RADIX=2
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=4
+PUBLIC.BOOKS.BOOKREVIEWS.EDITIONFORMAT
+  - short name=BOOKREVIEWS.EDITIONFORMAT
+  - data-type=VARCHAR
+  - size=10
+  - decimal digits=0
+  - width=(10)
+  - default value=null
+  - auto-incremented=false
+  - nullable=false
+  - generated=false
+  - hidden=false
+  - ordinal position=3
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=false
+    - part of foreign key=true
+    - part of index=true
+    - part of unique index=false
+    - part of self-reference=false
+    - is significant=true
+  - attributes
+    ~ CHAR_OCTET_LENGTH=10
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=NO
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=12
+PUBLIC.BOOKS.BOOKREVIEWS.RATING
+  - short name=BOOKREVIEWS.RATING
+  - data-type=INTEGER
+  - size=32
+  - decimal digits=0
+  - width=
+  - default value=null
+  - auto-incremented=false
+  - nullable=true
+  - generated=false
+  - hidden=false
+  - ordinal position=4
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=false
+    - part of foreign key=false
+    - part of index=false
+    - part of unique index=false
+    - part of self-reference=false
+    - is significant=false
+  - attributes
+    ~ CHAR_OCTET_LENGTH=0
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=YES
+    ~ NUM_PREC_RADIX=2
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=4
+
 PUBLIC.BOOKS.BOOKS.ID
   - short name=BOOKS.ID
   - data-type=INTEGER
@@ -1260,6 +1448,88 @@ PUBLIC.BOOKS.ΒΙΒΛΊΑ.ΕΚΔΌΤΗΣ
     ~ REMARKS=
     ~ SQL_DATA_TYPE=5
 
+PUBLIC."PUBLISHER SALES".AUTHORS.CODE
+  - short name=AUTHORS.CODE
+  - data-type=VARCHAR
+  - size=5
+  - decimal digits=0
+  - width=(5)
+  - default value=null
+  - auto-incremented=false
+  - nullable=false
+  - generated=false
+  - hidden=false
+  - ordinal position=1
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=true
+    - part of foreign key=false
+    - part of index=true
+    - part of unique index=true
+    - part of self-reference=false
+    - is significant=true
+  - attributes
+    ~ CHAR_OCTET_LENGTH=5
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=NO
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=12
+
+PUBLIC."PUBLISHER SALES"."Coupon %".ID
+  - short name="Coupon %".ID
+  - data-type=INTEGER
+  - size=32
+  - decimal digits=0
+  - width=
+  - default value=null
+  - auto-incremented=false
+  - nullable=false
+  - generated=false
+  - hidden=false
+  - ordinal position=1
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=true
+    - part of foreign key=false
+    - part of index=true
+    - part of unique index=true
+    - part of self-reference=false
+    - is significant=true
+  - attributes
+    ~ CHAR_OCTET_LENGTH=0
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=NO
+    ~ NUM_PREC_RADIX=2
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=4
+PUBLIC."PUBLISHER SALES"."Coupon %"."Share %"
+  - short name="Coupon %"."Share %"
+  - data-type=INTEGER
+  - size=32
+  - decimal digits=0
+  - width=
+  - default value=null
+  - auto-incremented=false
+  - nullable=true
+  - generated=false
+  - hidden=false
+  - ordinal position=2
+  - remarks=
+  - participation in relationships and constraints
+    - part of primary key=false
+    - part of foreign key=false
+    - part of index=false
+    - part of unique index=false
+    - part of self-reference=false
+    - is significant=false
+  - attributes
+    ~ CHAR_OCTET_LENGTH=0
+    ~ IS_GENERATED=NEVER
+    ~ IS_NULLABLE=YES
+    ~ NUM_PREC_RADIX=2
+    ~ REMARKS=
+    ~ SQL_DATA_TYPE=4
+
 PUBLIC."PUBLISHER SALES".REGIONS.CITY
   - short name=REGIONS.CITY
   - data-type=VARCHAR
@@ -1510,88 +1780,6 @@ PUBLIC."PUBLISHER SALES".SALES.TOTALAMOUNT
   - generated=false
   - hidden=false
   - ordinal position=6
-  - remarks=
-  - participation in relationships and constraints
-    - part of primary key=false
-    - part of foreign key=false
-    - part of index=false
-    - part of unique index=false
-    - part of self-reference=false
-    - is significant=false
-  - attributes
-    ~ CHAR_OCTET_LENGTH=0
-    ~ IS_GENERATED=NEVER
-    ~ IS_NULLABLE=YES
-    ~ NUM_PREC_RADIX=2
-    ~ REMARKS=
-    ~ SQL_DATA_TYPE=8
-PUBLIC."PUBLISHER SALES".SALES.SALESDATAID
-  - short name=SALES.SALESDATAID
-  - data-type=INTEGER
-  - size=32
-  - decimal digits=0
-  - width=
-  - default value=null
-  - auto-incremented=false
-  - nullable=true
-  - generated=false
-  - hidden=false
-  - ordinal position=7
-  - remarks=
-  - participation in relationships and constraints
-    - part of primary key=false
-    - part of foreign key=true
-    - part of index=true
-    - part of unique index=false
-    - part of self-reference=false
-    - is significant=true
-  - attributes
-    ~ CHAR_OCTET_LENGTH=0
-    ~ IS_GENERATED=NEVER
-    ~ IS_NULLABLE=YES
-    ~ NUM_PREC_RADIX=2
-    ~ REMARKS=
-    ~ SQL_DATA_TYPE=4
-
-PUBLIC."PUBLISHER SALES".SALESDATA.SALESDATAID
-  - short name=SALESDATA.SALESDATAID
-  - data-type=INTEGER
-  - size=32
-  - decimal digits=0
-  - width=
-  - default value=null
-  - auto-incremented=false
-  - nullable=true
-  - generated=false
-  - hidden=false
-  - ordinal position=1
-  - remarks=
-  - participation in relationships and constraints
-    - part of primary key=false
-    - part of foreign key=false
-    - part of index=true
-    - part of unique index=true
-    - part of self-reference=false
-    - is significant=true
-  - attributes
-    ~ CHAR_OCTET_LENGTH=0
-    ~ IS_GENERATED=NEVER
-    ~ IS_NULLABLE=YES
-    ~ NUM_PREC_RADIX=2
-    ~ REMARKS=
-    ~ SQL_DATA_TYPE=4
-PUBLIC."PUBLISHER SALES".SALESDATA.YEARLYAMOUNT
-  - short name=SALESDATA.YEARLYAMOUNT
-  - data-type=DOUBLE
-  - size=64
-  - decimal digits=0
-  - width=(64, 0)
-  - default value=null
-  - auto-incremented=false
-  - nullable=true
-  - generated=false
-  - hidden=false
-  - ordinal position=2
   - remarks=
   - participation in relationships and constraints
     - part of primary key=false

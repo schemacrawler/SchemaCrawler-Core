@@ -39,8 +39,8 @@ public class CatalogStatsUtilityTest {
     final CatalogCounts catalogCounts = catalogStats.counts();
 
     assertThat(catalogCounts.tables(), is(ALL_TABLE_COUNT));
-    assertThat(catalogStats.counts().columns(), is(94));
-    assertThat(catalogStats.counts().foreignKeys(), is(18));
+    assertThat(catalogStats.counts().columns(), is(101));
+    assertThat(catalogStats.counts().foreignKeys(), is(19));
 
     assertThat(catalogStats.counts().routines(), is(15));
   }

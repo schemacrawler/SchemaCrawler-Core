@@ -18,7 +18,7 @@ schema: PUBLIC.BOOKS
           constrained column: PUBLIC.BOOKS.BOOKAUTHORS.AUTHORID
   table: PUBLIC.BOOKS.AUTHORSLIST
   table: PUBLIC.BOOKS.BOOKAUTHORS
-    foreign key: SYS_FK_10127
+    foreign key: SYS_FK_10135
       definition: 
       deferrability: not deferrable
       initially deferred: false
@@ -50,6 +50,62 @@ schema: PUBLIC.BOOKS
       table constraint: 
         parent (dependent table): PUBLIC.BOOKS.BOOKAUTHORS
           constrained column: PUBLIC.BOOKS.BOOKAUTHORS.AUTHORID
+  table: PUBLIC.BOOKS.BOOKEDITIONS
+    foreign key: FK_BOOKEDITIONS_BOOK
+      definition: 
+      deferrability: not deferrable
+      initially deferred: false
+      optional: false
+      self-referencing: false
+      delete rule: no action
+      update rule: no action
+      dependent table: PUBLIC.BOOKS.BOOKEDITIONS
+      referenced table: PUBLIC.BOOKS.BOOKS
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.BOOKEDITIONS.BOOKID --> PUBLIC.BOOKS.BOOKS.ID
+      table constraint: 
+        parent (dependent table): PUBLIC.BOOKS.BOOKEDITIONS
+          constrained column: PUBLIC.BOOKS.BOOKEDITIONS.BOOKID
+    foreign key: FK_BOOKREVIEWS_EDITION
+      definition: 
+      deferrability: not deferrable
+      initially deferred: false
+      optional: false
+      self-referencing: false
+      delete rule: no action
+      update rule: no action
+      dependent table: PUBLIC.BOOKS.BOOKREVIEWS
+      referenced table: PUBLIC.BOOKS.BOOKEDITIONS
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.BOOKREVIEWS.BOOKID --> PUBLIC.BOOKS.BOOKEDITIONS.BOOKID
+        key sequence: 2
+          PUBLIC.BOOKS.BOOKREVIEWS.EDITIONFORMAT --> PUBLIC.BOOKS.BOOKEDITIONS.EDITIONFORMAT
+      table constraint: 
+        parent (dependent table): PUBLIC.BOOKS.BOOKREVIEWS
+          constrained column: PUBLIC.BOOKS.BOOKREVIEWS.BOOKID
+          constrained column: PUBLIC.BOOKS.BOOKREVIEWS.EDITIONFORMAT
+  table: PUBLIC.BOOKS.BOOKREVIEWS
+    foreign key: FK_BOOKREVIEWS_EDITION
+      definition: 
+      deferrability: not deferrable
+      initially deferred: false
+      optional: false
+      self-referencing: false
+      delete rule: no action
+      update rule: no action
+      dependent table: PUBLIC.BOOKS.BOOKREVIEWS
+      referenced table: PUBLIC.BOOKS.BOOKEDITIONS
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.BOOKREVIEWS.BOOKID --> PUBLIC.BOOKS.BOOKEDITIONS.BOOKID
+        key sequence: 2
+          PUBLIC.BOOKS.BOOKREVIEWS.EDITIONFORMAT --> PUBLIC.BOOKS.BOOKEDITIONS.EDITIONFORMAT
+      table constraint: 
+        parent (dependent table): PUBLIC.BOOKS.BOOKREVIEWS
+          constrained column: PUBLIC.BOOKS.BOOKREVIEWS.BOOKID
+          constrained column: PUBLIC.BOOKS.BOOKREVIEWS.EDITIONFORMAT
   table: PUBLIC.BOOKS.BOOKS
     foreign key: FK_PREVIOUSEDITION
       definition: 
@@ -67,7 +123,7 @@ schema: PUBLIC.BOOKS
       table constraint: 
         parent (dependent table): PUBLIC.BOOKS.BOOKS
           constrained column: PUBLIC.BOOKS.BOOKS.PREVIOUSEDITIONID
-    foreign key: SYS_FK_10127
+    foreign key: SYS_FK_10135
       definition: 
       deferrability: not deferrable
       initially deferred: false
@@ -83,6 +139,22 @@ schema: PUBLIC.BOOKS
       table constraint: 
         parent (dependent table): PUBLIC.BOOKS.BOOKAUTHORS
           constrained column: PUBLIC.BOOKS.BOOKAUTHORS.BOOKID
+    foreign key: FK_BOOKEDITIONS_BOOK
+      definition: 
+      deferrability: not deferrable
+      initially deferred: false
+      optional: false
+      self-referencing: false
+      delete rule: no action
+      update rule: no action
+      dependent table: PUBLIC.BOOKS.BOOKEDITIONS
+      referenced table: PUBLIC.BOOKS.BOOKS
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.BOOKEDITIONS.BOOKID --> PUBLIC.BOOKS.BOOKS.ID
+      table constraint: 
+        parent (dependent table): PUBLIC.BOOKS.BOOKEDITIONS
+          constrained column: PUBLIC.BOOKS.BOOKEDITIONS.BOOKID
     foreign key: FK_CHAPTERS_BOOK
       definition: 
       deferrability: not deferrable
@@ -116,7 +188,7 @@ schema: PUBLIC.BOOKS
         parent (dependent table): PUBLIC."PUBLISHER SALES".SALES
           constrained column: PUBLIC."PUBLISHER SALES".SALES.BOOKID
   table: PUBLIC.BOOKS."Celebrities"
-    foreign key: SYS_FK_10137
+    foreign key: SYS_FK_10145
       definition: 
       deferrability: not deferrable
       initially deferred: false
@@ -133,7 +205,7 @@ schema: PUBLIC.BOOKS
         parent (dependent table): PUBLIC.BOOKS."Celebrity Updates"
           constrained column: PUBLIC.BOOKS."Celebrity Updates"."Celebrity Id"
   table: PUBLIC.BOOKS."Celebrity Updates"
-    foreign key: SYS_FK_10137
+    foreign key: SYS_FK_10145
       definition: 
       deferrability: not deferrable
       initially deferred: false
@@ -257,6 +329,8 @@ schema: PUBLIC.BOOKS
 schema: PUBLIC.INFORMATION_SCHEMA
 schema: PUBLIC.PUBLIC
 schema: PUBLIC."PUBLISHER SALES"
+  table: PUBLIC."PUBLISHER SALES".AUTHORS
+  table: PUBLIC."PUBLISHER SALES"."Coupon %"
   table: PUBLIC."PUBLISHER SALES".REGIONS
     foreign key: FK_SALES_REGIONS
       definition: 
@@ -313,37 +387,4 @@ schema: PUBLIC."PUBLISHER SALES"
         parent (dependent table): PUBLIC."PUBLISHER SALES".SALES
           constrained column: PUBLIC."PUBLISHER SALES".SALES.POSTALCODE
           constrained column: PUBLIC."PUBLISHER SALES".SALES.COUNTRY
-    foreign key: FK_SALES_SALESDATA
-      definition: 
-      deferrability: not deferrable
-      initially deferred: false
-      optional: true
-      self-referencing: false
-      delete rule: no action
-      update rule: no action
-      dependent table: PUBLIC."PUBLISHER SALES".SALES
-      referenced table: PUBLIC."PUBLISHER SALES".SALESDATA
-      column references: 
-        key sequence: 1
-          PUBLIC."PUBLISHER SALES".SALES.SALESDATAID --> PUBLIC."PUBLISHER SALES".SALESDATA.SALESDATAID
-      table constraint: 
-        parent (dependent table): PUBLIC."PUBLISHER SALES".SALES
-          constrained column: PUBLIC."PUBLISHER SALES".SALES.SALESDATAID
-  table: PUBLIC."PUBLISHER SALES".SALESDATA
-    foreign key: FK_SALES_SALESDATA
-      definition: 
-      deferrability: not deferrable
-      initially deferred: false
-      optional: true
-      self-referencing: false
-      delete rule: no action
-      update rule: no action
-      dependent table: PUBLIC."PUBLISHER SALES".SALES
-      referenced table: PUBLIC."PUBLISHER SALES".SALESDATA
-      column references: 
-        key sequence: 1
-          PUBLIC."PUBLISHER SALES".SALES.SALESDATAID --> PUBLIC."PUBLISHER SALES".SALESDATA.SALESDATAID
-      table constraint: 
-        parent (dependent table): PUBLIC."PUBLISHER SALES".SALES
-          constrained column: PUBLIC."PUBLISHER SALES".SALES.SALESDATAID
 schema: PUBLIC.SYSTEM_LOBS

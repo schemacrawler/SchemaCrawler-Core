@@ -6,7 +6,11 @@ PUBLIC.BOOKS.BOOKS.FK_PREVIOUSEDITION
   - cardinality=(0..1)
   - covered by index=true_value
   - covered by unique index=true_value
-PUBLIC.BOOKS.BOOKAUTHORS.SYS_FK_10127
+PUBLIC.BOOKS.BOOKAUTHORS.SYS_FK_10135
+  - cardinality=(1..many)
+  - covered by index=true_value
+  - covered by unique index=false_value
+PUBLIC.BOOKS.BOOKEDITIONS.FK_BOOKEDITIONS_BOOK
   - cardinality=(1..many)
   - covered by index=true_value
   - covered by unique index=false_value
@@ -18,7 +22,7 @@ PUBLIC."PUBLISHER SALES".SALES.FK_SALES_BOOK
   - cardinality=(0..many)
   - covered by index=true_value
   - covered by unique index=false_value
-PUBLIC.BOOKS."Celebrity Updates".SYS_FK_10137
+PUBLIC.BOOKS."Celebrity Updates".SYS_FK_10145
   - cardinality=(1..1)
   - covered by index=true_value
   - covered by unique index=true_value
@@ -30,7 +34,7 @@ PUBLIC.BOOKS.ΒΙΒΛΊΑ.FK_ΒΙΒΛΊΑ_PUBLISHERS
   - cardinality=(1..many)
   - covered by index=true_value
   - covered by unique index=false_value
-PUBLIC.BOOKS.BOOKAUTHORS.SYS_FK_10127
+PUBLIC.BOOKS.BOOKAUTHORS.SYS_FK_10135
   - cardinality=(1..many)
   - covered by index=true_value
   - covered by unique index=false_value
@@ -38,7 +42,15 @@ PUBLIC.BOOKS.BOOKAUTHORS.Z_FK_AUTHOR
   - cardinality=(1..many)
   - covered by index=true_value
   - covered by unique index=false_value
-PUBLIC.BOOKS."Celebrity Updates".SYS_FK_10137
+PUBLIC.BOOKS.BOOKEDITIONS.FK_BOOKEDITIONS_BOOK
+  - cardinality=(1..many)
+  - covered by index=true_value
+  - covered by unique index=false_value
+PUBLIC.BOOKS.BOOKREVIEWS.FK_BOOKREVIEWS_EDITION
+  - cardinality=(1..many)
+  - covered by index=true_value
+  - covered by unique index=false_value
+PUBLIC.BOOKS."Celebrity Updates".SYS_FK_10145
   - cardinality=(1..1)
   - covered by index=true_value
   - covered by unique index=true_value
@@ -58,12 +70,12 @@ PUBLIC.BOOKS.ΒΙΒΛΊΑ.FK_ΒΙΒΛΊΑ_PUBLISHERS
   - cardinality=(1..many)
   - covered by index=true_value
   - covered by unique index=false_value
-PUBLIC."PUBLISHER SALES".SALES.FK_SALES_REGIONS
+PUBLIC.BOOKS.BOOKREVIEWS.FK_BOOKREVIEWS_EDITION
   - cardinality=(1..many)
   - covered by index=true_value
   - covered by unique index=false_value
-PUBLIC."PUBLISHER SALES".SALES.FK_SALES_SALESDATA
-  - cardinality=(0..many)
+PUBLIC."PUBLISHER SALES".SALES.FK_SALES_REGIONS
+  - cardinality=(1..many)
   - covered by index=true_value
   - covered by unique index=false_value
 PUBLIC."PUBLISHER SALES".SALES.FK_SALES_BOOK
@@ -72,9 +84,5 @@ PUBLIC."PUBLISHER SALES".SALES.FK_SALES_BOOK
   - covered by unique index=false_value
 PUBLIC."PUBLISHER SALES".SALES.FK_SALES_REGIONS
   - cardinality=(1..many)
-  - covered by index=true_value
-  - covered by unique index=false_value
-PUBLIC."PUBLISHER SALES".SALES.FK_SALES_SALESDATA
-  - cardinality=(0..many)
   - covered by index=true_value
   - covered by unique index=false_value

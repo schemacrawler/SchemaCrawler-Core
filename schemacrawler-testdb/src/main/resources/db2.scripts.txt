@@ -10,6 +10,7 @@
 ;,/db/books/30_tables_02_pk_autoinc_B.sql
 ;,/db/books/30_tables_03_spaces_A.sql
 ;,/db/books/30_tables_04_special_chars_A.sql
+;,/db/books/30_tables_05_unique_fk_A.sql
 ;,/db/books/31_views_A.sql
 ;,/db/books/32_views_materialized_C.sql
 #,/db/books/33_temp_tables_A.sql

@@ -32,6 +32,11 @@
     - required: false
     - default: 'USA'
     - enum: []
+- PUBLIC.BOOKS.BOOKREVIEWS
+  - RATING [integer]
+    - required: false
+    - default: null
+    - enum: []
 - PUBLIC.BOOKS.BOOKS
   - TITLE [string]
     - required: true
@@ -200,6 +205,12 @@
     - default: null
     - enum: []
   - HOMEEMAIL12 [string]
+    - required: false
+    - default: null
+    - enum: []
+- PUBLIC."PUBLISHER SALES".AUTHORS
+- PUBLIC."PUBLISHER SALES"."Coupon %"
+  - Share % [integer]
     - required: false
     - default: null
     - enum: []

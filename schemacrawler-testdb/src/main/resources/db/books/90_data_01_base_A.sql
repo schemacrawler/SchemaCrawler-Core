@@ -4,26 +4,26 @@
 -- All rights reserved.
 -- SPDX-License-Identifier: EPL-2.0
 
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (1,'Oren','Shaffer','900-2273 Integer Avenue','','Farmer City','MD','37032','Cook Islands');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (2,'Octavia','Burke','955-7635 Natoque St.','','Kalispell','MS','66863','Cape Verde');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (3,'Aiko','Stafford','Ap #554-7132 Dictum Street','','Kankakee','ID','59675','Brunei Darussalam');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (4,'Christine','Aguilar','Ap #698-4255 Sodales Av.','','Riverton','MA','24828','Ghana');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (5,'Kenneth','Curry','P.O. Box 305, 8335 Cras St.','','Somersworth','ME','36619','Kazakhstan');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (6,'Lillian','Nieves','P.O. Box 827, 1923 Ornare Avenue','','Sierra Vista','MA','12684','Mali');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (7,'Damian','Donaldson','5047 Eu Rd.','','LaGrange','UT','64681','Thailand');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (8,'Jordan','Woodward','Ap #486-6702 Iaculis Road','','Glen Cove','OH','18011','Libyan Arab Jamahiriya');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (9,'Adele','Holmes','7585 Magna. Ave','','Villa Park','ME','00619','Cayman Islands');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (10,'Jillian','Mckee','1185 Per Ave','','Rapid City','LA','11671','New Caledonia');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (11,'Mikayla','Knight','Ap #375-6798 Auctor St.','','Sault Ste. Marie','CO','26558','Lesotho');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (12,'Denise','Dominguez','324-4875 Vitae Av.','','Hudson','SD','41933','Russian Federation');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (13,'Ira','Dunn','8869 Velit Rd.','','Lincoln','IA','74182','Zambia');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (14,'Elvis','Blevins','Ap #629-9258 In St.','','Abilene','WY','19269','Saint Vincent and The Grenadines');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (15,'Theodore','Gilliam','6293 Enim, Ave','','Baltimore','UT','86549','Saudi Arabia');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (16,'Jared','White','P.O. Box 806, 6212 Adipiscing, Road','','Thibodaux','KS','90172','China');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (17,'Melyssa','Willis','Ap #467-9359 Ipsum Rd.','','Roanoke','OH','45706','Niger');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (18,'Hilary','Marks','Ap #361-1093 Vitae Street','','Fort Lauderdale','ID','10855','Venezuela');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (19,'Frances','Ellis','Ap #458-4569 Sem. Ave','','Durham','MS','50037','Gambia');
-INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (20,'Lenore','Cooley','P.O. Box 937, 3415 Nulla Ave','','Half Moon Bay','OR','51967','Canada');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (1,'Oren','Shaffer','900-2273 Integer Avenue','','Worcester','MA','01608','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (2,'Octavia','Burke','955-7635 Natoque St.','','Portland','ME','04101','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (3,'Aiko','Stafford','Ap #554-7132 Dictum Street','','Providence','RI','02903','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (4,'Christine','Aguilar','Ap #698-4255 Sodales Av.','','Springfield','MA','01103','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (5,'Kenneth','Curry','P.O. Box 305, 8335 Cras St.','','Bangor','ME','04401','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (6,'Lillian','Nieves','P.O. Box 827, 1923 Ornare Avenue','','Lowell','MA','01852','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (7,'Damian','Donaldson','5047 Eu Rd.','','Hartford','CT','06103','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (8,'Jordan','Woodward','Ap #486-6702 Iaculis Road','','Manchester','NH','03101','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (9,'Adele','Holmes','7585 Magna. Ave','','Augusta','ME','04330','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (10,'Jillian','Mckee','1185 Per Ave','','New Haven','CT','06510','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (11,'Mikayla','Knight','Ap #375-6798 Auctor St.','','Stamford','CT','06901','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (12,'Denise','Dominguez','324-4875 Vitae Av.','','Burlington','VT','05401','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (13,'Ira','Dunn','8869 Velit Rd.','','Concord','NH','03301','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (14,'Elvis','Blevins','Ap #629-9258 In St.','','Nashua','NH','03060','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (15,'Theodore','Gilliam','6293 Enim, Ave','','Waterbury','CT','06702','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (16,'Jared','White','P.O. Box 806, 6212 Adipiscing, Road','','Montpelier','VT','05602','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (17,'Melyssa','Willis','Ap #467-9359 Ipsum Rd.','','Keene','NH','03431','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (18,'Hilary','Marks','Ap #361-1093 Vitae Street','','Newport','RI','02840','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (19,'Frances','Ellis','Ap #458-4569 Sem. Ave','','Lewiston','ME','04240','USA');
+INSERT INTO Authors (Id,FirstName,LastName,Address1,Address2,City,State,PostalCode,Country) VALUES (20,'Lenore','Cooley','P.O. Box 937, 3415 Nulla Ave','','Warwick','RI','02886','USA');
 
 INSERT INTO Books (Id,Title,Description,Publisherid,Publicationdate,Price) VALUES (1,'Neque. In Ornare Sagittis','Dis Parturient Montes, Nascetur Ridiculus Mus.',18,'2000-10-27',69.99);
 INSERT INTO Books (Id,Title,Description,Publisherid,Publicationdate,Price) VALUES (2,'Duis Dignissim Tempor Arcu.','Eu, Euismod Ac, Fermentum Vel,',20,'2002-05-09',27.99);
@@ -76,3 +76,10 @@ INSERT INTO BookAuthors (BookId,AuthorId,SomeData) VALUES (9,3,NULL);
 INSERT INTO BookAuthors (BookId,AuthorId,SomeData) VALUES (9,6,NULL);
 INSERT INTO BookAuthors (BookId,AuthorId,SomeData) VALUES (10,1,NULL);
 INSERT INTO BookAuthors (BookId,AuthorId,SomeData) VALUES (10,9,NULL);
+
+INSERT INTO BookEditions (ISBN,BookId,EditionFormat) VALUES ('9780000000011',1,'Hardcover');
+INSERT INTO BookEditions (ISBN,BookId,EditionFormat) VALUES ('9780000000028',1,'Paperback');
+INSERT INTO BookEditions (ISBN,BookId,EditionFormat) VALUES ('9780000000035',2,'Hardcover');
+
+INSERT INTO BookReviews (Id,BookId,EditionFormat,Rating) VALUES (1,1,'Hardcover',5);
+INSERT INTO BookReviews (Id,BookId,EditionFormat,Rating) VALUES (2,2,'Hardcover',4);
