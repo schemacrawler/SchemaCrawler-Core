@@ -10,6 +10,8 @@ package schemacrawler.crawl;
 
 import static us.fatehi.utility.Utility.isBlank;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.Serial;
 import java.util.Collection;
 import java.util.List;
@@ -29,7 +31,8 @@ final class MutableColumn extends AbstractColumn<Table> implements Column {
 
   @Serial private static final long serialVersionUID = 6205183471957261804L;
 
-  private final BuildableNamedObjectIndex<MutablePrivilege<Column>> privileges;
+  // Not saved in snapshots
+  private transient BuildableNamedObjectIndex<MutablePrivilege<Column>> privileges;
   private String defaultValue;
   private boolean isAutoIncremented;
   private boolean isGenerated;
@@ -151,5 +154,11 @@ final class MutableColumn extends AbstractColumn<Table> implements Column {
 
   void setHidden(final boolean isHidden) {
     this.isHidden = isHidden;
+  }
+
+  @Serial
+  private void readObject(final ObjectInputStream in) throws IOException, ClassNotFoundException {
+    in.defaultReadObject();
+    privileges = NamedObjectIndexes.newBuildableNamedObjectIndex();
   }
 }

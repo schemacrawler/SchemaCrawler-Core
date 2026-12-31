@@ -42,7 +42,10 @@ final class GzipHeaderInputStream extends FilterInputStream {
     in.mark(MAX_HEADER_LENGTH);
     header = readHeader(new DataInputStream(in));
     in.reset();
-    in = new GZIPInputStream(in, BUFFER_SIZE);
+    // The buffer size given to GZIPInputStream is for compressed input only, and each read
+    // inflates just the bytes asked for. Deserialization often asks for only a few bytes, so
+    // buffer the decompressed output too.
+    in = new BufferedInputStream(new GZIPInputStream(in, BUFFER_SIZE), BUFFER_SIZE);
   }
 
   /** The text of the subfield, which is empty if there is none. */
