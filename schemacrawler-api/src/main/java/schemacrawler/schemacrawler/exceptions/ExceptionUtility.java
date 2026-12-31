@@ -13,7 +13,22 @@ import static us.fatehi.utility.Utility.isBlank;
 import us.fatehi.utility.UtilityMarker;
 
 @UtilityMarker
-class ExceptionUtility {
+public class ExceptionUtility {
+
+  /**
+   * Checks whether a failure was caused by running out of thread stack.
+   *
+   * @param throwable Failure, which may be null
+   * @return Whether a stack overflow is the failure, or one of its causes
+   */
+  public static boolean isStackOverflow(final Throwable throwable) {
+    for (Throwable cause = throwable; cause != null; cause = cause.getCause()) {
+      if (cause instanceof StackOverflowError) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   static String makeExceptionMessage(final String message, final Throwable cause) {
     final String causeMessage;

@@ -37,6 +37,15 @@ public final class SnapshotException extends ExecutionRuntimeException {
         cause);
   }
 
+  static SnapshotException stackTooSmall(
+      final Path file, final String action, final Throwable cause) {
+    return new SnapshotException(
+        ("Snapshot <%s> cannot be %s, since the Java thread stack is too small."
+                + " Run Java with a larger thread stack, using the -Xss option, such as -Xss16m")
+            .formatted(file, action),
+        cause);
+  }
+
   private static String reason(final Throwable cause) {
     final Throwable reason = cause.getCause() == null ? cause : cause.getCause();
     return reason.getMessage() == null ? reason.getClass().getSimpleName() : reason.getMessage();

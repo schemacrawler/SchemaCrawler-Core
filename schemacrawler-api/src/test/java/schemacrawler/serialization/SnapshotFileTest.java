@@ -23,6 +23,7 @@ import static org.hamcrest.Matchers.emptyString;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 import static schemacrawler.test.utility.DatabaseTestUtility.schemaCrawlerOptionsWithMaximumSchemaInfoLevel;
@@ -40,8 +41,11 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
@@ -74,6 +78,45 @@ public class SnapshotFileTest {
   @TempDir private Path tempDir;
 
   private SnapshotFile snapshot;
+
+  @Test
+  @DisplayName("Loading without enough stack says to use a larger one")
+  public void loadWithSmallStack() throws Exception {
+    final SnapshotFile deep = new SnapshotFile(tempDir.resolve("deep.ser"));
+    final Table table = catalog.getTables().iterator().next();
+    addDeepAttribute(table);
+    try {
+      saveWithLargeStack(deep, catalog);
+    } finally {
+      table.removeAttribute("deep");
+    }
+
+    final String message = loadFailure(deep.path());
+
+    assertThat(message, containsString("deep.ser"));
+    assertThat(message, containsString("-Xss"));
+    assertThat(message, not(containsString("Create the snapshot again")));
+  }
+
+  @Test
+  @DisplayName("Saving without enough stack says to use a larger one, and keeps the previous file")
+  public void saveWithSmallStack() throws IOException {
+    final byte[] previous = readAllBytes(snapshot.path());
+    final Table table = catalog.getTables().iterator().next();
+    addDeepAttribute(table);
+    try {
+      final SnapshotException exception =
+          assertThrows(SnapshotException.class, () -> snapshot.save(catalog));
+      assertThat(exception.getMessage(), containsString("-Xss"));
+    } finally {
+      table.removeAttribute("deep");
+    }
+
+    assertThat(Arrays.equals(readAllBytes(snapshot.path()), previous), is(true));
+    try (final Stream<Path> files = list(tempDir)) {
+      assertThat(files.toList(), contains(snapshot.path()));
+    }
+  }
 
   @Test
   @DisplayName("A blank header is not written at all")
@@ -409,6 +452,37 @@ public class SnapshotFileTest {
 
     assertThat(message, containsString("damaged.ser"));
     assertThat(message, containsString(DAMAGED));
+  }
+
+  /** Adds an attribute that is too deep to serialize with a thread stack of the default size. */
+  private static void addDeepAttribute(final Table table) {
+    List<Object> list = new ArrayList<>();
+    for (int i = 0; i < 100_000; i++) {
+      final List<Object> outer = new ArrayList<>();
+      outer.add(list);
+      list = outer;
+    }
+    table.setAttribute("deep", list);
+  }
+
+  private static void saveWithLargeStack(final SnapshotFile snapshotFile, final Catalog catalog)
+      throws InterruptedException {
+    final AtomicReference<Throwable> failure = new AtomicReference<>();
+    final Thread thread =
+        new Thread(
+            null,
+            () -> {
+              try {
+                snapshotFile.save(catalog);
+              } catch (final Throwable e) {
+                failure.set(e);
+              }
+            },
+            "large-stack",
+            512L * 1024 * 1024);
+    thread.start();
+    thread.join();
+    assertThat(failure.get(), is(nullValue()));
   }
 
   private Optional<SnapshotInfo> describe(final String header) throws IOException {
