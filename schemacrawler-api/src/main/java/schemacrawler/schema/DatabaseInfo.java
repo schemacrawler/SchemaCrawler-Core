@@ -46,11 +46,4 @@ public interface DatabaseInfo extends ProductVersion {
    * @return Schema
    */
   Collection<Property> getServerInfo();
-
-  /**
-   * Gets the user name as known to this database.
-   *
-   * @return Database user name
-   */
-  String getUserName();
 }

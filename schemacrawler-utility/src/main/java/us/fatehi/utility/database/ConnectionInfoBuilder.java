@@ -55,8 +55,7 @@ public final class ConnectionInfoBuilder {
   public DatabaseInformation buildDatabaseInformation() throws SQLException {
     return new DatabaseInformation(
         getConnectionInfoProperty(() -> dbMetaData.getDatabaseProductName(), ""),
-        getConnectionInfoProperty(() -> dbMetaData.getDatabaseProductVersion(), ""),
-        getConnectionInfoProperty(() -> dbMetaData.getUserName(), ""));
+        getConnectionInfoProperty(() -> dbMetaData.getDatabaseProductVersion(), ""));
   }
 
   public JdbcDriverInformation buildJdbcDriverInformation() throws SQLException {

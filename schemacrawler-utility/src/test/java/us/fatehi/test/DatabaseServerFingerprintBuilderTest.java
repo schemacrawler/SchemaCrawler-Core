@@ -25,8 +25,7 @@ public class DatabaseServerFingerprintBuilderTest {
 
   @Test
   public void buildFingerprintChangesWhenDatabaseNameChanges() {
-    final DatabaseInformation databaseInformation =
-        new DatabaseInformation("PostgreSQL", "16.2", "sa");
+    final DatabaseInformation databaseInformation = new DatabaseInformation("PostgreSQL", "16.2");
 
     final DatabaseServerFingerprint first =
         DatabaseServerFingerprintBuilder.builder("jdbc:postgresql://db.example.com:5432/appdb")
@@ -54,8 +53,7 @@ public class DatabaseServerFingerprintBuilderTest {
 
   @Test
   public void buildFingerprintFromLocalhostJdbcUrlIsMediumConfidence() {
-    final DatabaseInformation databaseInformation =
-        new DatabaseInformation("PostgreSQL", "16.2", "sa");
+    final DatabaseInformation databaseInformation = new DatabaseInformation("PostgreSQL", "16.2");
 
     final DatabaseServerFingerprint fingerprint =
         DatabaseServerFingerprintBuilder.builder("jdbc:postgresql://localhost:5432/appdb")
@@ -70,8 +68,7 @@ public class DatabaseServerFingerprintBuilderTest {
 
   @Test
   public void buildFingerprintFromParsedJdbcUrl() {
-    final DatabaseInformation databaseInformation =
-        new DatabaseInformation("PostgreSQL", "16.2", "sa");
+    final DatabaseInformation databaseInformation = new DatabaseInformation("PostgreSQL", "16.2");
 
     final DatabaseServerFingerprint fingerprint =
         DatabaseServerFingerprintBuilder.builder("jdbc:postgresql://db.example.com:5432/appdb")
@@ -86,8 +83,7 @@ public class DatabaseServerFingerprintBuilderTest {
 
   @Test
   public void buildFingerprintFromPrivateIpJdbcUrlIsNotHighConfidence() {
-    final DatabaseInformation databaseInformation =
-        new DatabaseInformation("PostgreSQL", "16.2", "sa");
+    final DatabaseInformation databaseInformation = new DatabaseInformation("PostgreSQL", "16.2");
 
     final DatabaseServerFingerprint fingerprint =
         DatabaseServerFingerprintBuilder.builder("jdbc:postgresql://10.0.0.7:5432/appdb")
@@ -102,8 +98,7 @@ public class DatabaseServerFingerprintBuilderTest {
 
   @Test
   public void buildFingerprintFromSparseJdbcUrlIsLowerConfidence() {
-    final DatabaseInformation databaseInformation =
-        new DatabaseInformation("SQLite", "3.45.0", "sa");
+    final DatabaseInformation databaseInformation = new DatabaseInformation("SQLite", "3.45.0");
 
     final DatabaseServerFingerprint fingerprint =
         DatabaseServerFingerprintBuilder.builder("jdbc:sqlite::memory:")
@@ -118,8 +113,7 @@ public class DatabaseServerFingerprintBuilderTest {
 
   @Test
   public void buildFingerprintIsStableForEquivalentJdbcUrls() {
-    final DatabaseInformation databaseInformation =
-        new DatabaseInformation("PostgreSQL", "16.2", "sa");
+    final DatabaseInformation databaseInformation = new DatabaseInformation("PostgreSQL", "16.2");
 
     final DatabaseServerFingerprint first =
         DatabaseServerFingerprintBuilder.builder("jdbc:postgresql://DB.EXAMPLE.COM:5432/AppDB")

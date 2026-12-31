@@ -52,7 +52,6 @@ public class ConnectionInfoBuilderTest {
     assertThat(jdbcDriverInfo.getDriverVersion(), is("2.7.4"));
 
     assertThat(jdbcDriverInfo.getJdbcVersionNumber(), is(new VersionNumber(4, 2)));
-    assertThat(databaseInfo.getUserName(), is("SA"));
   }
 
   @Test
@@ -60,7 +59,7 @@ public class ConnectionInfoBuilderTest {
 
     final DatabaseMetaData dbMetaData2 = spy(connection.getMetaData());
     // See issue #931
-    when(dbMetaData2.getUserName()).thenThrow(new SQLException("Cannot get user name"));
+    when(dbMetaData2.getDriverVersion()).thenThrow(new SQLException("Cannot get driver version"));
 
     final Connection connection2 = mockConnection();
     when(connection2.getMetaData()).thenReturn(dbMetaData2);
@@ -72,9 +71,8 @@ public class ConnectionInfoBuilderTest {
     assertThat(jdbcDriverInfo.getDriverClassName(), is("org.hsqldb.jdbc.JDBCDriver"));
     assertThat(jdbcDriverInfo.getDriverVersionNumber(), is(new VersionNumber(2, 7)));
     assertThat(jdbcDriverInfo.getDriverName(), is("HSQL Database Engine Driver"));
-    assertThat(jdbcDriverInfo.getDriverVersion(), is("2.7.4"));
-
-    assertThat(databaseInfo.getUserName(), is(""));
+    assertThat(jdbcDriverInfo.getDriverVersion(), is(""));
+    assertThat(databaseInfo.getDatabaseProductName(), is("HSQL Database Engine"));
   }
 
   @BeforeAll

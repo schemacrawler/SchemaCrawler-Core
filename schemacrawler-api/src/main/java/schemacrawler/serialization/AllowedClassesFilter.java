@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-package schemacrawler.utility;
+package schemacrawler.serialization;
 
 import static us.fatehi.utility.Utility.isBlank;
 

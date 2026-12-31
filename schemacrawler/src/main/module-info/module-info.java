@@ -37,6 +37,7 @@ module us.fatehi.schemacrawler.schemacrawler {
   exports schemacrawler.schema;
   exports schemacrawler.schemacrawler;
   exports schemacrawler.schemacrawler.exceptions;
+  exports schemacrawler.serialization;
   exports schemacrawler.filter;
   exports schemacrawler.inclusionrule;
   exports schemacrawler.namedobject;

@@ -58,12 +58,6 @@ final class MutableDatabaseInfo extends BaseProductVersion implements DatabaseIn
 
   /** {@inheritDoc} */
   @Override
-  public String getUserName() {
-    return databaseInformation.getUserName();
-  }
-
-  /** {@inheritDoc} */
-  @Override
   public String toString() {
     return databaseInformation.toString();
   }

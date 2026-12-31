@@ -260,7 +260,6 @@ public class SchemaCrawlerTest {
       final Collection<Property> dbProperties = databaseInfo.getProperties();
       final Collection<Property> serverInfo = databaseInfo.getServerInfo();
       assertThat("Server info property count does not match", serverInfo, is(empty()));
-      out.println("user name=%s".formatted(databaseInfo.getUserName()));
       out.println("product name=%s".formatted(databaseInfo.getProductName()));
       out.println("product version=%s".formatted(databaseInfo.getProductVersion()));
       out.println("catalog=%s".formatted(catalog.getName()));
