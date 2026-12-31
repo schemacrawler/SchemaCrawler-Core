@@ -10,15 +10,19 @@ package schemacrawler.serialization;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.InvalidClassException;
 import java.io.Serializable;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
+import java.nio.ByteBuffer;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.logging.Level;
@@ -175,6 +179,22 @@ public class ModelSerializerTest {
   public void nullPatternsAreRejected() {
     assertThrows(NullPointerException.class, () -> DeserializationPolicy.allowing((String[]) null));
     assertThrows(NullPointerException.class, () -> serializer(null));
+  }
+
+  @Test
+  public void forgedArrayLengthIsRejected() throws IOException {
+    final ByteArrayOutputStream out = new ByteArrayOutputStream();
+    serializer(DeserializationPolicy.allowing()).write(new Object[1], out);
+    final byte[] bytes = out.toByteArray();
+    // The length is just before the only element, which is a one byte null
+    ByteBuffer.wrap(bytes).putInt(bytes.length - 5, Integer.MAX_VALUE);
+
+    final ExecutionRuntimeException exception =
+        assertThrows(
+            ExecutionRuntimeException.class,
+            () -> read(new ByteArrayInputStream(bytes), ALLOW_ALL));
+
+    assertThat(exception.getCause(), instanceOf(InvalidClassException.class));
   }
 
   @Test

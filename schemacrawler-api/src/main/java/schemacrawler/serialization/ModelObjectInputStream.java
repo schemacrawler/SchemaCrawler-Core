@@ -13,6 +13,8 @@ import static java.util.Objects.requireNonNull;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InvalidClassException;
+import java.io.ObjectInputFilter;
+import java.io.ObjectInputFilter.Status;
 import java.io.ObjectInputStream;
 import java.io.ObjectStreamClass;
 import java.util.logging.Level;
@@ -24,12 +26,20 @@ final class ModelObjectInputStream extends ObjectInputStream {
 
   private static final Logger LOGGER = Logger.getLogger(ModelObjectInputStream.class.getName());
 
+  /** Arrays are allocated from a length in the stream, before their elements are read. */
+  private static final int MAX_ARRAY_LENGTH = 5_000_000;
+
   private final DeserializationPolicy policy;
 
   ModelObjectInputStream(final InputStream in, final DeserializationPolicy policy)
       throws IOException {
     super(requireNonNull(in, "No input stream provided"));
     this.policy = requireNonNull(policy, "No deserialization policy provided");
+    // Keep any filter that is set for the whole JVM
+    setObjectInputFilter(
+        ObjectInputFilter.merge(
+            info -> info.arrayLength() > MAX_ARRAY_LENGTH ? Status.REJECTED : Status.UNDECIDED,
+            getObjectInputFilter()));
   }
 
   @Override

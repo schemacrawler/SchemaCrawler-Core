@@ -61,19 +61,17 @@ public final class SnapshotFile {
    * @throws SnapshotException If the file is damaged, or is from an incompatible version
    */
   public Catalog load() throws IOException {
-    try (final InputStream file = newInputStream(path);
-        final InputStream in = new GzipHeaderInputStream(file)) {
-      final Catalog catalog;
-      try {
-        catalog = serializer.read(in);
+    try {
+      // A damaged file must not reach deserialization, where it can cause any kind of failure
+      verifyChecksum();
+      try (final InputStream file = newInputStream(path);
+          final InputStream in = new GzipHeaderInputStream(file)) {
+        final Catalog catalog = serializer.read(in);
+        LOGGER.log(Level.INFO, new StringFormat("Deserialized catalog from <%s>", path));
+        return catalog;
       } catch (final RuntimeException e) {
-        // Damage is the better explanation, if there is any
-        verifyChecksum(in);
         throw SnapshotException.incompatible(path, info(), e);
       }
-      verifyChecksum(in);
-      LOGGER.log(Level.INFO, new StringFormat("Deserialized catalog from <%s>", path));
-      return catalog;
     } catch (final ZipException | EOFException e) {
       throw SnapshotException.damaged(path, e);
     }
@@ -104,7 +102,10 @@ public final class SnapshotFile {
   }
 
   /** The checksum is at the end of the file, and is compared when the rest has been read. */
-  private void verifyChecksum(final InputStream in) throws IOException {
-    in.transferTo(OutputStream.nullOutputStream());
+  private void verifyChecksum() throws IOException {
+    try (final InputStream file = newInputStream(path);
+        final InputStream in = new GzipHeaderInputStream(file)) {
+      in.transferTo(OutputStream.nullOutputStream());
+    }
   }
 }

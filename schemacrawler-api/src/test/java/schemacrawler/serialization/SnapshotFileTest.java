@@ -23,9 +23,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 import static schemacrawler.test.utility.DatabaseTestUtility.schemaCrawlerOptionsWithMaximumSchemaInfoLevel;
 
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectOutputStream;
+import java.io.ObjectStreamClass;
+import java.io.ObjectStreamConstants;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -37,6 +40,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -247,6 +251,37 @@ public class SnapshotFileTest {
         containsString(
             "cannot be read by SchemaCrawler %s. Create the snapshot again"
                 .formatted(Version.version().getProductVersion())));
+  }
+
+  @Test
+  @Disabled("Known gap: the array length limit does not bound the memory that many arrays use")
+  @DisplayName("Many forged arrays in a tiny file do not run out of memory")
+  public void manyForgedArrays() throws IOException {
+    final Path file = tempDir.resolve("forged.ser");
+    // Each array is just under the limit, and is allocated before the next one is read
+    try (final DataOutputStream out =
+        new DataOutputStream(new GZIPOutputStream(newOutputStream(file)))) {
+      out.writeShort(ObjectStreamConstants.STREAM_MAGIC);
+      out.writeShort(ObjectStreamConstants.STREAM_VERSION);
+      out.writeByte(ObjectStreamConstants.TC_ARRAY);
+      out.writeByte(ObjectStreamConstants.TC_CLASSDESC);
+      out.writeUTF(Object[].class.getName());
+      out.writeLong(ObjectStreamClass.lookup(Object[].class).getSerialVersionUID());
+      out.writeByte(ObjectStreamConstants.SC_SERIALIZABLE);
+      out.writeShort(0); // No fields
+      out.writeByte(ObjectStreamConstants.TC_ENDBLOCKDATA);
+      out.writeByte(ObjectStreamConstants.TC_NULL); // No superclass
+      out.writeInt(4_999_999);
+      // The first element of each array is another array, of the class described above
+      for (int i = 1; i < 2_000; i++) {
+        out.writeByte(ObjectStreamConstants.TC_ARRAY);
+        out.writeByte(ObjectStreamConstants.TC_REFERENCE);
+        out.writeInt(ObjectStreamConstants.baseWireHandle);
+        out.writeInt(4_999_999);
+      }
+    }
+
+    loadFailure(file);
   }
 
   private void assertDamaged(final byte[] bytes) throws IOException {
