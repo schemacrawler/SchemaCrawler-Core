@@ -10,11 +10,12 @@ package schemacrawler.serialization;
 
 import static us.fatehi.utility.Utility.isBlank;
 
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.stream.Stream;
+import us.fatehi.utility.string.StringFormat;
 
 /**
  * Predicate that matches class names which must never be deserialized. It returns {@code true} when
@@ -31,18 +32,26 @@ final class DeniedClassesFilter implements Predicate<String> {
 
   private static final Logger LOGGER = Logger.getLogger(DeniedClassesFilter.class.getName());
 
+  private static final List<String> DENIED_PACKAGE_PREFIXES =
+      List.of(
+          "java.lang.reflect.",
+          "java.lang.invoke.",
+          "java.lang.ref.",
+          "java.lang.module.",
+          "java.lang.foreign.",
+          "java.lang.management.",
+          "java.util.logging.",
+          "java.util.prefs.");
+
   private static final Predicate<String> DENIED_PACKAGE =
-      className ->
-          Stream.of(
-                  "java.lang.reflect.",
-                  "java.lang.invoke.",
-                  "java.lang.ref.",
-                  "java.lang.module.",
-                  "java.lang.foreign.",
-                  "java.lang.management.",
-                  "java.util.logging.",
-                  "java.util.prefs.")
-              .anyMatch(className::startsWith);
+      className -> {
+        for (final String prefix : DENIED_PACKAGE_PREFIXES) {
+          if (className.startsWith(prefix)) {
+            return true;
+          }
+        }
+        return false;
+      };
 
   private static final Predicate<String> DENIED_TYPE =
       Set.of(
@@ -103,7 +112,7 @@ final class DeniedClassesFilter implements Predicate<String> {
     final String componentTypeName = componentTypeName(className);
     final boolean denied = DENIED_CLASS.test(componentTypeName);
     if (denied) {
-      LOGGER.log(Level.FINER, "Denied deserializing <%s>".formatted(className));
+      LOGGER.log(Level.FINER, new StringFormat("Denied deserializing <%s>", className));
     }
     return denied;
   }

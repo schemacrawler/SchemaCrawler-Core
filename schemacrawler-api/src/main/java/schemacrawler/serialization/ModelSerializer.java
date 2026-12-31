@@ -12,7 +12,6 @@ import static java.util.Objects.requireNonNull;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.ObjectOutputStream;
 import java.io.OutputStream;
 import java.io.Serializable;
 import java.io.UncheckedIOException;
@@ -42,15 +41,15 @@ public abstract class ModelSerializer<M extends Serializable> {
   public final M read(final InputStream in) {
     requireNonNull(in, "No input stream provided");
     LOGGER.log(Level.FINE, new StringFormat("Deserializing %s", modelClass.getSimpleName()));
-    final M model;
     try {
-      model = modelClass.cast(new ModelObjectInputStream(in, policy).readObject());
-    } catch (final ClassNotFoundException | ClassCastException | IOException e) {
+      final M model = modelClass.cast(new ModelObjectInputStream(in, policy).readObject());
+      requireNonNull(model, "No model was serialized");
+      return restore(model);
+    } catch (final ClassNotFoundException | IOException | RuntimeException | StackOverflowError e) {
+      // Corrupt input can fail in any of these ways
       throw new ExecutionRuntimeException(
           "Cannot deserialize %s".formatted(modelClass.getSimpleName()), e);
     }
-    requireNonNull(model, "No model was serialized");
-    return restore(model);
   }
 
   public final void write(final M model, final OutputStream out) {
@@ -58,12 +57,13 @@ public abstract class ModelSerializer<M extends Serializable> {
     requireNonNull(out, "No output stream provided");
     LOGGER.log(Level.FINE, new StringFormat("Serializing %s", modelClass.getSimpleName()));
     try {
-      final ObjectOutputStream objectOut = new ObjectOutputStream(out);
+      final ModelObjectOutputStream objectOut = new ModelObjectOutputStream(out, policy);
       objectOut.writeObject(model);
       objectOut.flush();
+      objectOut.verify();
     } catch (final IOException e) {
       throw new UncheckedIOException(
-          "Cannot serialize %s".formatted(modelClass.getSimpleName()), e);
+          "Cannot serialize %s: %s".formatted(modelClass.getSimpleName(), e.getMessage()), e);
     }
   }
 

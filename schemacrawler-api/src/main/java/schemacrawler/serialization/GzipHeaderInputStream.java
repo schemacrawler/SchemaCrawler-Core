@@ -61,11 +61,15 @@ final class GzipHeaderInputStream extends FilterInputStream {
     while (remaining >= SUBFIELD_HEADER) {
       final int id = data.readUnsignedShort();
       final int length = readLength(data);
+      remaining -= SUBFIELD_HEADER;
+      if (length > remaining) {
+        throw new ZipException("Subfield is longer than the extra field");
+      }
       if (id == SUBFIELD_ID) {
         return new String(data.readNBytes(length), UTF_8);
       }
       data.skipNBytes(length);
-      remaining -= SUBFIELD_HEADER + length;
+      remaining -= length;
     }
     return "";
   }

@@ -8,14 +8,21 @@
 
 package schemacrawler.serialization;
 
+import static java.nio.file.Files.deleteIfExists;
+import static java.nio.file.Files.move;
 import static java.nio.file.Files.newInputStream;
 import static java.nio.file.Files.newOutputStream;
+import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
+import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
+import static java.nio.file.StandardOpenOption.CREATE_NEW;
 import static java.util.Objects.requireNonNull;
+import static java.util.UUID.randomUUID;
 
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.logging.Level;
@@ -61,19 +68,18 @@ public final class SnapshotFile {
    * @throws SnapshotException If the file is damaged, or is from an incompatible version
    */
   public Catalog load() throws IOException {
-    try (final InputStream file = newInputStream(path);
-        final InputStream in = new GzipHeaderInputStream(file)) {
-      final Catalog catalog;
-      try {
-        catalog = serializer.read(in);
+    try {
+      // A damaged file must not reach deserialization, where it can cause any kind of
+      // failure
+      verifyChecksum();
+      try (final InputStream file = newInputStream(path);
+          final InputStream in = new GzipHeaderInputStream(file)) {
+        final Catalog catalog = serializer.read(in);
+        LOGGER.log(Level.INFO, new StringFormat("Deserialized catalog from <%s>", path));
+        return catalog;
       } catch (final RuntimeException e) {
-        // Damage is the better explanation, if there is any
-        verifyChecksum(in);
         throw SnapshotException.incompatible(path, info(), e);
       }
-      verifyChecksum(in);
-      LOGGER.log(Level.INFO, new StringFormat("Deserialized catalog from <%s>", path));
-      return catalog;
     } catch (final ZipException | EOFException e) {
       throw SnapshotException.damaged(path, e);
     }
@@ -88,12 +94,26 @@ public final class SnapshotFile {
     return path;
   }
 
+  /**
+   * Saves the catalog. The file is replaced only after the whole snapshot has been written.
+   *
+   * @param catalog Catalog to save
+   * @throws IOException If the file cannot be written
+   */
   public void save(final Catalog catalog) throws IOException {
     requireNonNull(catalog, "No catalog provided");
     final String header = SnapshotInfo.of(catalog).toHeader();
-    try (final OutputStream file = newOutputStream(path);
-        final OutputStream out = new GzipHeaderOutputStream(file, header)) {
-      serializer.write(catalog, out);
+    // Not created with createTempFile, which restricts the permissions of the
+    // snapshot
+    final Path temporaryFile = path.resolveSibling("snapshot-%s.tmp".formatted(randomUUID()));
+    try {
+      try (final OutputStream file = newOutputStream(temporaryFile, CREATE_NEW);
+          final OutputStream out = new GzipHeaderOutputStream(file, header)) {
+        serializer.write(catalog, out);
+      }
+      replace(temporaryFile);
+    } finally {
+      deleteIfExists(temporaryFile);
     }
     LOGGER.log(Level.INFO, new StringFormat("Serialized catalog to <%s>", path));
   }
@@ -103,8 +123,19 @@ public final class SnapshotFile {
     return path.toString();
   }
 
+  private void replace(final Path temporaryFile) throws IOException {
+    try {
+      move(temporaryFile, path, ATOMIC_MOVE);
+    } catch (final AtomicMoveNotSupportedException e) {
+      move(temporaryFile, path, REPLACE_EXISTING);
+    }
+  }
+
   /** The checksum is at the end of the file, and is compared when the rest has been read. */
-  private void verifyChecksum(final InputStream in) throws IOException {
-    in.transferTo(OutputStream.nullOutputStream());
+  private void verifyChecksum() throws IOException {
+    try (final InputStream file = newInputStream(path);
+        final InputStream in = new GzipHeaderInputStream(file)) {
+      in.transferTo(OutputStream.nullOutputStream());
+    }
   }
 }

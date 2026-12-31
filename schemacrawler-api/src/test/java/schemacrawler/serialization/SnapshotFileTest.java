@@ -10,12 +10,15 @@ package schemacrawler.serialization;
 
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.nio.file.Files.list;
 import static java.nio.file.Files.newInputStream;
 import static java.nio.file.Files.newOutputStream;
 import static java.nio.file.Files.readAllBytes;
 import static java.nio.file.Files.write;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.emptyString;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
@@ -23,24 +26,31 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static schemacrawler.test.utility.DatabaseTestUtility.getCatalog;
 import static schemacrawler.test.utility.DatabaseTestUtility.schemaCrawlerOptionsWithMaximumSchemaInfoLevel;
 
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectOutputStream;
+import java.io.ObjectStreamClass;
+import java.io.ObjectStreamConstants;
 import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.stream.Stream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import schemacrawler.schema.Catalog;
+import schemacrawler.schema.Table;
 import schemacrawler.schemacrawler.Version;
 import schemacrawler.test.utility.WithTestDatabase;
 
@@ -71,6 +81,8 @@ public class SnapshotFileTest {
   public void saveAndLoad() throws IOException {
     final Catalog loaded = snapshot.load();
     assertThat(loaded.getTables().size(), is(catalog.getTables().size()));
+    assertThat(catalog.getJdbcDriverInfo().getDriverProperties(), is(not(empty())));
+    assertThat(loaded.getJdbcDriverInfo().getDriverProperties(), is(empty()));
 
     final SnapshotInfo info = snapshot.info().orElseThrow();
     assertThat(info.title(), is(emptyString()));
@@ -247,6 +259,117 @@ public class SnapshotFileTest {
         containsString(
             "cannot be read by SchemaCrawler %s. Create the snapshot again"
                 .formatted(Version.version().getProductVersion())));
+  }
+
+  @Test
+  @DisplayName("A failed save keeps the previous snapshot, and leaves no other file")
+  public void failedSave() throws IOException {
+    final byte[] previous = readAllBytes(snapshot.path());
+    final Table table = catalog.getTables().iterator().next();
+    table.setAttribute("unreadable", new int[1]);
+    try {
+      final UncheckedIOException exception =
+          assertThrows(UncheckedIOException.class, () -> snapshot.save(catalog));
+      assertThat(exception.getMessage(), containsString("[I"));
+      assertThrows(
+          UncheckedIOException.class,
+          () -> new SnapshotFile(tempDir.resolve("first.ser")).save(catalog));
+    } finally {
+      table.removeAttribute("unreadable");
+    }
+
+    assertThat(Arrays.equals(readAllBytes(snapshot.path()), previous), is(true));
+    try (final Stream<Path> files = list(tempDir)) {
+      assertThat(files.toList(), contains(snapshot.path()));
+    }
+  }
+
+  @Test
+  @DisplayName("A subfield that is longer than the extra field is damage")
+  public void malformedHeader() throws IOException {
+    final byte[] bytes = readAllBytes(snapshot.path());
+    // The second byte of the length of the subfield
+    bytes[15]++;
+
+    assertDamaged(bytes);
+    assertThat(new SnapshotFile(tempDir.resolve("damaged.ser")).info(), is(Optional.empty()));
+  }
+
+  @Test
+  @DisplayName("A blank header is not written at all")
+  public void blankHeader() throws IOException {
+    final Path file = tempDir.resolve("blank.ser");
+    new GzipHeaderOutputStream(newOutputStream(file), "  ").close();
+
+    // The flags byte says that there is no extra field
+    assertThat(readAllBytes(file)[3], is((byte) 0));
+    try (final GzipHeaderInputStream in = new GzipHeaderInputStream(newInputStream(file))) {
+      assertThat(in.header(), is(emptyString()));
+      assertThat(in.readAllBytes().length, is(0));
+    }
+  }
+
+  @Test
+  @DisplayName("A crafted description is cleaned when it is read")
+  public void craftedDescription() throws IOException {
+    final Optional<SnapshotInfo> info =
+        describe(
+            "format=1\ncrawled=2026-01-01T00:00:00Z\ntitle=a\\u0007\\n\\tb\n"
+                + "schemacrawler=1\\u001b\\n"
+                + "x".repeat(500));
+
+    assertThat(info.orElseThrow().title(), is("a\n\tb"));
+    assertThat(info.orElseThrow().schemaCrawlerVersion(), is("1" + "x".repeat(99)));
+    assertThat(describe("format=1\ncrawled=2026-01-01T00:00:00Z\ntables=-1"), is(Optional.empty()));
+  }
+
+  @Test
+  @DisplayName("The message for an incompatible snapshot names a class that is not permitted")
+  public void classNotPermitted() throws IOException {
+    final Path file = tempDir.resolve("other.ser");
+    try (final ObjectOutputStream out =
+        new ObjectOutputStream(new GZIPOutputStream(newOutputStream(file)))) {
+      out.writeObject(new int[1]);
+    }
+
+    assertThat(loadFailure(file), containsString("Reason: [I; Class is not permitted"));
+  }
+
+  @Test
+  @Disabled("Known gap: the array length limit does not bound the memory that many arrays use")
+  @DisplayName("Many forged arrays in a tiny file do not run out of memory")
+  public void manyForgedArrays() throws IOException {
+    final Path file = tempDir.resolve("forged.ser");
+    // Each array is just under the limit, and is allocated before the next one is read
+    try (final DataOutputStream out =
+        new DataOutputStream(new GZIPOutputStream(newOutputStream(file)))) {
+      out.writeShort(ObjectStreamConstants.STREAM_MAGIC);
+      out.writeShort(ObjectStreamConstants.STREAM_VERSION);
+      out.writeByte(ObjectStreamConstants.TC_ARRAY);
+      out.writeByte(ObjectStreamConstants.TC_CLASSDESC);
+      out.writeUTF(Object[].class.getName());
+      out.writeLong(ObjectStreamClass.lookup(Object[].class).getSerialVersionUID());
+      out.writeByte(ObjectStreamConstants.SC_SERIALIZABLE);
+      out.writeShort(0); // No fields
+      out.writeByte(ObjectStreamConstants.TC_ENDBLOCKDATA);
+      out.writeByte(ObjectStreamConstants.TC_NULL); // No superclass
+      out.writeInt(4_999_999);
+      // The first element of each array is another array, of the class described above
+      for (int i = 1; i < 2_000; i++) {
+        out.writeByte(ObjectStreamConstants.TC_ARRAY);
+        out.writeByte(ObjectStreamConstants.TC_REFERENCE);
+        out.writeInt(ObjectStreamConstants.baseWireHandle);
+        out.writeInt(4_999_999);
+      }
+    }
+
+    loadFailure(file);
+  }
+
+  private Optional<SnapshotInfo> describe(final String header) throws IOException {
+    final Path file = tempDir.resolve("crafted.ser");
+    new GzipHeaderOutputStream(newOutputStream(file), header).close();
+    return new SnapshotFile(file).info();
   }
 
   private void assertDamaged(final byte[] bytes) throws IOException {
