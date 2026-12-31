@@ -26,6 +26,7 @@ import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.ExtensionContext.Namespace;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
@@ -113,7 +114,10 @@ public class UsingTestDatabaseParameterResolver
       throws ParameterResolutionException {
     final Parameter parameter = parameterContext.getParameter();
     if (isParameterConnection(parameter)) {
-      return getConnection(parameter);
+      final Connection connection = getConnection(parameter);
+      // The store closes the connection when the test or the class that asked for it ends
+      context.getStore(Namespace.create(getClass())).put(new Object(), connection);
+      return connection;
     }
     if (isParameterDatabaseConnectionInfo(parameter)) {
       return new DatabaseConnectionInfo(
