@@ -1,5 +1,6 @@
 # Implicit relationships by Entity:
 - PUBLIC.BOOKS.AUTHORS [strong_entity]
+- PUBLIC.BOOKS.BOOKREVIEWS [strong_entity]
 - PUBLIC.BOOKS.BOOKS [strong_entity]
   - SCHCRWLR_B8DA20C0_AFD2BA21
 - PUBLIC.BOOKS."Celebrities" [strong_entity]
@@ -14,4 +15,6 @@
 - PUBLIC.BOOKS.ΒΙΒΛΊΑ [strong_entity]
 - PUBLIC.FOR_LINT.PUBLICATIONS [strong_entity]
 - PUBLIC.FOR_LINT.WRITERS [strong_entity]
+- PUBLIC."PUBLISHER SALES".AUTHORS [strong_entity]
+- PUBLIC."PUBLISHER SALES"."Coupon %" [strong_entity]
 - PUBLIC."PUBLISHER SALES".REGIONS [strong_entity]

@@ -18,7 +18,7 @@ CREATE TABLE Authors
   PostalCode VARCHAR(10),
   Country VARCHAR(50) DEFAULT 'USA',
   PRIMARY KEY (Id) CONSTRAINT PK_Authors,
-  CHECK (State=UPPER(State)) CONSTRAINT CHECK_UPPERCASE_State
+  CHECK (State IN ('CT','MA','ME','NH','RI','VT')) CONSTRAINT CK_Authors_State
 )
 ;
 
@@ -34,7 +34,9 @@ CREATE TABLE Books
   PreviousEditionId INTEGER,
   PRIMARY KEY (Id) CONSTRAINT PK_Books,
   FOREIGN KEY (PreviousEditionId) REFERENCES Books (Id) CONSTRAINT FK_PreviousEdition,
-  UNIQUE (PreviousEditionId) CONSTRAINT U_PreviousEdition 
+  UNIQUE (PreviousEditionId) CONSTRAINT U_PreviousEdition,
+  CHECK (Price > 0) CONSTRAINT CK_Books_Price_Min,
+  CHECK (Price < 1000) CONSTRAINT CK_Books_Price_Max
 )
 ;
 
@@ -47,7 +49,10 @@ CREATE TABLE Chapters
   CitedChapterNumber INTEGER,
   PRIMARY KEY (BookId, ChapterNumber) CONSTRAINT PK_Chapters,
   FOREIGN KEY (BookId) REFERENCES Books (Id) CONSTRAINT FK_Chapters_Book,
-  FOREIGN KEY (BookId, CitedChapterNumber) REFERENCES Chapters (BookId, ChapterNumber) CONSTRAINT FK_Chapters_Cited
+  FOREIGN KEY (BookId, CitedChapterNumber) REFERENCES Chapters (BookId, ChapterNumber) CONSTRAINT FK_Chapters_Cited,
+  CHECK (ChapterNumber >= 1),
+  CHECK (ChapterNumber <= 1000),
+  CHECK (CitedChapterNumber BETWEEN 1 AND 100) CONSTRAINT CK_Chapters_Cited
 )
 ;
 

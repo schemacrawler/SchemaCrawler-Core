@@ -9,9 +9,19 @@ PUBLIC.BOOKS.AUTHORSLIST
 PUBLIC.BOOKS.BOOKAUTHORS
   index: UIDX_BOOKAUTHORS
     supports pk: false
-  index: SYS_FK_10127
+  index: SYS_FK_10135
     supports pk: false
   index: Z_FK_AUTHOR
+    supports pk: false
+PUBLIC.BOOKS.BOOKEDITIONS
+  index: UQ_BOOKEDITIONS
+    supports pk: false
+  index: FK_BOOKEDITIONS_BOOK
+    supports pk: false
+PUBLIC.BOOKS.BOOKREVIEWS
+  index: PK_BOOKREVIEWS
+    supports pk: true
+  index: FK_BOOKREVIEWS_EDITION
     supports pk: false
 PUBLIC.BOOKS.BOOKS
   index: PK_BOOKS
@@ -26,7 +36,7 @@ PUBLIC.BOOKS."Celebrities"
 PUBLIC.BOOKS."Celebrity Updates"
   index: PK Celebrity Updates
     supports pk: true
-  index: SYS_FK_10137
+  index: SYS_FK_10145
     supports pk: false
 PUBLIC.BOOKS.CHAPTERS
   index: PK_CHAPTERS
@@ -47,13 +57,19 @@ PUBLIC.BOOKS.CUSTOMERS
   index: PK_CUSTOMERS
     supports pk: true
 PUBLIC.BOOKS.PUBLISHERS
-  index: SYS_PK_10133
+  index: SYS_PK_10141
     supports pk: true
 PUBLIC.BOOKS.ΒΙΒΛΊΑ
   index: PK_ΒΙΒΛΊΑ
     supports pk: true
   index: FK_ΒΙΒΛΊΑ_PUBLISHERS
     supports pk: false
+PUBLIC."PUBLISHER SALES".AUTHORS
+  index: PK_SALES_AUTHORS
+    supports pk: true
+PUBLIC."PUBLISHER SALES"."Coupon %"
+  index: PK_COUPON
+    supports pk: true
 PUBLIC."PUBLISHER SALES".REGIONS
   index: PK_CUSTOMERS
     supports pk: true
@@ -61,9 +77,4 @@ PUBLIC."PUBLISHER SALES".SALES
   index: FK_SALES_BOOK
     supports pk: false
   index: FK_SALES_REGIONS
-    supports pk: false
-  index: FK_SALES_SALESDATA
-    supports pk: false
-PUBLIC."PUBLISHER SALES".SALESDATA
-  index: UQ_CUSTOMERS
     supports pk: false

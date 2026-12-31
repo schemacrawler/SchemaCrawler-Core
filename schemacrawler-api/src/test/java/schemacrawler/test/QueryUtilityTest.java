@@ -178,7 +178,7 @@ public class QueryUtilityTest {
     final Object scalar = QueryUtility.executeForScalar(query, cxn);
 
     assertThat(scalar, notNullValue());
-    assertThat(scalar, is("37032"));
+    assertThat(scalar, is("01608"));
   }
 
   @Test

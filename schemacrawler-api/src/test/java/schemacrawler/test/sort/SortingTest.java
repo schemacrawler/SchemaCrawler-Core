@@ -79,7 +79,7 @@ public class SortingTest {
   public void fkSort(final Connection connection) throws Exception {
 
     final String[] sortedNatural = {
-      "SYS_FK_10127", "Z_FK_AUTHOR",
+      "SYS_FK_10135", "Z_FK_AUTHOR",
     };
 
     final String[] sortedAlpha = Arrays.copyOf(sortedNatural, sortedNatural.length);
@@ -137,10 +137,12 @@ public class SortingTest {
       "CUSTOMERS",
       "PUBLISHERS",
       "BOOKAUTHORS",
+      "BOOKEDITIONS",
       "Celebrity Updates",
       "CHAPTERS",
       "CUSTOMERDATA",
       "ΒΙΒΛΊΑ",
+      "BOOKREVIEWS",
       "AUTHORSLIST"
     };
     final Random rnd = new Random();

@@ -41,6 +41,26 @@ schema: PUBLIC.BOOKS
     column: PUBLIC.BOOKS.BOOKAUTHORS.SOMEDATA
       database type: VARCHAR
       type: VARCHAR
+  table: PUBLIC.BOOKS.BOOKEDITIONS
+    column: PUBLIC.BOOKS.BOOKEDITIONS.ISBN
+      database type: VARCHAR
+      type: VARCHAR
+    column: PUBLIC.BOOKS.BOOKEDITIONS.BOOKID
+      database type: INTEGER
+      type: INTEGER
+    column: PUBLIC.BOOKS.BOOKEDITIONS.EDITIONFORMAT
+      database type: VARCHAR
+      type: VARCHAR
+  table: PUBLIC.BOOKS.BOOKREVIEWS
+    column: PUBLIC.BOOKS.BOOKREVIEWS.BOOKID
+      database type: INTEGER
+      type: INTEGER
+    column: PUBLIC.BOOKS.BOOKREVIEWS.EDITIONFORMAT
+      database type: VARCHAR
+      type: VARCHAR
+    column: PUBLIC.BOOKS.BOOKREVIEWS.RATING
+      database type: INTEGER
+      type: INTEGER
   table: PUBLIC.BOOKS.BOOKS
     column: PUBLIC.BOOKS.BOOKS.TITLE
       database type: VARCHAR
@@ -137,6 +157,14 @@ schema: PUBLIC.BOOKS
 schema: PUBLIC.INFORMATION_SCHEMA
 schema: PUBLIC.PUBLIC
 schema: PUBLIC."PUBLISHER SALES"
+  table: PUBLIC."PUBLISHER SALES".AUTHORS
+    column: PUBLIC."PUBLISHER SALES".AUTHORS.CODE
+      database type: VARCHAR
+      type: VARCHAR
+  table: PUBLIC."PUBLISHER SALES"."Coupon %"
+    column: PUBLIC."PUBLISHER SALES"."Coupon %"."Share %"
+      database type: INTEGER
+      type: INTEGER
   table: PUBLIC."PUBLISHER SALES".REGIONS
     column: PUBLIC."PUBLISHER SALES".REGIONS.CITY
       database type: VARCHAR
@@ -167,16 +195,6 @@ schema: PUBLIC."PUBLISHER SALES"
       database type: DATE
       type: DATE
     column: PUBLIC."PUBLISHER SALES".SALES.TOTALAMOUNT
-      database type: DOUBLE
-      type: DOUBLE
-    column: PUBLIC."PUBLISHER SALES".SALES.SALESDATAID
-      database type: INTEGER
-      type: INTEGER
-  table: PUBLIC."PUBLISHER SALES".SALESDATA
-    column: PUBLIC."PUBLISHER SALES".SALESDATA.SALESDATAID
-      database type: INTEGER
-      type: INTEGER
-    column: PUBLIC."PUBLISHER SALES".SALESDATA.YEARLYAMOUNT
       database type: DOUBLE
       type: DOUBLE
 schema: PUBLIC.SYSTEM_LOBS

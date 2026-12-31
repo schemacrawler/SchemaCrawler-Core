@@ -91,7 +91,7 @@ public class ERModelJavaSerializationTest {
   private void validateDeserializedERModel(final ERModel erModel) {
     final Entity books = erModel.lookupEntity("PUBLIC.BOOKS.BOOKS").orElseThrow();
     assertThat(books.getType(), is(EntityType.strong_entity));
-    assertThat(books.getRelationships(), hasSize(4));
+    assertThat(books.getRelationships(), hasSize(5));
     assertThat(books.getImplicitRelationships(), hasSize(1));
     assertThat(books.getEntityAttributes(), hasSize(5));
     for (final EntityAttribute entityAttribute : books.getEntityAttributes()) {
@@ -103,7 +103,7 @@ public class ERModelJavaSerializationTest {
         (EntitySubtype) erModel.lookupEntity("PUBLIC.BOOKS.\"Celebrity Updates\"").orElseThrow();
     assertThat(celebrityUpdates.hasSupertype(), is(true));
     assertThat(celebrityUpdates.getSupertype().getFullName(), is("PUBLIC.BOOKS.\"Celebrities\""));
-    assertThat(celebrityUpdates.getIdentifyingRelationship().getName(), is("SYS_FK_10137"));
+    assertThat(celebrityUpdates.getIdentifyingRelationship().getName(), is("SYS_FK_10145"));
 
     final ManyToManyRelationship bookAuthors =
         (ManyToManyRelationship)
@@ -122,8 +122,8 @@ public class ERModelJavaSerializationTest {
 
   private void validateERModel(final ERModel erModel) {
     assertThat(erModel, is(not(nullValue())));
-    assertThat(erModel.getEntities(), hasSize(13));
-    assertThat(erModel.getRelationships(), hasSize(17));
+    assertThat(erModel.getEntities(), hasSize(16));
+    assertThat(erModel.getRelationships(), hasSize(18));
     // Calculate total implicit relationships
     final int numImplicitRelationships =
         erModel.getEntities().stream()

@@ -23,12 +23,28 @@ schema: PUBLIC.BOOKS
     # imported foreign keys: 0
     # exported: 2
     # privileges: 6
+  table: PUBLIC.BOOKS.BOOKEDITIONS
+    # columns: 3
+    # constraints: 5
+    # indexes: 2
+    # foreign keys: 2
+    # imported foreign keys: 1
+    # exported: 1
+    # privileges: 6
+  table: PUBLIC.BOOKS.BOOKREVIEWS
+    # columns: 4
+    # constraints: 5
+    # indexes: 2
+    # foreign keys: 1
+    # imported foreign keys: 0
+    # exported: 1
+    # privileges: 6
   table: PUBLIC.BOOKS.BOOKS
     # columns: 7
-    # constraints: 6
+    # constraints: 8
     # indexes: 3
-    # foreign keys: 4
-    # imported foreign keys: 4
+    # foreign keys: 5
+    # imported foreign keys: 5
     # exported: 1
     # privileges: 6
   table: PUBLIC.BOOKS."Celebrities"
@@ -49,7 +65,7 @@ schema: PUBLIC.BOOKS
     # privileges: 6
   table: PUBLIC.BOOKS.CHAPTERS
     # columns: 4
-    # constraints: 5
+    # constraints: 8
     # indexes: 3
     # foreign keys: 2
     # imported foreign keys: 1
@@ -98,6 +114,22 @@ schema: PUBLIC.BOOKS
 schema: PUBLIC.INFORMATION_SCHEMA
 schema: PUBLIC.PUBLIC
 schema: PUBLIC."PUBLISHER SALES"
+  table: PUBLIC."PUBLISHER SALES".AUTHORS
+    # columns: 1
+    # constraints: 2
+    # indexes: 1
+    # foreign keys: 0
+    # imported foreign keys: 0
+    # exported: 0
+    # privileges: 6
+  table: PUBLIC."PUBLISHER SALES"."Coupon %"
+    # columns: 2
+    # constraints: 2
+    # indexes: 1
+    # foreign keys: 0
+    # imported foreign keys: 0
+    # exported: 0
+    # privileges: 6
   table: PUBLIC."PUBLISHER SALES".REGIONS
     # columns: 4
     # constraints: 5
@@ -107,19 +139,11 @@ schema: PUBLIC."PUBLISHER SALES"
     # exported: 0
     # privileges: 6
   table: PUBLIC."PUBLISHER SALES".SALES
-    # columns: 7
-    # constraints: 5
-    # indexes: 3
-    # foreign keys: 3
+    # columns: 6
+    # constraints: 4
+    # indexes: 2
+    # foreign keys: 2
     # imported foreign keys: 0
-    # exported: 3
-    # privileges: 6
-  table: PUBLIC."PUBLISHER SALES".SALESDATA
-    # columns: 2
-    # constraints: 1
-    # indexes: 1
-    # foreign keys: 1
-    # imported foreign keys: 1
-    # exported: 0
+    # exported: 2
     # privileges: 6
 schema: PUBLIC.SYSTEM_LOBS

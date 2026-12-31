@@ -6,6 +6,13 @@ PUBLIC.BOOKS.AUTHORS
     is initially deferred: false
 PUBLIC.BOOKS.AUTHORSLIST
 PUBLIC.BOOKS.BOOKAUTHORS
+PUBLIC.BOOKS.BOOKEDITIONS
+PUBLIC.BOOKS.BOOKREVIEWS
+  primary key: PK_BOOKREVIEWS
+    columns: [PUBLIC.BOOKS.BOOKREVIEWS.ID]
+    constraint type: primary_key
+    is deferrable: false
+    is initially deferred: false
 PUBLIC.BOOKS.BOOKS
   primary key: PK_BOOKS
     columns: [PUBLIC.BOOKS.BOOKS.ID]
@@ -49,7 +56,7 @@ PUBLIC.BOOKS.CUSTOMERS
     is deferrable: false
     is initially deferred: false
 PUBLIC.BOOKS.PUBLISHERS
-  primary key: SYS_PK_10133
+  primary key: SYS_PK_10141
     columns: [PUBLIC.BOOKS.PUBLISHERS.ID]
     constraint type: primary_key
     is deferrable: false
@@ -60,6 +67,18 @@ PUBLIC.BOOKS.ΒΙΒΛΊΑ
     constraint type: primary_key
     is deferrable: false
     is initially deferred: false
+PUBLIC."PUBLISHER SALES".AUTHORS
+  primary key: PK_SALES_AUTHORS
+    columns: [PUBLIC."PUBLISHER SALES".AUTHORS.CODE]
+    constraint type: primary_key
+    is deferrable: false
+    is initially deferred: false
+PUBLIC."PUBLISHER SALES"."Coupon %"
+  primary key: PK_COUPON
+    columns: [PUBLIC."PUBLISHER SALES"."Coupon %".ID]
+    constraint type: primary_key
+    is deferrable: false
+    is initially deferred: false
 PUBLIC."PUBLISHER SALES".REGIONS
   primary key: PK_CUSTOMERS
     columns: [PUBLIC."PUBLISHER SALES".REGIONS.POSTALCODE, PUBLIC."PUBLISHER SALES".REGIONS.COUNTRY]
@@ -67,4 +86,3 @@ PUBLIC."PUBLISHER SALES".REGIONS
     is deferrable: false
     is initially deferred: false
 PUBLIC."PUBLISHER SALES".SALES
-PUBLIC."PUBLISHER SALES".SALESDATA

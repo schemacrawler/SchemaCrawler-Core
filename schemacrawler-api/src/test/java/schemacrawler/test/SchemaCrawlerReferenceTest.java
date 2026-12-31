@@ -58,7 +58,7 @@ public class SchemaCrawlerReferenceTest {
       }
     }
 
-    assertThat(fkReferenceCount, is(36));
+    assertThat(fkReferenceCount, is(40));
   }
 
   @Test

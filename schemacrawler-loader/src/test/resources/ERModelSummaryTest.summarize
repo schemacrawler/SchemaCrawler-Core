@@ -1,17 +1,17 @@
 ermodel:
   entities:
-    count: 13
-    strong-entities: 10
+    count: 16
+    strong-entities: 13
     weak-entities: 2
     subtypes: 1
     non-entities: 0
     unknown: 0
   relationships:
-    count: 17
+    count: 18
     one-to-one: 2
-    one-to-many: 10
+    one-to-many: 12
     zero-to-one: 1
-    zero-to-many: 3
+    zero-to-many: 2
     many-to-many: 1
     unknown: 0
   implicit-relationships:

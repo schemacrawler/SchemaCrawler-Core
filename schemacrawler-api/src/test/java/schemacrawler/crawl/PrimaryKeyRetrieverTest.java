@@ -140,7 +140,7 @@ public class PrimaryKeyRetrieverTest {
               "Global Counts",
               "PUBLICATIONWRITERS",
               "SALES",
-              "SALESDATA")
+              "BOOKEDITIONS")
           .contains(table.getName())) {
         assertThat(
             "Did not find primary key for " + table.getFullName(),

@@ -38,10 +38,16 @@ schema: PUBLIC.BOOKS
           PUBLIC.BOOKS.BOOKS.PREVIOUSEDITIONID --> PUBLIC.BOOKS.BOOKS.ID
       attributes: 
         PK_NAME: PK_BOOKS
-    foreign-key: SYS_FK_10127
+    foreign-key: SYS_FK_10135
       column references: 
         key sequence: 1
           PUBLIC.BOOKS.BOOKAUTHORS.BOOKID --> PUBLIC.BOOKS.BOOKS.ID
+      attributes: 
+        PK_NAME: PK_BOOKS
+    foreign-key: FK_BOOKEDITIONS_BOOK
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.BOOKEDITIONS.BOOKID --> PUBLIC.BOOKS.BOOKS.ID
       attributes: 
         PK_NAME: PK_BOOKS
     foreign-key: FK_CHAPTERS_BOOK
@@ -82,7 +88,7 @@ schema: PUBLIC.BOOKS
       attributes: 
         REMARKS: 
   table: PUBLIC.BOOKS."Celebrities"
-    foreign-key: SYS_FK_10137
+    foreign-key: SYS_FK_10145
       column references: 
         key sequence: 1
           PUBLIC.BOOKS."Celebrity Updates"."Celebrity Id" --> PUBLIC.BOOKS."Celebrities"."Id"
@@ -106,13 +112,13 @@ schema: PUBLIC.BOOKS
         key sequence: 1
           PUBLIC.BOOKS.ΒΙΒΛΊΑ.ΕΚΔΌΤΗΣ --> PUBLIC.BOOKS.PUBLISHERS.ID
       attributes: 
-        PK_NAME: SYS_PK_10133
+        PK_NAME: SYS_PK_10141
     implicit-association: SCHCRWLR_B8DA20C0_AFD2BA21
       column references: 
         key sequence: 1
           PUBLIC.BOOKS.BOOKS.PUBLISHERID --> PUBLIC.BOOKS.PUBLISHERS.ID
   table: PUBLIC.BOOKS.BOOKAUTHORS
-    foreign-key: SYS_FK_10127
+    foreign-key: SYS_FK_10135
       column references: 
         key sequence: 1
           PUBLIC.BOOKS.BOOKAUTHORS.BOOKID --> PUBLIC.BOOKS.BOOKS.ID
@@ -128,8 +134,23 @@ schema: PUBLIC.BOOKS
         REMARKS: Overwritten foreign key remarks line 1
         some tag 1: tagvalue1
         tag2: tag value 2
+  table: PUBLIC.BOOKS.BOOKEDITIONS
+    foreign-key: FK_BOOKEDITIONS_BOOK
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.BOOKEDITIONS.BOOKID --> PUBLIC.BOOKS.BOOKS.ID
+      attributes: 
+        PK_NAME: PK_BOOKS
+    foreign-key: FK_BOOKREVIEWS_EDITION
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.BOOKREVIEWS.BOOKID --> PUBLIC.BOOKS.BOOKEDITIONS.BOOKID
+        key sequence: 2
+          PUBLIC.BOOKS.BOOKREVIEWS.EDITIONFORMAT --> PUBLIC.BOOKS.BOOKEDITIONS.EDITIONFORMAT
+      attributes: 
+        PK_NAME: UQ_BOOKEDITIONS
   table: PUBLIC.BOOKS."Celebrity Updates"
-    foreign-key: SYS_FK_10137
+    foreign-key: SYS_FK_10145
       column references: 
         key sequence: 1
           PUBLIC.BOOKS."Celebrity Updates"."Celebrity Id" --> PUBLIC.BOOKS."Celebrities"."Id"
@@ -163,11 +184,22 @@ schema: PUBLIC.BOOKS
         key sequence: 1
           PUBLIC.BOOKS.ΒΙΒΛΊΑ.ΕΚΔΌΤΗΣ --> PUBLIC.BOOKS.PUBLISHERS.ID
       attributes: 
-        PK_NAME: SYS_PK_10133
+        PK_NAME: SYS_PK_10141
+  table: PUBLIC.BOOKS.BOOKREVIEWS
+    foreign-key: FK_BOOKREVIEWS_EDITION
+      column references: 
+        key sequence: 1
+          PUBLIC.BOOKS.BOOKREVIEWS.BOOKID --> PUBLIC.BOOKS.BOOKEDITIONS.BOOKID
+        key sequence: 2
+          PUBLIC.BOOKS.BOOKREVIEWS.EDITIONFORMAT --> PUBLIC.BOOKS.BOOKEDITIONS.EDITIONFORMAT
+      attributes: 
+        PK_NAME: UQ_BOOKEDITIONS
   table: PUBLIC.BOOKS.AUTHORSLIST
 schema: PUBLIC.INFORMATION_SCHEMA
 schema: PUBLIC.PUBLIC
 schema: PUBLIC."PUBLISHER SALES"
+  table: PUBLIC."PUBLISHER SALES".AUTHORS
+  table: PUBLIC."PUBLISHER SALES"."Coupon %"
   table: PUBLIC."PUBLISHER SALES".REGIONS
     foreign-key: FK_SALES_REGIONS
       column references: 
@@ -177,13 +209,6 @@ schema: PUBLIC."PUBLISHER SALES"
           PUBLIC."PUBLISHER SALES".SALES.COUNTRY --> PUBLIC."PUBLISHER SALES".REGIONS.COUNTRY
       attributes: 
         PK_NAME: PK_CUSTOMERS
-  table: PUBLIC."PUBLISHER SALES".SALESDATA
-    foreign-key: FK_SALES_SALESDATA
-      column references: 
-        key sequence: 1
-          PUBLIC."PUBLISHER SALES".SALES.SALESDATAID --> PUBLIC."PUBLISHER SALES".SALESDATA.SALESDATAID
-      attributes: 
-        PK_NAME: UQ_CUSTOMERS
   table: PUBLIC."PUBLISHER SALES".SALES
     foreign-key: FK_SALES_BOOK
       column references: 
@@ -199,12 +224,6 @@ schema: PUBLIC."PUBLISHER SALES"
           PUBLIC."PUBLISHER SALES".SALES.COUNTRY --> PUBLIC."PUBLISHER SALES".REGIONS.COUNTRY
       attributes: 
         PK_NAME: PK_CUSTOMERS
-    foreign-key: FK_SALES_SALESDATA
-      column references: 
-        key sequence: 1
-          PUBLIC."PUBLISHER SALES".SALES.SALESDATAID --> PUBLIC."PUBLISHER SALES".SALESDATA.SALESDATAID
-      attributes: 
-        PK_NAME: UQ_CUSTOMERS
     implicit-association: 8_weak_two_references
       column references: 
         key sequence: 1
