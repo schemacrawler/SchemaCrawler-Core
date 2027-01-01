@@ -17,6 +17,7 @@ import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import static java.nio.file.StandardOpenOption.CREATE_NEW;
 import static java.util.Objects.requireNonNull;
 import static java.util.UUID.randomUUID;
+import static schemacrawler.schemacrawler.exceptions.ExceptionUtility.isStackOverflow;
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -65,7 +66,8 @@ public final class SnapshotFile {
    *
    * @return Catalog
    * @throws IOException If the file cannot be opened or read
-   * @throws SnapshotException If the file is damaged, or is from an incompatible version
+   * @throws SnapshotException If the file is damaged, or is from an incompatible version, or the
+   *     thread stack is too small
    */
   public Catalog load() throws IOException {
     try {
@@ -78,6 +80,9 @@ public final class SnapshotFile {
         LOGGER.log(Level.INFO, new StringFormat("Deserialized catalog from <%s>", path));
         return catalog;
       } catch (final RuntimeException e) {
+        if (isStackOverflow(e)) {
+          throw SnapshotException.stackTooSmall(path, "loaded", e);
+        }
         throw SnapshotException.incompatible(path, info(), e);
       }
     } catch (final ZipException | EOFException e) {
@@ -99,6 +104,7 @@ public final class SnapshotFile {
    *
    * @param catalog Catalog to save
    * @throws IOException If the file cannot be written
+   * @throws SnapshotException If the thread stack is too small
    */
   public void save(final Catalog catalog) throws IOException {
     requireNonNull(catalog, "No catalog provided");
@@ -112,6 +118,8 @@ public final class SnapshotFile {
         serializer.write(catalog, out);
       }
       replace(temporaryFile);
+    } catch (final StackOverflowError e) {
+      throw SnapshotException.stackTooSmall(path, "saved", e);
     } finally {
       deleteIfExists(temporaryFile);
     }

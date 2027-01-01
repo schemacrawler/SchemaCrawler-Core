@@ -14,6 +14,8 @@ import static schemacrawler.namedobject.NamedObjectSort.alphabetical;
 import static us.fatehi.utility.Utility.isBlank;
 import static us.fatehi.utility.Utility.requireNotBlank;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.Serial;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -66,7 +68,8 @@ sealed class MutableTable extends AbstractDatabaseObject implements Table permit
   private final BuildableDependantObjectIndex<MutableForeignKey, Table> foreignKeys;
   private final BuildableDependantObjectIndex<MutableColumn, Table> hiddenColumns;
   private final BuildableDependantObjectIndex<MutableIndex, Table> indexes;
-  private final BuildableNamedObjectIndex<MutablePrivilege<Table>> privileges;
+  // Not saved in snapshots
+  private transient BuildableNamedObjectIndex<MutablePrivilege<Table>> privileges;
   private final BuildableDependantObjectIndex<MutableTrigger, Table> triggers;
   private final BuildableDatabaseObjectIndex<DatabaseObject> usedByObjects;
   private MutablePrimaryKey primaryKey;
@@ -442,5 +445,11 @@ sealed class MutableTable extends AbstractDatabaseObject implements Table permit
     Collections.sort(foreignKeysList, fkComparator);
 
     return foreignKeysList;
+  }
+
+  @Serial
+  private void readObject(final ObjectInputStream in) throws IOException, ClassNotFoundException {
+    in.defaultReadObject();
+    privileges = NamedObjectIndexes.newBuildableNamedObjectIndex();
   }
 }
