@@ -6,12 +6,12 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-package schemacrawler.serialization;
+package schemacrawler.serialization.snapshot;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static schemacrawler.serialization.GzipHeaderOutputStream.BUFFER_SIZE;
-import static schemacrawler.serialization.GzipHeaderOutputStream.FLAG_EXTRA;
-import static schemacrawler.serialization.GzipHeaderOutputStream.SUBFIELD_HEADER;
+import static schemacrawler.serialization.snapshot.GzipHeaderOutputStream.BUFFER_SIZE;
+import static schemacrawler.serialization.snapshot.GzipHeaderOutputStream.FLAG_EXTRA;
+import static schemacrawler.serialization.snapshot.GzipHeaderOutputStream.SUBFIELD_HEADER;
 
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
@@ -42,8 +42,10 @@ final class GzipHeaderInputStream extends FilterInputStream {
     in.mark(MAX_HEADER_LENGTH);
     header = readHeader(new DataInputStream(in));
     in.reset();
-    // The buffer size given to GZIPInputStream is for compressed input only, and each read
-    // inflates just the bytes asked for. Deserialization often asks for only a few bytes, so
+    // The buffer size given to GZIPInputStream is for compressed input only, and
+    // each read
+    // inflates just the bytes asked for. Deserialization often asks for only a few
+    // bytes, so
     // buffer the decompressed output too.
     in = new BufferedInputStream(new GZIPInputStream(in, BUFFER_SIZE), BUFFER_SIZE);
   }

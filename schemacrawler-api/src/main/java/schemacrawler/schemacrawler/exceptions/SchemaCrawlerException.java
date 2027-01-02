@@ -17,7 +17,7 @@ public abstract class SchemaCrawlerException extends RuntimeException {
   @Serial private static final long serialVersionUID = 3257848770627713076L;
 
   public SchemaCrawlerException(final String message) {
-    super(message);
+    super(makeExceptionMessage(message));
   }
 
   public SchemaCrawlerException(final String message, final Throwable cause) {

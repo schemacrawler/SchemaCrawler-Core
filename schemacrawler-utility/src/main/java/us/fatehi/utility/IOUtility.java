@@ -15,7 +15,10 @@ import static java.nio.file.Files.isDirectory;
 import static java.nio.file.Files.isReadable;
 import static java.nio.file.Files.isRegularFile;
 import static java.nio.file.Files.isWritable;
+import static java.nio.file.Files.move;
 import static java.nio.file.Files.size;
+import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
+import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import static java.util.Objects.requireNonNull;
 import static java.util.UUID.randomUUID;
 import static us.fatehi.utility.Utility.isBlank;
@@ -25,6 +28,7 @@ import java.io.Reader;
 import java.io.StringWriter;
 import java.io.UncheckedIOException;
 import java.net.URL;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.logging.Level;
@@ -184,6 +188,23 @@ public final class IOUtility {
       LOGGER.log(Level.CONFIG, e.getMessage());
       LOGGER.log(Level.FINE, e.getMessage(), e);
       return "";
+    }
+  }
+
+  /**
+   * Moves a file over another one, atomically where the file system allows it.
+   *
+   * @param source File to move
+   * @param target File to create or replace
+   * @throws IOException If the file cannot be moved
+   */
+  public static void replaceFile(final Path source, final Path target) throws IOException {
+    requireNonNull(source, "No source file provided");
+    requireNonNull(target, "No target file provided");
+    try {
+      move(source, target, ATOMIC_MOVE);
+    } catch (final AtomicMoveNotSupportedException e) {
+      move(source, target, REPLACE_EXISTING);
     }
   }
 

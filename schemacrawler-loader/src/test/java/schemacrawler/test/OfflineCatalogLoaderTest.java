@@ -42,7 +42,7 @@ import schemacrawler.schemacrawler.SchemaCrawlerOptions;
 import schemacrawler.schemacrawler.SchemaCrawlerOptionsBuilder;
 import schemacrawler.schemacrawler.SchemaInfoLevelBuilder;
 import schemacrawler.schemacrawler.SchemaRetrievalOptionsBuilder;
-import schemacrawler.serialization.SnapshotFile;
+import schemacrawler.serialization.snapshot.SnapshotFile;
 import schemacrawler.test.utility.WithTestDatabase;
 import schemacrawler.tools.offline.jdbc.OfflineConnection;
 import schemacrawler.tools.offline.jdbc.OfflineConnectionUtility;

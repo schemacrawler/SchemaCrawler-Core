@@ -24,6 +24,9 @@ import java.util.regex.Pattern;
 @UtilityMarker
 public final class Utility {
 
+  private static final Pattern UNPRINTABLE =
+      Pattern.compile("[\\p{Cc}\\p{Cf}&&[^\t\r\n]]|\r(?!\n)");
+
   private static final Pattern camelCaseBoundaryPattern =
       Pattern.compile("([\\p{Ll}\\p{Nd}])(\\p{Lu})");
   private static final Pattern acronymBoundaryPattern =
@@ -171,6 +174,21 @@ public final class Utility {
       predicate = predicate.or(Pattern.compile(regex).asMatchPredicate());
     }
     return predicate;
+  }
+
+  /**
+   * Replaces control and formatting characters, which can change what a terminal shows. Tabs and
+   * line breaks are kept, but not a carriage return on its own, since it can overwrite a line.
+   *
+   * @param text Text to clean
+   * @param replacement Replaces each character that is removed
+   * @return Cleaned text, or null if there is no text
+   */
+  public static String replaceUnprintable(final String text, final String replacement) {
+    if (text == null) {
+      return null;
+    }
+    return UNPRINTABLE.matcher(text).replaceAll(replacement);
   }
 
   /**

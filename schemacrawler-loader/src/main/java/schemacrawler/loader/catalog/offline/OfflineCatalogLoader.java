@@ -19,7 +19,7 @@ import schemacrawler.loader.catalog.AbstractCatalogLoader;
 import schemacrawler.loader.catalog.offline.OfflineCatalogLoader.OfflineCatalogLoaderOptions;
 import schemacrawler.schema.Catalog;
 import schemacrawler.schemacrawler.exceptions.DatabaseAccessException;
-import schemacrawler.serialization.SnapshotFile;
+import schemacrawler.serialization.snapshot.SnapshotFile;
 import schemacrawler.tools.command.CommandOptions;
 import schemacrawler.tools.offline.jdbc.OfflineConnection;
 import us.fatehi.utility.property.PropertyName;

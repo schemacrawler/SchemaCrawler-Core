@@ -8,6 +8,8 @@
 
 package schemacrawler.schemacrawler.exceptions;
 
+import static schemacrawler.schemacrawler.exceptions.ExceptionUtility.makeExceptionMessage;
+
 import java.io.Serial;
 import schemacrawler.schema.PartialDatabaseObject;
 import schemacrawler.schema.TableConstraint;
@@ -17,10 +19,15 @@ public class NotLoadedException extends UnsupportedOperationException {
   @Serial private static final long serialVersionUID = -1745422469189598709L;
 
   public NotLoadedException(final PartialDatabaseObject databaseObject) {
-    super("Complete metadata has not been loaded for <%s>".formatted(databaseObject));
+    super(
+        makeExceptionMessage(
+            "Complete metadata has not been loaded for <%s>".formatted(databaseObject)));
   }
 
   public NotLoadedException(final TableConstraint constraint) {
-    super("Complete metadata has not been loaded for table constraint <%s>".formatted(constraint));
+    super(
+        makeExceptionMessage(
+            "Complete metadata has not been loaded for table constraint <%s>"
+                .formatted(constraint)));
   }
 }

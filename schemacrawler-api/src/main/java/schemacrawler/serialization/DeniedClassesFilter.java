@@ -68,6 +68,12 @@ final class DeniedClassesFilter implements Predicate<String> {
               "java.util.ServiceLoader",
               "java.util.Timer",
               "java.util.TimerTask",
+              // Deserializing a URL or an address can look up a host name
+              "java.net.URL",
+              "java.net.InetAddress",
+              "java.net.Inet4Address",
+              "java.net.Inet6Address",
+              "java.net.InetSocketAddress",
               "java.net.Socket",
               "java.net.ServerSocket",
               "java.net.DatagramSocket",

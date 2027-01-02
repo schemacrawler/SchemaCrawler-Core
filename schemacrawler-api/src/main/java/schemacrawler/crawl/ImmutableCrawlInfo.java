@@ -18,6 +18,7 @@ import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
 import static java.time.temporal.ChronoField.SECOND_OF_MINUTE;
 import static java.time.temporal.ChronoField.YEAR;
 import static java.util.Objects.requireNonNull;
+import static us.fatehi.utility.Utility.replaceUnprintable;
 import static us.fatehi.utility.Utility.trimToEmpty;
 
 import java.io.Serial;
@@ -122,7 +123,7 @@ final class ImmutableCrawlInfo implements CrawlInfo {
     requireNonNull(databaseInfo, "No database information provided");
     requireNonNull(jdbcDriverInfo, "No JDBC driver information provided");
     this.identifiers = requireNonNull(identifiers, "No identifiers provided");
-    this.title = trimToEmpty(title);
+    this.title = trimToEmpty(replaceUnprintable(title, ""));
     this.databaseServerFingerprint = databaseServerFingerprint;
 
     schemaCrawlerVersion = Version.version();

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-package schemacrawler.serialization;
+package schemacrawler.serialization.snapshot;
 
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -59,6 +59,7 @@ import schemacrawler.schema.Catalog;
 import schemacrawler.schema.Column;
 import schemacrawler.schema.Table;
 import schemacrawler.schemacrawler.Version;
+import schemacrawler.serialization.CatalogModelSerializer;
 import schemacrawler.test.utility.WithTestDatabase;
 
 @WithTestDatabase
@@ -174,16 +175,37 @@ public class SnapshotFileTest {
   }
 
   @Test
+  @DisplayName("A class name from the file is cleaned before it is shown")
+  public void craftedClassName() throws IOException {
+    final Path file = tempDir.resolve("crafted-class.ser");
+    try (final DataOutputStream out =
+        new DataOutputStream(new GZIPOutputStream(newOutputStream(file)))) {
+      out.writeShort(ObjectStreamConstants.STREAM_MAGIC);
+      out.writeShort(ObjectStreamConstants.STREAM_VERSION);
+      out.writeByte(ObjectStreamConstants.TC_OBJECT);
+      out.writeByte(ObjectStreamConstants.TC_CLASSDESC);
+      out.writeUTF("x\u001b[2J\n\u202eFAKE");
+      out.writeLong(0);
+      out.writeByte(ObjectStreamConstants.SC_SERIALIZABLE);
+      out.writeShort(0); // No fields
+      out.writeByte(ObjectStreamConstants.TC_ENDBLOCKDATA);
+      out.writeByte(ObjectStreamConstants.TC_NULL);
+    }
+
+    assertThat(loadFailure(file), containsString("Reason: x [2J\n FAKE; Class is not permitted"));
+  }
+
+  @Test
   @DisplayName("A crafted description is cleaned when it is read")
   public void craftedDescription() throws IOException {
     final Optional<SnapshotInfo> info =
         describe(
-            "format=1\ncrawled=2026-01-01T00:00:00Z\ntitle=a\\u0007\\n\\tb\n"
-                + "schemacrawler=1\\u001b\\n"
+            "format=1\ncrawled=2026-01-01T00:00:00Z\ntitle=a\\u0007\\u202e\\n\\tb\n"
+                + "schemacrawler=1\\u001b\\u202e\\n"
                 + "x".repeat(500));
 
     assertThat(info.orElseThrow().title(), is("a\n\tb"));
-    assertThat(info.orElseThrow().schemaCrawlerVersion(), is("1" + "x".repeat(99)));
+    assertThat(info.orElseThrow().schemaCrawlerVersion(), is("1" + " " + "x".repeat(98)));
     assertThat(describe("format=1\ncrawled=2026-01-01T00:00:00Z\ntables=-1"), is(Optional.empty()));
   }
 
@@ -308,6 +330,14 @@ public class SnapshotFileTest {
   }
 
   @Test
+  @DisplayName("Control and formatting characters are removed from a title")
+  public void unprintableTitle(final Connection connection) throws IOException {
+    final SnapshotFile titled = saveWithTitle(connection, "a\u001b[2Jb\u202ec\rd");
+
+    assertThat(titled.load().getCrawlInfo().getTitle(), is("a[2Jbcd"));
+  }
+
+  @Test
   @DisplayName("A title keeps its line breaks")
   public void multiLineTitle(final Connection connection) throws IOException {
     final SnapshotFile titled = saveWithTitle(connection, "First\nsecond\r\n\tthird \\ title");
@@ -414,6 +444,33 @@ public class SnapshotFileTest {
   }
 
   @Test
+  @DisplayName("Validating accepts a good snapshot, and changes nothing")
+  public void validate() throws IOException {
+    final byte[] previous = readAllBytes(snapshot.path());
+
+    snapshot.validate();
+
+    assertThat(Arrays.equals(readAllBytes(snapshot.path()), previous), is(true));
+    try (final Stream<Path> files = list(tempDir)) {
+      assertThat(files.toList(), contains(snapshot.path()));
+    }
+  }
+
+  @Test
+  @DisplayName("Validating rejects damaged, incompatible and other files")
+  public void validateFailures() throws IOException {
+    final byte[] bytes = readAllBytes(snapshot.path());
+    final Path cut = write(tempDir.resolve("cut.ser"), Arrays.copyOf(bytes, bytes.length / 2));
+    final Path text = write(tempDir.resolve("text.ser"), "not a snapshot".getBytes(UTF_8));
+    final Path other =
+        saveOtherObject(new GZIPOutputStream(newOutputStream(tempDir.resolve("other.ser"))));
+
+    assertThat(validationFailure(cut), containsString(DAMAGED));
+    assertThat(validationFailure(text), containsString(DAMAGED));
+    assertThat(validationFailure(other), containsString("cannot be read by SchemaCrawler"));
+  }
+
+  @Test
   @DisplayName("A saved snapshot is loaded, and is described without loading it")
   public void saveAndLoad() throws IOException {
     final Catalog loaded = snapshot.load();
@@ -504,6 +561,11 @@ public class SnapshotFileTest {
       }
     }
     return count;
+  }
+
+  private String validationFailure(final Path file) {
+    return assertThrows(SnapshotException.class, () -> new SnapshotFile(file).validate())
+        .getMessage();
   }
 
   /** Writes an undamaged file that does not hold a catalog. */

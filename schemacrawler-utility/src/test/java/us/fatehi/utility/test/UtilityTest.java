@@ -20,6 +20,7 @@ import static us.fatehi.utility.Utility.isBlank;
 import static us.fatehi.utility.Utility.isIntegral;
 import static us.fatehi.utility.Utility.join;
 import static us.fatehi.utility.Utility.patternsToPredicate;
+import static us.fatehi.utility.Utility.replaceUnprintable;
 import static us.fatehi.utility.Utility.toCamelCase;
 import static us.fatehi.utility.Utility.toKebabCase;
 import static us.fatehi.utility.Utility.toSnakeCase;
@@ -251,5 +252,12 @@ public class UtilityTest {
     assertThat(toSnakeCase("customer	order"), equalTo("customer	order"));
     // ASCII behavior is unchanged
     assertThat(toSnakeCase("Order Details"), equalTo("order_details"));
+  }
+
+  @Test
+  public void replaceUnprintableKeepsTabsAndLineBreaks() {
+    assertThat(replaceUnprintable("a\u001bb\u202ec\rd\r\n\te\n", " "), equalTo("a b c d\r\n\te\n"));
+    assertThat(replaceUnprintable("a\u0007b\r", ""), equalTo("ab"));
+    assertThat(replaceUnprintable(null, " "), nullValue());
   }
 }

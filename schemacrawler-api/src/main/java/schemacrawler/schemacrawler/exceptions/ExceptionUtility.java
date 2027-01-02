@@ -9,6 +9,7 @@
 package schemacrawler.schemacrawler.exceptions;
 
 import static us.fatehi.utility.Utility.isBlank;
+import static us.fatehi.utility.Utility.replaceUnprintable;
 
 import us.fatehi.utility.UtilityMarker;
 
@@ -30,7 +31,21 @@ public class ExceptionUtility {
     return false;
   }
 
+  /** Makes the message for an exception that has no cause. */
+  static String makeExceptionMessage(final String message) {
+    return makeExceptionMessage(message, null);
+  }
+
+  /**
+   * Makes the message for an exception. Control and formatting characters are replaced, since the
+   * message can have text from a file or a database, and may be shown on a terminal. Tabs and line
+   * breaks are kept.
+   */
   static String makeExceptionMessage(final String message, final Throwable cause) {
+    return replaceUnprintable(combineMessages(message, cause), " ");
+  }
+
+  private static String combineMessages(final String message, final Throwable cause) {
     final String causeMessage;
     if (cause == null) {
       causeMessage = "";

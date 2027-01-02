@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-package schemacrawler.serialization;
+package schemacrawler.serialization.snapshot;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static us.fatehi.utility.Utility.isBlank;

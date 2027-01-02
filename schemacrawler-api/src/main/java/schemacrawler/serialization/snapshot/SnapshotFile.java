@@ -6,30 +6,29 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-package schemacrawler.serialization;
+package schemacrawler.serialization.snapshot;
 
 import static java.nio.file.Files.deleteIfExists;
-import static java.nio.file.Files.move;
 import static java.nio.file.Files.newInputStream;
 import static java.nio.file.Files.newOutputStream;
-import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
-import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import static java.nio.file.StandardOpenOption.CREATE_NEW;
 import static java.util.Objects.requireNonNull;
 import static java.util.UUID.randomUUID;
 import static schemacrawler.schemacrawler.exceptions.ExceptionUtility.isStackOverflow;
+import static us.fatehi.utility.IOUtility.replaceFile;
 
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.zip.ZipException;
 import schemacrawler.schema.Catalog;
+import schemacrawler.serialization.CatalogModelSerializer;
+import schemacrawler.serialization.ModelSerializer;
 import us.fatehi.utility.string.StringFormat;
 
 /** A catalog snapshot on disk, which is a serialized catalog compressed with gzip. */
@@ -117,7 +116,7 @@ public final class SnapshotFile {
           final OutputStream out = new GzipHeaderOutputStream(file, header)) {
         serializer.write(catalog, out);
       }
-      replace(temporaryFile);
+      replaceFile(temporaryFile, path);
     } catch (final StackOverflowError e) {
       throw SnapshotException.stackTooSmall(path, "saved", e);
     } finally {
@@ -131,12 +130,14 @@ public final class SnapshotFile {
     return path.toString();
   }
 
-  private void replace(final Path temporaryFile) throws IOException {
-    try {
-      move(temporaryFile, path, ATOMIC_MOVE);
-    } catch (final AtomicMoveNotSupportedException e) {
-      move(temporaryFile, path, REPLACE_EXISTING);
-    }
+  /**
+   * Checks that the snapshot can be used, by loading all of it. Nothing is changed.
+   *
+   * @throws IOException If the file cannot be opened or read
+   * @throws SnapshotException If the file cannot be loaded
+   */
+  public void validate() throws IOException {
+    load();
   }
 
   /** The checksum is at the end of the file, and is compared when the rest has been read. */

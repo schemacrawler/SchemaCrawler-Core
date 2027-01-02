@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-package schemacrawler.serialization;
+package schemacrawler.serialization.snapshot;
 
 import java.io.Serial;
 import java.nio.file.Path;

@@ -75,6 +75,23 @@ public class ModelSerializerTest {
   private static final Predicate<String> DENY_CLASSES = new DeniedClassesFilter();
 
   @Test
+  public void hostLookupClassesDenied() {
+    final DeserializationPolicy policy = DeserializationPolicy.allowing();
+    for (final String className :
+        new String[] {
+          "java.net.URL",
+          "java.net.InetAddress",
+          "java.net.Inet4Address",
+          "java.net.Inet6Address",
+          "java.net.InetSocketAddress",
+          "[Ljava.net.URL;"
+        }) {
+      assertThat(className, policy.permits(className), is(false));
+    }
+    assertThat(policy.permits("java.net.URI"), is(true));
+  }
+
+  @Test
   public void allowedClassNames() {
     final Predicate<String> allowedClasses = new AllowedClassesFilter();
     for (final String className :

@@ -8,6 +8,9 @@
 
 package us.fatehi.utility.test;
 
+import static java.nio.file.Files.exists;
+import static java.nio.file.Files.readString;
+import static java.nio.file.Files.writeString;
 import static org.hamcrest.CoreMatchers.endsWith;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.startsWith;
@@ -29,6 +32,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
+import org.junit.jupiter.api.io.TempDir;
 import us.fatehi.utility.IOUtility;
 import us.fatehi.utility.logging.LoggingConfig;
 
@@ -150,5 +154,16 @@ public class IOUtilityTest {
     assertThrows(IllegalArgumentException.class, () -> IOUtility.sanitizeFilePath(parentPath, " "));
     assertThrows(
         UncheckedIOException.class, () -> IOUtility.sanitizeFilePath(parentPath, "../outside.txt"));
+  }
+
+  @Test
+  public void replaceFile(@TempDir final Path tempDir) throws IOException {
+    final Path source = writeString(tempDir.resolve("source"), "new");
+    final Path target = writeString(tempDir.resolve("target"), "old");
+
+    IOUtility.replaceFile(source, target);
+
+    assertThat(readString(target), is("new"));
+    assertThat(exists(source), is(false));
   }
 }

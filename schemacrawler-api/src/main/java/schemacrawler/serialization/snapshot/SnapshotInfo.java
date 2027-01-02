@@ -6,9 +6,10 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-package schemacrawler.serialization;
+package schemacrawler.serialization.snapshot;
 
 import static us.fatehi.utility.Utility.isBlank;
+import static us.fatehi.utility.Utility.replaceUnprintable;
 import static us.fatehi.utility.Utility.trimToEmpty;
 
 import java.io.IOException;
@@ -94,11 +95,12 @@ public record SnapshotInfo(
 
   /** The header is not covered by the checksum, so its text is cleaned before it is shown. */
   private static String text(final Properties properties, final String key) {
-    return cut(properties.getProperty(key, "").replaceAll("\\p{Cc}", ""));
+    final String text = replaceUnprintable(properties.getProperty(key, ""), "");
+    return cut(text.replaceAll("[\t\r\n]", " "));
   }
 
   private static String title(final Properties properties) {
-    return properties.getProperty("title", "").replaceAll("[\\p{Cc}&&[^\t\r\n]]", "");
+    return replaceUnprintable(properties.getProperty("title", ""), "");
   }
 
   private static String cut(final String text) {
